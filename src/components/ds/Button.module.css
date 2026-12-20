@@ -1,0 +1,114 @@
+/* Size=Large: height 44 (elevated / secondary) and 48 (tertiary / error), gap 4. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-ar);
+  font-size: 14px;
+  font-weight: 700; /* AR/labelMedium */
+  line-height: 1.2;
+  letter-spacing: -0.0524px;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition:
+    box-shadow 150ms var(--ease),
+    background-color 150ms var(--ease);
+  flex-shrink: 0;
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.icon {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+}
+
+.icon > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.label {
+  display: inline-block;
+}
+
+/* elevated: Basic/Primary fill, grey-50 text, Buttons-shadow-default */
+.elevated {
+  background: var(--basic-primary);
+  color: var(--grey-50);
+  box-shadow: var(--effect-btn-elevation);
+}
+.elevated:hover:not(:disabled) {
+  box-shadow: var(--effect-btn-hover);
+}
+.elevated:active:not(:disabled) {
+  box-shadow: var(--effect-btn-pressed);
+}
+
+/* Secondary: Accent-50 fill, 1px Basic/Primary stroke, AR/labelSmall */
+.secondary {
+  background: var(--accent-50);
+  border-color: var(--basic-primary);
+  color: var(--basic-primary);
+  font-weight: 500;
+  line-height: 1.1;
+}
+.secondary:hover:not(:disabled) {
+  background: var(--accent-100);
+}
+
+/* Tertiary: transparent, radius 6, hover 5% black, pressed 10% black */
+.tertiary {
+  height: 48px;
+  padding: 0 var(--space-lg);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--basic-primary);
+}
+.tertiary:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.05);
+}
+.tertiary:active:not(:disabled) {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+/* Error secondary: PopLight fill, Pop stroke, radius 6 */
+.error {
+  height: 48px;
+  padding: 0 var(--space-lg);
+  border-radius: 6px;
+  background: var(--basic-pop-light);
+  border-color: var(--basic-pop);
+  color: var(--basic-primary);
+}
+.error:hover:not(:disabled) {
+  color: var(--basic-pop);
+}
+
+.medium {
+  height: 40px;
+}
+
+.iconOnly {
+  width: 44px;
+  padding: 0;
+}
+.iconOnly .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.block {
+  flex: 1 0 0;
+  min-width: 0;
+}

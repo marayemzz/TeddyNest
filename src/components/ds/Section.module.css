@@ -1,0 +1,53 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+  background: var(--grey-50);
+  width: 100%;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 30px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.h3 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-bottom: var(--space-sm);
+  border-bottom: 3px solid var(--basic-accent);
+}
+
+.h3Title {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.0524px;
+  color: var(--basic-black);
+  white-space: nowrap;
+}
+
+.h3Sub {
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 1.5;
+  color: var(--grey-700);
+}
+
+.fieldRow {
+  display: grid;
+  column-gap: var(--space-big);
+  row-gap: var(--space-lg);
+  align-items: start;
+}

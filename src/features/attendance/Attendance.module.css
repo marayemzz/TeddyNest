@@ -1,0 +1,9 @@
+.classField {
+  width: 200px;
+}
+
+.rowSelect {
+  width: 170px;
+  margin-inline: auto;
+  text-align: start;
+}

@@ -1,0 +1,46 @@
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.bar[data-surface] {
+  min-height: 64px;
+  padding: var(--space-sm) var(--space-xl) var(--space-sm) var(--space-sm);
+  background: var(--grey-50);
+}
+
+.start {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* BackBtn: Secondary icon-only, 32px */
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--basic-primary);
+  background: var(--accent-50);
+  color: var(--basic-primary);
+  flex-shrink: 0;
+}
+
+.back svg {
+  width: 20px;
+  height: 20px;
+}

@@ -1,0 +1,91 @@
+/* soft-white, drop shadow 0 0 2px #0000001a, padding 8/24 */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--topbar-height);
+  flex-shrink: 0;
+  padding: var(--space-sm) var(--space-xl);
+  background: var(--basic-soft-white);
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.1);
+  border-radius: var(--radius-lg);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+/* menu: Secondary icon-only 44x44 */
+.menu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--basic-primary);
+  border-radius: var(--radius-lg);
+  background: var(--accent-50);
+  color: var(--basic-primary);
+}
+
+.menu:hover {
+  background: var(--accent-100);
+}
+
+.logo {
+  display: block;
+  height: 63px;
+  width: auto;
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xl);
+}
+
+.bell {
+  position: relative;
+  display: inline-flex;
+  color: var(--grey-950);
+}
+
+/* Light Theme/Secondary Color #F57600 with white ring */
+.dot {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #f57600;
+  border: 1.667px solid var(--basic-white);
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  color: #151924;
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent-200);
+  color: var(--basic-primary);
+  font-weight: 500;
+}
+
+.name {
+  font-family: var(--font-en);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.0524px;
+}
