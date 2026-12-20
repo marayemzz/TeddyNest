@@ -17,8 +17,8 @@ export function Sidebar({ expanded }: { expanded: boolean }) {
   const [open, setOpen] = useState<string | undefined>(activeGroup);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- follow route changes
-    if (activeGroup) setOpen(activeGroup);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- follow route changes: open the active group, close the others
+    setOpen(activeGroup);
   }, [activeGroup]);
 
   return (

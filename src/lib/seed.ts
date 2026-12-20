@@ -282,7 +282,7 @@ export const seedAlerts: Alert[] = [
     id: "a1",
     title: "ليلى أحمد: حساسية من الفول السوداني – فصل الفراشات",
     at: "2026-12-20T10:23:00",
-    href: "/children/ch-124",
+    href: "/children/view?id=ch-124",
   },
   {
     id: "a2",

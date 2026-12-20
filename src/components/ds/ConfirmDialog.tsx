@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { Button } from "./Button";
 import { H3 } from "./Section";
 import styles from "./ConfirmDialog.module.css";
+import { asset } from "@/lib/routes";
 
 /**
  * Figma: Confirmation Message (2072:10669), Type=Confirm.
@@ -46,7 +47,7 @@ export function ConfirmDialog({
       </div>
       <div className={styles.body}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/illustrations/question-accent.svg" alt="" width={183} height={158} />
+        <img src={asset("/illustrations/question-accent.svg")} alt="" width={183} height={158} />
         <p className={styles.message}>{message}</p>
       </div>
       <div className={styles.actions}>

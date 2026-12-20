@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { RequestsList } from "@/features/requests/RequestsList";
 
 export default function Page() {
-  redirect("/requests/absence");
+  return <RequestsList group="absence" />;
 }

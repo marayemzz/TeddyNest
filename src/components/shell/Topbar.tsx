@@ -3,6 +3,7 @@
 import { ArrowDown2, HambergerMenu, NotificationBing } from "iconsax-react";
 import Link from "next/link";
 import styles from "./Topbar.module.css";
+import { asset } from "@/lib/routes";
 
 /**
  * Figma: Topbar (138:13098). RTL: menu button + TeddyNest logo at the start,
@@ -23,7 +24,13 @@ export function Topbar({ expanded, onToggleMenu }: { expanded: boolean; onToggle
         </button>
         <Link href="/" aria-label="TeddyNest – الرئيسية">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/teddynest-logo.svg" alt="TeddyNest" width={184} height={64} className={styles.logo} />
+          <img
+            src={asset("/brand/teddynest-logo.svg")}
+            alt="TeddyNest"
+            width={184}
+            height={64}
+            className={styles.logo}
+          />
         </Link>
       </div>
       <div className={styles.end}>

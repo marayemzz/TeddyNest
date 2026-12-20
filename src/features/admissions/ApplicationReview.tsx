@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { Breadcrumb } from "@/components/ds/Breadcrumb";
 import { Button, ButtonLink } from "@/components/ds/Button";
@@ -15,12 +15,13 @@ import { ageLabel, applicationStatus, fmtDate, fmtDateTime, fmtTime, genderLabel
 import { childFromApplication, useStore } from "@/lib/store";
 import type { Application } from "@/lib/types";
 import { classLabel } from "../common/options";
+import { routes } from "@/lib/routes";
 
 type Pending = "accept" | "reject" | null;
 
 /** Figma: Admissions – Application Review (7029:100688) + Overlay / Confirm – Accept application. */
 export function ApplicationReview() {
-  const { id } = useParams<{ id: string }>();
+  const id = useSearchParams().get("id") ?? "";
   const router = useRouter();
   const { state, dispatch, hydrated } = useStore();
   const [pending, setPending] = useState<Pending>(null);
@@ -45,7 +46,7 @@ export function ApplicationReview() {
     const child = childFromApplication(app, state.children);
     dispatch({ type: "acceptApplication", id: app.id, child });
     setPending(null);
-    router.push(`/children/${child.id}`);
+    router.push(routes.child(child.id));
   };
 
   const reject = () => {
@@ -72,7 +73,7 @@ export function ApplicationReview() {
         actions={
           closed ? (
             app.childId ? (
-              <ButtonLink href={`/children/${app.childId}`}>عرض ملف الطفل</ButtonLink>
+              <ButtonLink href={routes.child(app.childId)}>عرض ملف الطفل</ButtonLink>
             ) : null
           ) : (
             <>

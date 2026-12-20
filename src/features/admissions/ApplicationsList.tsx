@@ -15,6 +15,7 @@ import { useStore } from "@/lib/store";
 import type { Application, ApplicationStatus } from "@/lib/types";
 import { classLabel } from "../common/options";
 import { downloadCsv } from "../common/csv";
+import { routes } from "@/lib/routes";
 
 const statusOptions = [
   { value: "all", label: "كل الحالات" },
@@ -149,12 +150,7 @@ export function ApplicationsList({ mode = "applications" }: { mode?: Mode }) {
             key: "actions",
             header: "الاجراءات",
             align: "center",
-            render: (a) => (
-              <ItemActions
-                viewHref={`/admissions/applications/${a.id}`}
-                editHref={`/admissions/applications/${a.id}/edit`}
-              />
-            ),
+            render: (a) => <ItemActions viewHref={routes.application(a.id)} editHref={routes.editApplication(a.id)} />,
           },
         ]}
       />

@@ -1,13 +1,13 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { ButtonLink } from "@/components/ds/Button";
 import { EmptyState } from "@/components/ds/EmptyState";
 import { useStore } from "@/lib/store";
 import { ApplicationForm } from "./ApplicationForm";
 
 export function EditApplication() {
-  const { id } = useParams<{ id: string }>();
+  const id = useSearchParams().get("id") ?? "";
   const { state, hydrated } = useStore();
   const app = state.applications.find((a) => a.id === id);
   if (!hydrated) return null;

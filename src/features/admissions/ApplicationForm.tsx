@@ -14,6 +14,7 @@ import { nextNumber, nowIso, todayIso, useStore } from "@/lib/store";
 import type { Application, Person } from "@/lib/types";
 import { bloodOptions, classOptions, genderOptions, relationOptions, visitSlotOptions } from "../common/options";
 import styles from "./ApplicationForm.module.css";
+import { routes } from "@/lib/routes";
 
 type Form = Omit<Application, "id" | "number" | "status" | "submittedAt" | "documents" | "history">;
 
@@ -86,7 +87,7 @@ export function ApplicationForm({ existing }: { existing?: Application }) {
     }
     if (existing) {
       dispatch({ type: "updateApplication", application: { ...existing, ...form }, note: "تم تعديل بيانات الطلب" });
-      router.push(`/admissions/applications/${existing.id}`);
+      router.push(routes.application(existing.id));
       return;
     }
     const number = nextNumber(

@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Breadcrumb } from "@/components/ds/Breadcrumb";
 import { Button, ButtonLink } from "@/components/ds/Button";
@@ -15,12 +15,13 @@ import { useStore } from "@/lib/store";
 import type { Child, Guardian, Person } from "@/lib/types";
 import { bloodOptions, classOptions, genderOptions, relationOptions } from "../common/options";
 import formStyles from "../admissions/ApplicationForm.module.css";
+import { routes } from "@/lib/routes";
 
 const branchOptions = branches.map((b) => ({ value: b.id, label: b.name }));
 
 /** Edit a child file. Same sections and fields as the New Application form. */
 export function ChildForm() {
-  const { id } = useParams<{ id: string }>();
+  const id = useSearchParams().get("id") ?? "";
   const { state, hydrated } = useStore();
   const child = state.children.find((c) => c.id === id);
   if (!hydrated) return null;
@@ -51,7 +52,7 @@ function ChildFormInner({ child }: { child: Child }) {
       return;
     }
     dispatch({ type: "updateChild", child: c });
-    router.push(`/children/${c.id}`);
+    router.push(routes.child(c.id));
   };
 
   return (
@@ -64,12 +65,12 @@ function ChildFormInner({ child }: { child: Child }) {
       }}
     >
       <PageBar
-        backHref={`/children/${c.id}`}
+        backHref={routes.child(c.id)}
         start={
           <Breadcrumb
             items={[
               { label: "الأطفال", href: "/children" },
-              { label: child.info.name, href: `/children/${c.id}` },
+              { label: child.info.name, href: routes.child(c.id) },
               { label: "تعديل الملف" },
             ]}
           />

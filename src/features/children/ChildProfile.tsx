@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Breadcrumb } from "@/components/ds/Breadcrumb";
 import { Button, ButtonLink } from "@/components/ds/Button";
 import { EmptyState } from "@/components/ds/EmptyState";
@@ -14,10 +14,11 @@ import { classes } from "@/lib/seed";
 import { useStore } from "@/lib/store";
 import { branchName, classLabel } from "../common/options";
 import styles from "./ChildProfile.module.css";
+import { routes } from "@/lib/routes";
 
 /** Figma: Children – Child Profile (7029:101151). */
 export function ChildProfile() {
-  const { id } = useParams<{ id: string }>();
+  const id = useSearchParams().get("id") ?? "";
   const { state, hydrated } = useStore();
   const child = state.children.find((c) => c.id === id);
   if (!hydrated) return null;
@@ -64,7 +65,7 @@ export function ChildProfile() {
             <Button variant="secondary" onClick={() => window.print()}>
               طباعة الملف
             </Button>
-            <ButtonLink href={`/children/${child.id}/edit`}>تعديل الملف</ButtonLink>
+            <ButtonLink href={routes.editChild(child.id)}>تعديل الملف</ButtonLink>
           </>
         }
       />

@@ -68,3 +68,9 @@ src/
   features/            screens, one folder per module
   lib/                 types, sample data, store, formatting
 ```
+
+## Live demo
+
+https://marayemzz.github.io/TeddyNest/
+
+The site is a static export (`output: "export"`) served by GitHub Pages from the `gh-pages` branch. `.github/workflows/deploy.yml` rebuilds it on every push to `main`. Detail pages use `?id=` links (for example `/children/view/?id=ch-124`) so they work without a server.

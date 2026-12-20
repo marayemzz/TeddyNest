@@ -15,6 +15,7 @@ import { classes } from "@/lib/seed";
 import { useStore } from "@/lib/store";
 import type { Child } from "@/lib/types";
 import { classFilterOptions, className } from "../common/options";
+import { routes } from "@/lib/routes";
 
 /** Children list, built from the Applications List pattern (toolbar + table). */
 export function ChildrenList() {
@@ -104,7 +105,7 @@ export function ChildrenList() {
             header: "الاجراءات",
             align: "center",
             width: 140,
-            render: (c) => <ItemActions viewHref={`/children/${c.id}`} />,
+            render: (c) => <ItemActions viewHref={routes.child(c.id)} />,
           },
         ]}
       />
