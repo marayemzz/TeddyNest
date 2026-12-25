@@ -10,6 +10,7 @@ import { ConfirmDialog, FormDialog } from "@/components/ds/ConfirmDialog";
 import { ConversationItem, ConversationPane, MessageBubble } from "@/components/ds/Conversation";
 import { DataTable } from "@/components/ds/DataTable";
 import { EmptyState } from "@/components/ds/EmptyState";
+import { InfoItem } from "@/components/ds/InfoItem";
 import { FieldRow, Section } from "@/components/ds/Section";
 import { Select } from "@/components/ds/Select";
 import { StatisticCard, StatisticRow } from "@/components/ds/StatisticCard";
@@ -21,7 +22,7 @@ import { audienceFamilies, audienceLabel, reachesChild, threadOf, unreadFor } fr
 import { ar, fmtDate, fmtDateTime, fmtTime } from "@/lib/format";
 import { newId, nextNumber, nowIso, todayIso, useStore } from "@/lib/store";
 import { suggestFor } from "@/lib/suggest";
-import type { Announcement, AnnouncementAudience, Message } from "@/lib/types";
+import type { Announcement, AnnouncementAudience, Child, Message } from "@/lib/types";
 import styles from "./Messages.module.css";
 
 const when = (at: string) => (at.slice(0, 10) === todayIso() ? fmtTime(at.slice(11, 16)) : fmtDate(at));
@@ -49,10 +50,16 @@ export function Conversations() {
       );
   }, [state.messages, visibleChildren, reader]);
 
-  const shown = threads.filter((t) => !query.trim() || t.child.info.name.includes(query.trim()));
+  const shown = threads.filter((th) => {
+    const q = query.trim().toLowerCase();
+    return (
+      !q || th.child.info.name.toLowerCase().includes(q) || roomName(th.child.info.classId).toLowerCase().includes(q)
+    );
+  });
   const wanted = useSearchParams().get("child") ?? undefined;
   const [picked, setPicked] = useState<string | undefined>(wanted);
   const [done, setDone] = useState<string[]>([]);
+  const [composing, setComposing] = useState(false);
   const selectedId = threads.some((th) => th.child.id === picked) ? picked : threads[0]?.child.id;
   const selected = threads.find((t) => t.child.id === selectedId)?.child;
   const msgs = selected ? threadOf(state.messages, selected.id) : [];
@@ -151,10 +158,24 @@ export function Conversations() {
       )}
 
       <div className={styles.split}>
-        <Section className={styles.list} title={isParent ? t("أطفالي") : t("المحادثات")}>
+        <Section
+          className={styles.list}
+          title={isParent ? t("أطفالي") : t("المحادثات")}
+          actions={
+            !isParent && can("messages", "add") ? (
+              <Button
+                size="medium"
+                icon={<Add variant="Linear" color="currentColor" />}
+                onClick={() => setComposing(true)}
+              >
+                {t("رسالة جديدة")}
+              </Button>
+            ) : undefined
+          }
+        >
           {!isParent && (
             <TextField
-              placeholder={t("ابحث باسم الطفل")}
+              placeholder={t("ابحث باسم الطفل أو الفصل")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               endIcon={<SearchNormal1 variant="Linear" color="currentColor" />}
@@ -319,7 +340,114 @@ export function Conversations() {
           </Section>
         )}
       </div>
+
+      {composing && (
+        <NewMessageDialog
+          threads={threads.map((th) => th.child)}
+          roomName={roomName}
+          onClose={() => setComposing(false)}
+          onSend={(childId, text) => {
+            dispatch({
+              type: "sendMessage",
+              message: {
+                id: newId("msg"),
+                childId,
+                from: reader,
+                author: displayName,
+                text,
+                at: nowIso(),
+                read: false,
+              },
+            });
+            setPicked(childId);
+            setQuery("");
+            setComposing(false);
+          }}
+        />
+      )}
     </>
+  );
+}
+
+/**
+ * New message: search by class or child name, pick the child, write the first message.
+ * Families with no conversation yet are listed too.
+ */
+function NewMessageDialog({
+  threads,
+  roomName,
+  onSend,
+  onClose,
+}: {
+  threads: Child[];
+  roomName: (id: string) => string;
+  onSend: (childId: string, text: string) => void;
+  onClose: () => void;
+}) {
+  const [q, setQ] = useState("");
+  const [childId, setChildId] = useState("");
+  const [text, setText] = useState("");
+  const needle = q.trim().toLowerCase();
+  const matches = threads.filter(
+    (c) =>
+      !needle ||
+      c.info.name.toLowerCase().includes(needle) ||
+      (c.info.nameEn ?? "").toLowerCase().includes(needle) ||
+      roomName(c.info.classId).toLowerCase().includes(needle),
+  );
+  const chosen = threads.find((c) => c.id === childId);
+  const guardian = chosen && (chosen.guardians.find((g) => g.primary) ?? chosen.guardians[0]);
+  return (
+    <FormDialog
+      open
+      wide
+      title={t("رسالة جديدة")}
+      confirmLabel={t("إرسال")}
+      confirmDisabled={!chosen || !text.trim()}
+      onConfirm={() => chosen && onSend(chosen.id, text.trim())}
+      onClose={onClose}
+    >
+      {chosen ? (
+        <InfoItem label={t("إلى")}>
+          {t("{0} · فصل {1} · {2}", guardian?.name ?? "", roomName(chosen.info.classId), chosen.info.name)}{" "}
+          <button type="button" className={l.metaLink} onClick={() => setChildId("")}>
+            {t("تغيير")}
+          </button>
+        </InfoItem>
+      ) : (
+        <>
+          <TextField
+            label={t("ابحث باسم الفصل أو اسم الطفل")}
+            placeholder={t("مثال: N2-A أو يوسف")}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            endIcon={<SearchNormal1 variant="Linear" color="currentColor" />}
+            autoFocus
+          />
+          <div className={styles.pickList}>
+            {matches.length === 0 && <p className={styles.hint}>{t("لا توجد نتائج مطابقة للبحث")}</p>}
+            {matches.map((c) => (
+              <ConversationItem
+                key={c.id}
+                title={c.info.name}
+                subtitle={t("فصل {0}", roomName(c.info.classId))}
+                preview={(c.guardians.find((g) => g.primary) ?? c.guardians[0])?.name ?? ""}
+                time=""
+                onClick={() => setChildId(c.id)}
+              />
+            ))}
+          </div>
+        </>
+      )}
+      <TextArea
+        label={t("الرسالة")}
+        required
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        maxLength={500}
+        showCounter
+      />
+    </FormDialog>
   );
 }
 
@@ -519,7 +647,7 @@ function NewAnnouncement({
       }}
     >
       <TextField
-        label={t("العنوان")}
+        label={t("عنوان الإعلان")}
         required
         value={title}
         onChange={(e) => setTitle(e.target.value)}

@@ -98,6 +98,27 @@
     width: 100%;
   }
 
+  /* Phone: a list page's action buttons move to a bar at the bottom of the screen.
+     data-inline keeps a group in place (e.g. dashboard filter buttons). */
+  .toolbar > .group:not([data-inline]) {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 15;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin: 0;
+    padding: var(--space-md) var(--space-lg) calc(var(--space-md) + env(safe-area-inset-bottom));
+    background: var(--basic-soft-white);
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  .toolbar > .group:not([data-inline]) > * {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+
   .filters > *,
   .w328 {
     flex: 1 1 160px;

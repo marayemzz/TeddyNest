@@ -48,8 +48,9 @@
     gap: 0;
   }
 
+  /* Room under the content for the bottom action bar */
   .body {
-    padding: var(--space-lg);
+    padding: var(--space-lg) var(--space-lg) 160px;
   }
 
   .root > aside {

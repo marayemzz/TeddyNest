@@ -109,7 +109,7 @@ export function DashboardScreen() {
           />
           <Select label={t("العام الدراسي")} options={yearOptions} value={year} onChange={setYear} className={l.w150} />
         </div>
-        <div className={l.group}>
+        <div className={l.group} data-inline>
           <Button
             variant="success"
             icon={<TickCircle variant="Linear" color="currentColor" />}

@@ -104,3 +104,20 @@
   line-height: 1.4;
   padding-block: var(--space-sm);
 }
+
+/* Name column stays put while the table scrolls sideways */
+.th[data-sticky],
+.td[data-sticky] {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+}
+
+/* Divider on the inline-end edge (left in Arabic, right in English) */
+.td[data-sticky] {
+  box-shadow: inset 1px 0 0 var(--grey-200);
+}
+
+html[dir="ltr"] .td[data-sticky] {
+  box-shadow: inset -1px 0 0 var(--grey-200);
+}
