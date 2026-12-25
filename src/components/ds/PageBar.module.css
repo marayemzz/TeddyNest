@@ -17,8 +17,15 @@
 .start {
   display: flex;
   align-items: center;
-  gap: var(--space-lg);
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-lg);
+  flex: 1 1 auto;
   min-width: 0;
+}
+
+/* Back button and breadcrumb stay on one line; the breadcrumb wraps inside the space left. */
+.start > nav {
+  flex: 0 1 auto;
 }
 
 .actions {
@@ -57,7 +64,28 @@
     padding: var(--space-sm) var(--space-md);
   }
 
+  /* Keep the breadcrumb next to the back button and let it wrap there */
+  .start > nav {
+    flex: 1 1 0;
+  }
+
+  /* Phone: actions sit in a bar at the bottom of the screen, like a mobile app */
   .actions {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 15;
+    display: flex;
     flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin: 0;
+    padding: var(--space-md) var(--space-lg) calc(var(--space-md) + env(safe-area-inset-bottom));
+    background: var(--basic-soft-white);
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  .actions > * {
+    flex: 1 1 140px;
+    min-width: 0;
   }
 }

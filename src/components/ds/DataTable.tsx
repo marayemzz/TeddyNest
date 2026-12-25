@@ -19,8 +19,12 @@ export type Column<T> = {
   align?: "start" | "center";
   /** Let long text wrap onto more lines instead of being cut with "…". */
   wrap?: boolean;
+  /** Stays in view while the table scrolls sideways. Defaults to on for the child / name column. */
+  sticky?: boolean;
   render: (row: T) => ReactNode;
 };
+
+const isSticky = <T,>(c: Column<T>) => c.sticky ?? (c.key === "name" || c.key === "child");
 
 export function DataTable<T>({
   columns,
@@ -52,7 +56,7 @@ export function DataTable<T>({
           <thead>
             <tr>
               {columns.map((c) => (
-                <th key={c.key} className={styles.th} scope="col">
+                <th key={c.key} className={styles.th} scope="col" data-sticky={isSticky(c) || undefined}>
                   {c.header}
                 </th>
               ))}
@@ -74,6 +78,7 @@ export function DataTable<T>({
                       className={styles.td}
                       data-align={c.align ?? "start"}
                       data-wrap={c.wrap || undefined}
+                      data-sticky={isSticky(c) || undefined}
                     >
                       {c.render(row)}
                     </td>

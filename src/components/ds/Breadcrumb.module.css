@@ -2,7 +2,9 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  row-gap: var(--space-xs);
+  flex: 0 1 auto;
   min-width: 0;
 }
 
@@ -14,7 +16,7 @@
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.0524px;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .link {

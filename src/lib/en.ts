@@ -1,5 +1,11 @@
 /** English UI strings. Keys are the Arabic source strings used with t(). */
 export const en: Record<string, string> = {
+  "رسالة جديدة": "New message",
+  "ابحث باسم الطفل أو الفصل": "Search by child or class",
+  "{0} · فصل {1} · {2}": "{0} \u00b7 Class {1} \u00b7 {2}",
+  تغيير: "Change",
+  "ابحث باسم الفصل أو اسم الطفل": "Search by class or child name",
+  "مثال: N2-A أو يوسف": "e.g. N2-A or Youssef",
   الصف: "Grade",
   "اختر الصف أولًا": "Choose the grade first",
   "اختر الفصل أولًا": "Choose the class first",
@@ -452,7 +458,7 @@ export const en: Record<string, string> = {
   العم: "Uncle (paternal)",
   العمة: "Aunt (paternal)",
   العمر: "Age",
-  العنوان: "Title",
+  العنوان: "Address",
   "العودة لطلبات الالتحاق": "Back to applications",
   "العودة لقائمة الأطفال": "Back to children",
   "العودة للحوادث": "Back to incidents",
