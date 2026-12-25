@@ -1,0 +1,31 @@
+.split {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.list,
+.thread {
+  min-width: 0;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+.hint {
+  font-size: 14px;
+  color: var(--grey-600);
+}
+
+.body {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--basic-body);
+  white-space: pre-wrap;
+}

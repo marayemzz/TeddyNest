@@ -1,0 +1,416 @@
+"use client";
+
+import { Add, SearchNormal1, Send2, Trash } from "iconsax-react";
+import { useEffect, useMemo, useState } from "react";
+import { Button } from "@/components/ds/Button";
+import { ConfirmDialog, FormDialog } from "@/components/ds/ConfirmDialog";
+import { ConversationItem, ConversationPane, MessageBubble } from "@/components/ds/Conversation";
+import { DataTable } from "@/components/ds/DataTable";
+import { EmptyState } from "@/components/ds/EmptyState";
+import { FieldRow, Section } from "@/components/ds/Section";
+import { Select } from "@/components/ds/Select";
+import { StatisticCard, StatisticRow } from "@/components/ds/StatisticCard";
+import { Status } from "@/components/ds/Status";
+import { TextArea, TextField } from "@/components/ds/TextField";
+import l from "@/components/ds/layout.module.css";
+import { useAccess, useLookups } from "@/lib/access";
+import { audienceFamilies, audienceLabel, reachesChild, threadOf, unreadFor } from "@/lib/comms";
+import { ar, fmtDate, fmtDateTime, fmtTime } from "@/lib/format";
+import { newId, nowIso, todayIso, useStore } from "@/lib/store";
+import type { Announcement, AnnouncementAudience, Message } from "@/lib/types";
+import styles from "./Messages.module.css";
+
+const when = (at: string) => (at.slice(0, 10) === todayIso() ? fmtTime(at.slice(11, 16)) : fmtDate(at));
+
+/** Family conversations: one thread per child between the nursery and the guardians. */
+export function Conversations() {
+  const { state, dispatch } = useStore();
+  const { session, visibleChildren, can, displayName } = useAccess();
+  const { roomName, teacherOf } = useLookups();
+  const reader: Message["from"] = session.role === "parent" ? "parent" : "staff";
+  const isParent = reader === "parent";
+  const [query, setQuery] = useState("");
+  const [draft, setDraft] = useState("");
+
+  const threads = useMemo(() => {
+    const kids = visibleChildren().filter((c) => c.status === "active");
+    return kids
+      .map((c) => {
+        const msgs = threadOf(state.messages, c.id);
+        return { child: c, last: msgs[msgs.length - 1], unread: unreadFor(state.messages, [c.id], reader) };
+      })
+      .sort(
+        (a, b) =>
+          (b.last?.at ?? "").localeCompare(a.last?.at ?? "") || a.child.info.name.localeCompare(b.child.info.name),
+      );
+  }, [state.messages, visibleChildren, reader]);
+
+  const shown = threads.filter((t) => !query.trim() || t.child.info.name.includes(query.trim()));
+  const [picked, setPicked] = useState<string | undefined>();
+  const selectedId = picked ?? threads[0]?.child.id;
+  const selected = threads.find((t) => t.child.id === selectedId)?.child;
+  const msgs = selected ? threadOf(state.messages, selected.id) : [];
+  const unreadHere = selected ? unreadFor(state.messages, [selected.id], reader) : 0;
+
+  // Opening a thread marks the other side's messages as read.
+  useEffect(() => {
+    if (selectedId && unreadHere > 0) dispatch({ type: "readThread", childId: selectedId, reader });
+  }, [selectedId, unreadHere, reader, dispatch]);
+
+  if (threads.length === 0) {
+    return <EmptyState title="لا توجد محادثات" description="تظهر هنا المحادثات مع أولياء أمور الأطفال المسجلين." />;
+  }
+
+  const send = () => {
+    if (!selected || !draft.trim()) return;
+    dispatch({
+      type: "sendMessage",
+      message: {
+        id: newId("msg"),
+        childId: selected.id,
+        from: reader,
+        author: displayName,
+        text: draft.trim(),
+        at: nowIso(),
+        read: false,
+      },
+    });
+    setDraft("");
+  };
+
+  const guardian = selected && (selected.guardians.find((g) => g.primary) ?? selected.guardians[0]);
+  const totalUnread = threads.reduce((n, t) => n + t.unread, 0);
+
+  return (
+    <>
+      {!isParent && (
+        <StatisticRow>
+          <StatisticCard title="رسائل غير مقروءة" value={ar(totalUnread)} footer="من أولياء الأمور" />
+          <StatisticCard
+            title="محادثات اليوم"
+            value={ar(threads.filter((t) => t.last?.at.startsWith(todayIso())).length)}
+            footer={fmtDate(todayIso())}
+          />
+          <StatisticCard
+            title="أسر بدون رد"
+            value={ar(threads.filter((t) => t.last?.from === "parent").length)}
+            footer="آخر رسالة من ولي الأمر"
+          />
+        </StatisticRow>
+      )}
+
+      <div className={styles.split}>
+        <Section className={styles.list} title={isParent ? "أطفالي" : "المحادثات"}>
+          {!isParent && (
+            <TextField
+              placeholder="ابحث باسم الطفل"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              endIcon={<SearchNormal1 variant="Linear" color="currentColor" />}
+              aria-label="بحث"
+            />
+          )}
+          <div className={styles.items}>
+            {shown.map((t) => (
+              <ConversationItem
+                key={t.child.id}
+                title={t.child.info.name}
+                subtitle={isParent ? `فصل ${roomName(t.child.info.classId)}` : roomName(t.child.info.classId)}
+                preview={t.last ? t.last.text : "لا توجد رسائل بعد"}
+                time={t.last ? when(t.last.at) : ""}
+                unread={t.unread > 0 ? <Status tone="info">{ar(t.unread)}</Status> : undefined}
+                selected={t.child.id === selectedId}
+                onClick={() => setPicked(t.child.id)}
+              />
+            ))}
+          </div>
+        </Section>
+
+        {selected && (
+          <Section
+            className={styles.thread}
+            title={isParent ? `فصل ${roomName(selected.info.classId)}` : selected.info.name}
+            subheading={
+              isParent
+                ? `المعلمة: ${teacherOf(selected.info.classId)}`
+                : `${guardian?.name ?? "—"} (${guardian?.relation ?? ""}) · ${ar(guardian?.phone ?? "")}`
+            }
+          >
+            <ConversationPane
+              composer={
+                can("messages", "add") ? (
+                  <>
+                    <TextField
+                      placeholder={isParent ? "اكتب رسالتك للمعلمة" : "اكتب رسالتك لولي الأمر"}
+                      value={draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          send();
+                        }
+                      }}
+                      aria-label="الرسالة"
+                    />
+                    <Button
+                      onClick={send}
+                      disabled={!draft.trim()}
+                      icon={<Send2 variant="Linear" color="currentColor" />}
+                    >
+                      إرسال
+                    </Button>
+                  </>
+                ) : undefined
+              }
+            >
+              {msgs.length === 0 ? (
+                <p className={styles.hint}>لا توجد رسائل بعد. ابدأ المحادثة من هنا.</p>
+              ) : (
+                msgs.map((m) => (
+                  <MessageBubble key={m.id} mine={m.from === reader} author={m.author} time={fmtDateTime(m.at)}>
+                    {m.text}
+                  </MessageBubble>
+                ))
+              )}
+            </ConversationPane>
+          </Section>
+        )}
+      </div>
+    </>
+  );
+}
+
+/** Announcements to all families, one branch or one room. Parents see the ones that reach their children. */
+export function Announcements() {
+  const { state, dispatch } = useStore();
+  const { session, visibleChildren, visibleRooms, can, displayName } = useAccess();
+  const isParent = session.role === "parent";
+  const scoped = session.role === "teacher" || session.role === "assistant";
+  const [open, setOpen] = useState(false);
+  const [removing, setRemoving] = useState<Announcement | null>(null);
+
+  const mine = visibleChildren();
+  const list = state.announcements
+    .filter((a) => (isParent ? mine.some((c) => reachesChild(a, c)) : !scoped || mine.some((c) => reachesChild(a, c))))
+    .sort((a, b) => b.at.localeCompare(a.at));
+
+  // A parent who opens the page has read what is shown.
+  const phone = session.guardianPhone;
+  const unreadIds = isParent && phone ? list.filter((a) => !a.readBy.includes(phone)).map((a) => a.id) : [];
+  const unreadKey = unreadIds.join(",");
+  const [seen] = useState(() => new Set(unreadIds));
+  useEffect(() => {
+    if (phone && unreadKey) dispatch({ type: "readAnnouncements", ids: unreadKey.split(","), phone });
+  }, [unreadKey, phone, dispatch]);
+
+  if (isParent) {
+    if (list.length === 0)
+      return <EmptyState title="لا توجد إعلانات" description="تظهر هنا إعلانات الحضانة وفصل طفلك." />;
+    return (
+      <div className={l.stack}>
+        {list.map((a) => (
+          <Section
+            key={a.id}
+            title={a.title}
+            subheading={`${fmtDateTime(a.at)} · ${audienceLabel(a.audience, state)} · ${a.by}`}
+            actions={seen.has(a.id) ? <Status tone="info">جديد</Status> : undefined}
+          >
+            <p className={styles.body}>{a.body}</p>
+          </Section>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div className={l.toolbar}>
+        <div className={l.filters} />
+        {can("messages", "add") && (
+          <div className={l.group}>
+            <Button icon={<Add variant="Linear" color="currentColor" />} onClick={() => setOpen(true)}>
+              إعلان جديد
+            </Button>
+          </div>
+        )}
+      </div>
+
+      <DataTable<Announcement>
+        rows={list}
+        rowKey={(a) => a.id}
+        empty="لا توجد إعلانات بعد"
+        columns={[
+          { key: "title", header: "الإعلان", render: (a) => a.title },
+          { key: "aud", header: "موجه إلى", render: (a) => audienceLabel(a.audience, state) },
+          { key: "at", header: "التاريخ", render: (a) => fmtDateTime(a.at) },
+          { key: "by", header: "بواسطة", render: (a) => a.by },
+          {
+            key: "read",
+            header: "قرأه",
+            align: "center",
+            render: (a) => {
+              const families = audienceFamilies(a, state.children);
+              const read = families.filter((p) => a.readBy.includes(p)).length;
+              return (
+                <Status tone={read === families.length && read > 0 ? "success" : "pending"}>
+                  {`${ar(read)} من ${ar(families.length)} أسرة`}
+                </Status>
+              );
+            },
+          },
+          {
+            key: "actions",
+            header: "الاجراءات",
+            align: "center",
+            width: 110,
+            render: (a) =>
+              can("messages", "edit") || a.by === displayName ? (
+                <Button
+                  variant="tertiary"
+                  iconOnly
+                  aria-label="حذف"
+                  title="حذف"
+                  icon={<Trash variant="Linear" color="currentColor" />}
+                  onClick={() => setRemoving(a)}
+                />
+              ) : (
+                "—"
+              ),
+          },
+        ]}
+      />
+
+      <NewAnnouncement
+        open={open}
+        onClose={() => setOpen(false)}
+        roomsOnly={scoped}
+        rooms={visibleRooms}
+        onSave={(title, body, audience) => {
+          dispatch({
+            type: "addAnnouncement",
+            announcement: { id: newId("ann"), title, body, audience, at: nowIso(), by: displayName, readBy: [] },
+          });
+          setOpen(false);
+        }}
+      />
+
+      <ConfirmDialog
+        open={!!removing}
+        title="حذف الإعلان"
+        message={`هل تريد حذف إعلان «${removing?.title ?? ""}»؟ لن يظهر لأولياء الأمور بعد ذلك.`}
+        confirmLabel="حذف"
+        onConfirm={() => {
+          if (removing) dispatch({ type: "removeAnnouncement", id: removing.id });
+          setRemoving(null);
+        }}
+        onClose={() => setRemoving(null)}
+      />
+    </>
+  );
+}
+
+function NewAnnouncement({
+  open,
+  onClose,
+  onSave,
+  roomsOnly,
+  rooms,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onSave: (title: string, body: string, audience: AnnouncementAudience) => void;
+  roomsOnly: boolean;
+  rooms: { id: string; name: string }[];
+}) {
+  const { state } = useStore();
+  const { branchOptions } = useLookups();
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [kind, setKind] = useState<AnnouncementAudience["kind"]>(roomsOnly ? "room" : "all");
+  const [target, setTarget] = useState("");
+  const [tried, setTried] = useState(false);
+
+  const kindOptions = [
+    ...(roomsOnly
+      ? []
+      : [
+          { value: "all", label: "كل أولياء الأمور" },
+          { value: "branch", label: "فرع" },
+        ]),
+    { value: "room", label: "فصل" },
+  ];
+  const targetOptions =
+    kind === "branch" ? branchOptions : (roomsOnly ? rooms : state.rooms).map((r) => ({ value: r.id, label: r.name }));
+  const errors = {
+    title: !title.trim() ? "اكتب عنوان الإعلان" : undefined,
+    body: !body.trim() ? "اكتب نص الإعلان" : undefined,
+    target: kind !== "all" && !target ? (kind === "branch" ? "اختر الفرع" : "اختر الفصل") : undefined,
+  };
+  const err = (k: keyof typeof errors) => (tried ? errors[k] : undefined);
+
+  const reset = () => {
+    setTitle("");
+    setBody("");
+    setTarget("");
+    setTried(false);
+  };
+
+  return (
+    <FormDialog
+      open={open}
+      title="إعلان جديد"
+      confirmLabel="نشر الإعلان"
+      wide
+      onClose={() => {
+        reset();
+        onClose();
+      }}
+      onConfirm={() => {
+        setTried(true);
+        if (Object.values(errors).some(Boolean)) return;
+        const audience: AnnouncementAudience =
+          kind === "all" ? { kind: "all" } : kind === "branch" ? { kind, id: target } : { kind: "room", id: target };
+        onSave(title.trim(), body.trim(), audience);
+        reset();
+      }}
+    >
+      <TextField
+        label="العنوان"
+        required
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        error={err("title")}
+      />
+      <FieldRow columns={2}>
+        <Select
+          label="موجه إلى"
+          required
+          options={kindOptions}
+          value={kind}
+          onChange={(v) => {
+            setKind(v as AnnouncementAudience["kind"]);
+            setTarget("");
+          }}
+        />
+        {kind !== "all" && (
+          <Select
+            label={kind === "branch" ? "الفرع" : "الفصل"}
+            required
+            options={targetOptions}
+            value={target}
+            onChange={setTarget}
+            error={err("target")}
+          />
+        )}
+      </FieldRow>
+      <TextArea
+        label="نص الإعلان"
+        required
+        showCounter
+        value={body}
+        onChange={(e) => setBody(e.target.value)}
+        error={err("body")}
+      />
+    </FormDialog>
+  );
+}

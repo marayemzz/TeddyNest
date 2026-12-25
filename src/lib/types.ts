@@ -66,6 +66,8 @@ export type Area =
   | "incidents"
   | "medication"
   | "billing"
+  | "messages"
+  | "reports"
   | "staff"
   | "settings";
 export type Permission = "view" | "add" | "edit" | "approve";
@@ -138,7 +140,12 @@ export type Application = {
   documents: DocumentItem[];
   history: HistoryEntry[];
   childId?: string;
+  /** A seat offered to a family on the waiting list. */
+  offer?: SeatOffer;
 };
+
+export type SeatOfferStatus = "sent" | "accepted" | "declined";
+export type SeatOffer = { roomId: string; sentAt: string; expiresAt: string; status: SeatOfferStatus; by: string };
 
 export type Child = {
   id: string;
@@ -317,3 +324,35 @@ export type MedicationDose = {
   by: string;
   note: string;
 };
+
+/* ---------- Communication ---------- */
+
+export type AnnouncementAudience = { kind: "all" } | { kind: "branch"; id: string } | { kind: "room"; id: string };
+
+export type Announcement = {
+  id: string;
+  title: string;
+  body: string;
+  audience: AnnouncementAudience;
+  at: string;
+  by: string;
+  /** Guardian phones that opened it. */
+  readBy: string[];
+};
+
+/** One family conversation per child, between the nursery staff and the guardians. */
+export type Message = {
+  id: string;
+  childId: string;
+  from: "staff" | "parent";
+  author: string;
+  text: string;
+  at: string;
+  /** Read by the other side. */
+  read: boolean;
+};
+
+/* ---------- Staff scheduling ---------- */
+
+/** A weekly shift. weekday: 0 = Sunday … 6 = Saturday. */
+export type Shift = { id: string; staffId: string; weekday: number; start: string; end: string; roomId: string };

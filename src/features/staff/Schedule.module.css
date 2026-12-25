@@ -1,0 +1,7 @@
+.day {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 120px;
+  flex-shrink: 0;
+}

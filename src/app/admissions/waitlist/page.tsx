@@ -1,5 +1,5 @@
-import { ApplicationsList } from "@/features/admissions/ApplicationsList";
+import { Waitlist } from "@/features/admissions/Waitlist";
 
 export default function Page() {
-  return <ApplicationsList mode="waitlist" />;
+  return <Waitlist />;
 }
