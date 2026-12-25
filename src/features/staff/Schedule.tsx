@@ -179,7 +179,7 @@ export function Schedule() {
         subheading={t("اليوم: الأطفال الموجودين فعليًا. الأيام القادمة: كل الأطفال النشطين بدون إذن غياب.")}
         actions={
           <>
-            <DateField label={t("التاريخ")} value={date} onChange={setDate} className={l.w150} />
+            <DateField label={t("التاريخ")} value={date} onChange={setDate} className={l.w200} />
             <Select label={t("الوقت")} options={timeOptions} value={time} onChange={setTime} className={l.w150} />
           </>
         }

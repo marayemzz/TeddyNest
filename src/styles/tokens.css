@@ -51,6 +51,14 @@
   --status-success-light: #d4f6e3;
   --status-warning-light: #fadcc2;
 
+  /* Button fills (Figma: Success 500, Error 600/700, Warning 500/600/700) */
+  --success-500: #22c55e;
+  --error-600: #e22020;
+  --error-700: #be1717;
+  --warning-500: #eab308;
+  --warning-600: #ca8a04;
+  --warning-700: #a16207;
+
   /* Status chip fills (component "status") */
   --chip-success: #d4f6e3;
   --chip-danger: #ff9fa9;
@@ -72,6 +80,8 @@
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
+  /* Figma variable "Borderradius": every button */
+  --radius-btn: 12px;
   --radius-xl: 16px;
   --radius-2xl: 24px;
   --radius-3xl: 32px;

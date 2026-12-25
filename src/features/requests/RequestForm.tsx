@@ -2,6 +2,8 @@
 
 import { t } from "@/lib/i18n";
 
+import { TickCircle } from "iconsax-react";
+
 import { useAccess } from "@/lib/access";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -113,7 +115,9 @@ export function RequestForm() {
             <Button variant="tertiary" onClick={() => router.back()}>
               {t("الغاء")}
             </Button>
-            <Button type="submit">{t("حفظ")}</Button>
+            <Button type="submit" icon={<TickCircle variant="Linear" color="currentColor" />}>
+              {t("حفظ")}
+            </Button>
           </>
         }
       />

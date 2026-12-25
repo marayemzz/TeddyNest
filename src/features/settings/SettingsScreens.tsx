@@ -2,7 +2,7 @@
 
 import { t } from "@/lib/i18n";
 
-import { TickCircle } from "iconsax-react";
+import { Refresh2, TickCircle, Trash } from "iconsax-react";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Breadcrumb } from "@/components/ds/Breadcrumb";
@@ -93,10 +93,18 @@ export function InstitutionSettings() {
           <ButtonLink variant="secondary" href="/setup">
             {t("تشغيل معالج الإعداد")}
           </ButtonLink>
-          <Button variant="secondary" onClick={() => setConfirm("demo")}>
+          <Button
+            variant="secondary"
+            icon={<Refresh2 variant="Linear" color="currentColor" />}
+            onClick={() => setConfirm("demo")}
+          >
             {t("استعادة البيانات التجريبية")}
           </Button>
-          <Button variant="error" onClick={() => setConfirm("blank")}>
+          <Button
+            variant="error"
+            icon={<Trash variant="Linear" color="currentColor" />}
+            onClick={() => setConfirm("blank")}
+          >
             {t("البدء بحضانة فارغة")}
           </Button>
         </div>
@@ -110,6 +118,7 @@ export function InstitutionSettings() {
             : t("سيتم استبدال كل التغييرات بالبيانات التجريبية الأصلية.")
         }
         confirmLabel={confirm === "blank" ? t("حذف والبدء") : t("استعادة")}
+        tone={confirm === "blank" ? "danger" : "confirm"}
         onClose={() => setConfirm(null)}
         onConfirm={() => {
           if (confirm === "blank") {

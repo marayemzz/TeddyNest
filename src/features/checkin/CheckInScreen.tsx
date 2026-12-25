@@ -330,6 +330,7 @@ function CheckInDialog({
       open={!!child}
       title={child ? t("تسجيل وصول {0}", child.info.name) : ""}
       confirmLabel={t("تسجيل الوصول")}
+      tone="success"
       onClose={onClose}
       onConfirm={() => chosen && onSave(time, personLabel(chosen))}
       confirmDisabled={!chosen}

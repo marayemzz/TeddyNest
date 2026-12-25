@@ -32,6 +32,11 @@
   width: 328px;
 }
 
+/* Date fields: room for the weekday and the date */
+.w200 {
+  width: 200px;
+}
+
 .row {
   display: flex;
   gap: 10px;
@@ -99,7 +104,8 @@
     width: auto;
   }
 
-  .w150 {
+  .w150,
+  .w200 {
     flex: 1 1 140px;
     width: auto;
   }

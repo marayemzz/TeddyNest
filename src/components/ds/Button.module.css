@@ -6,7 +6,7 @@
   gap: 4px;
   height: 44px;
   padding: 0 var(--space-md);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-btn);
   font-family: var(--font-ar);
   font-size: 14px;
   font-weight: 700; /* AR/labelMedium */
@@ -67,11 +67,10 @@
   background: var(--accent-100);
 }
 
-/* Tertiary: transparent, radius 6, hover 5% black, pressed 10% black */
+/* Tertiary: transparent, hover 5% black, pressed 10% black */
 .tertiary {
   height: 48px;
   padding: 0 var(--space-lg);
-  border-radius: 6px;
   background: transparent;
   color: var(--basic-primary);
 }
@@ -82,17 +81,69 @@
   background: rgba(0, 0, 0, 0.1);
 }
 
-/* Error secondary: PopLight fill, Pop stroke, radius 6 */
+/* Error secondary: PopLight fill, Pop stroke */
 .error {
   height: 48px;
   padding: 0 var(--space-lg);
-  border-radius: 6px;
   background: var(--basic-pop-light);
   border-color: var(--basic-pop);
   color: var(--basic-primary);
 }
 .error:hover:not(:disabled) {
   color: var(--basic-pop);
+}
+
+/* elevated / success (2003:8457): Status/success fill, Body 50 text */
+.success {
+  background: var(--status-success);
+  color: var(--grey-50);
+  box-shadow: var(--effect-btn-elevation);
+}
+.success:hover:not(:disabled) {
+  box-shadow: var(--effect-btn-hover);
+}
+.success:active:not(:disabled) {
+  box-shadow: var(--effect-btn-pressed);
+}
+
+/* outlined (2003:8336): Success 500 stroke and text */
+.successOutline {
+  background: transparent;
+  border-color: var(--success-500);
+  color: var(--success-500);
+}
+.successOutline:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.05);
+}
+.successOutline:active:not(:disabled) {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+/* elevated / confirmation (2003:8587): Warning 500 fill, 600 hover, 700 pressed */
+.confirm {
+  background: var(--warning-500);
+  color: var(--grey-50);
+  box-shadow: var(--effect-btn-elevation);
+}
+.confirm:hover:not(:disabled) {
+  background: var(--warning-600);
+}
+.confirm:active:not(:disabled) {
+  background: var(--warning-700);
+}
+
+/* elevated / danger (2003:7965): Basic/Pop fill, Error 600 hover, 700 pressed */
+.danger {
+  background: var(--basic-pop);
+  color: var(--basic-primary);
+}
+.danger:hover:not(:disabled) {
+  background: var(--error-600);
+  color: var(--grey-50);
+}
+.danger:active:not(:disabled) {
+  background: var(--error-700);
+  color: var(--grey-50);
 }
 
 .medium {

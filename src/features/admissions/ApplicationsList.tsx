@@ -12,7 +12,7 @@ import { Select } from "@/components/ds/Select";
 import { Status } from "@/components/ds/Status";
 import { TextField } from "@/components/ds/TextField";
 import l from "@/components/ds/layout.module.css";
-import { applicationStatus, fmtDate, fmtTime } from "@/lib/format";
+import { applicationSourceLabel, applicationStatus, fmtDate, fmtTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { Application, ApplicationStatus } from "@/lib/types";
 import { useLookups } from "@/lib/access";
@@ -152,6 +152,11 @@ export function ApplicationsList({ mode = "applications" }: { mode?: Mode }) {
           { key: "num", header: t("رقم الطلب"), width: 122, render: (a) => a.number },
           { key: "name", header: t("اسم الطفل"), render: (a) => a.child.name },
           { key: "class", header: t("الفصل المطلوب"), render: (a) => classLabel(a.child.classId) },
+          {
+            key: "source",
+            header: t("مصدر الطلب"),
+            render: (a) => (a.source === "clerk" && a.createdBy ? a.createdBy : applicationSourceLabel(a.source)),
+          },
           ...extra,
           {
             key: "status",

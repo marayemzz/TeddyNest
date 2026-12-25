@@ -4,14 +4,14 @@ import { t } from "@/lib/i18n";
 
 import { Calendar2 } from "iconsax-react";
 import { useId, useRef } from "react";
-import { fmtDate } from "@/lib/format";
+import { fmtDayDate } from "@/lib/format";
 import { FieldFrame } from "./TextField";
 import fieldStyles from "./TextField.module.css";
 import styles from "./Select.module.css";
 
 /**
  * TEXTFIELD-AR with the calendar-2 suffix icon (Figma "التاريخ").
- * Shows the date in Arabic digits (dd/mm/yyyy) and opens the browser date picker.
+ * Shows the weekday and the date (الجمعة ٢٥/١٢/٢٠٢٦) and opens the browser date picker.
  */
 export function DateField({
   label,
@@ -45,7 +45,7 @@ export function DateField({
       <div className={styles.wrap}>
         <button id={id} type="button" className={fieldStyles.field} data-filled={!!value || undefined} onClick={open}>
           <span className={`${fieldStyles.input} ${styles.value}`} data-placeholder={!value || undefined}>
-            {value ? fmtDate(value) : placeholder}
+            {value ? fmtDayDate(value) : placeholder}
           </span>
           <span className={fieldStyles.icon} aria-hidden>
             <Calendar2 variant="Linear" color="currentColor" />

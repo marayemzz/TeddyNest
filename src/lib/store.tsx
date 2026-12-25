@@ -25,12 +25,14 @@ import {
   seedAnnouncements,
   seedMessages,
   seedShifts,
+  seedScheduleSlots,
 } from "./seed";
 import type {
   AcademicCalendar,
   Announcement,
   Message,
   SeatOffer,
+  ScheduleSlot,
   Shift,
   Application,
   ApplicationStatus,
@@ -85,6 +87,9 @@ export type State = {
   announcements: Announcement[];
   messages: Message[];
   shifts: Shift[];
+  scheduleSlots: ScheduleSlot[];
+  /** Classes whose timetable changed since parents were last told. */
+  scheduleChanged: string[];
 };
 
 type Collections = {
@@ -96,6 +101,7 @@ type Collections = {
   incidents: Incident;
   medPlans: MedicationPlan;
   shifts: Shift;
+  scheduleSlots: ScheduleSlot;
 };
 type Upsert = { [K in keyof Collections]: { type: "upsert"; collection: K; item: Collections[K] } }[keyof Collections];
 
@@ -106,7 +112,13 @@ type Action =
   | { type: "hydrate"; state: State }
   | { type: "addApplication"; application: Application }
   | { type: "updateApplication"; application: Application; note: string }
-  | { type: "setApplicationStatus"; id: string; status: ApplicationStatus; note: string }
+  | {
+      type: "setApplicationStatus";
+      id: string;
+      status: ApplicationStatus;
+      note: string;
+      patch?: Partial<Application>;
+    }
   | { type: "acceptApplication"; id: string; child: Child }
   | { type: "updateChild"; child: Child }
   | { type: "setAttendance"; date: string; childId: string; record: AttendanceRecord }
@@ -149,6 +161,7 @@ type Action =
   | { type: "removeAnnouncement"; id: string }
   | { type: "readAnnouncements"; ids: string[]; phone: string }
   | { type: "sendMessage"; message: Message }
+  | { type: "notifySchedule"; roomId: string; announcement: Announcement }
   | { type: "readThread"; childId: string; reader: Message["from"] }
   | { type: "sendOffer"; id: string; offer: SeatOffer; note: string }
   | { type: "setOfferStatus"; id: string; status: SeatOffer["status"]; note: string };
@@ -179,6 +192,8 @@ function seedState(): State {
     announcements: seedAnnouncements(today),
     messages: seedMessages(today),
     shifts: seedShifts(),
+    scheduleSlots: seedScheduleSlots(),
+    scheduleChanged: [],
     institution: seedInstitution,
     branches: seedBranches,
     programs: seedPrograms,
@@ -234,6 +249,8 @@ export function blankState(): State {
     announcements: [],
     messages: [],
     shifts: [],
+    scheduleSlots: [],
+    scheduleChanged: [],
   };
 }
 
@@ -252,6 +269,19 @@ function migrate(saved: Partial<State>): State {
   if (saved.permissions?.parent && !saved.permissions.parent.messages) {
     merged.permissions.parent.dashboard = defaultPermissions.parent.dashboard;
   }
+  // Classes are now named with letters and numbers (KG1-A); rename the demo classes saved earlier.
+  const oldRoomNames: Record<string, string[]> = {
+    birds: ["العصافير", "Birds"],
+    butterflies: ["الفراشات", "Butterflies"],
+    stars: ["النجوم", "Stars"],
+    moons: ["الأقمار", "Moons"],
+    bees: ["النحلات", "Bees"],
+    roses: ["الورود", "Roses"],
+  };
+  merged.rooms = merged.rooms.map((r) => {
+    const fresh = base.rooms.find((b) => b.id === r.id);
+    return fresh && oldRoomNames[r.id]?.includes(r.name) ? { ...r, name: fresh.name } : r;
+  });
   merged.children = merged.children.map((c) => ({
     ...c,
     status: c.status ?? "active",
@@ -263,6 +293,13 @@ function migrate(saved: Partial<State>): State {
     guardians: c.guardians.map((g, i) => ({ ...g, primary: g.primary ?? i === 0 })),
   }));
   return merged;
+}
+
+/** A timetable edit marks its class as changed until parents are notified. */
+function scheduleTouched(state: State, collection: keyof Collections, item: { id: string }): Partial<State> {
+  if (collection !== "scheduleSlots") return {};
+  const roomId = (item as ScheduleSlot).roomId;
+  return state.scheduleChanged.includes(roomId) ? {} : { scheduleChanged: [...state.scheduleChanged, roomId] };
 }
 
 function eachDay(from: string, to: string | undefined): string[] {
@@ -308,7 +345,12 @@ function reducer(state: State, action: Action): State {
         ...state,
         applications: state.applications.map((a) =>
           a.id === action.id
-            ? { ...a, status: action.status, history: [...a.history, { at: nowIso(), text: action.note }] }
+            ? {
+                ...a,
+                ...action.patch,
+                status: action.status,
+                history: [...a.history, { at: nowIso(), text: action.note }],
+              }
             : a,
         ),
       };
@@ -380,12 +422,23 @@ function reducer(state: State, action: Action): State {
       const list = state[action.collection] as { id: string }[];
       const exists = list.some((x) => x.id === action.item.id);
       const next = exists ? list.map((x) => (x.id === action.item.id ? action.item : x)) : [...list, action.item];
-      return { ...state, [action.collection]: next };
+      return { ...state, [action.collection]: next, ...scheduleTouched(state, action.collection, action.item) };
     }
     case "remove": {
       const list = state[action.collection] as { id: string }[];
-      return { ...state, [action.collection]: list.filter((x) => x.id !== action.id) };
+      const item = list.find((x) => x.id === action.id);
+      return {
+        ...state,
+        [action.collection]: list.filter((x) => x.id !== action.id),
+        ...(item ? scheduleTouched(state, action.collection, item) : {}),
+      };
     }
+    case "notifySchedule":
+      return {
+        ...state,
+        announcements: [action.announcement, ...state.announcements],
+        scheduleChanged: state.scheduleChanged.filter((id) => id !== action.roomId),
+      };
     case "setPermissions":
       return { ...state, permissions: action.permissions };
     case "setSession":

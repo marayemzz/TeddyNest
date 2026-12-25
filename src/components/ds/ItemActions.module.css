@@ -11,7 +11,7 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: 6px;
+  border-radius: var(--radius-btn);
   color: var(--basic-primary);
 }
 
@@ -24,4 +24,8 @@
 .btn:hover {
   background: rgba(0, 0, 0, 0.05);
   color: var(--basic-accent);
+}
+
+.btn[data-danger]:hover {
+  color: var(--basic-pop);
 }

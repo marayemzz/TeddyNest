@@ -4,7 +4,7 @@ import { t } from "@/lib/i18n";
 
 import { CloseCircle } from "iconsax-react";
 import { useEffect, useRef, type ReactNode } from "react";
-import { Button } from "./Button";
+import { Button, type ButtonVariant } from "./Button";
 import { H3 } from "./Section";
 import styles from "./ConfirmDialog.module.css";
 import { asset } from "@/lib/routes";
@@ -19,11 +19,14 @@ export function ConfirmDialog({
   message,
   confirmLabel,
   cancelLabel = t("الغاء"),
+  tone = "elevated",
   onConfirm,
   onClose,
 }: {
   open: boolean;
   title: string;
+  /** Figma button for the confirm action: success, danger or confirmation. */
+  tone?: ButtonVariant;
   message: string;
   confirmLabel: string;
   cancelLabel?: string;
@@ -53,7 +56,7 @@ export function ConfirmDialog({
         <p className={styles.message}>{message}</p>
       </div>
       <div className={styles.actions}>
-        <Button variant="elevated" block size="medium" onClick={onConfirm}>
+        <Button variant={tone} block size="medium" onClick={onConfirm}>
           {confirmLabel}
         </Button>
         <Button variant="tertiary" block size="medium" onClick={onClose}>
@@ -76,6 +79,7 @@ export function FormDialog({
   cancelLabel = t("الغاء"),
   confirmDisabled,
   wide,
+  tone = "elevated",
   onConfirm,
   onClose,
 }: {
@@ -86,6 +90,7 @@ export function FormDialog({
   cancelLabel?: string;
   confirmDisabled?: boolean;
   wide?: boolean;
+  tone?: ButtonVariant;
   onConfirm: () => void;
   onClose: () => void;
 }) {
@@ -108,7 +113,7 @@ export function FormDialog({
       </div>
       <div className={styles.formBody}>{open && children}</div>
       <div className={styles.actions}>
-        <Button variant="elevated" block size="medium" onClick={onConfirm} disabled={confirmDisabled}>
+        <Button variant={tone} block size="medium" onClick={onConfirm} disabled={confirmDisabled}>
           {confirmLabel}
         </Button>
         <Button variant="tertiary" block size="medium" onClick={onClose}>

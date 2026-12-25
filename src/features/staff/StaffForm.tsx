@@ -2,6 +2,8 @@
 
 import { t } from "@/lib/i18n";
 
+import { TickCircle } from "iconsax-react";
+
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Breadcrumb } from "@/components/ds/Breadcrumb";
@@ -95,7 +97,9 @@ function StaffForm({ initial, isNew }: { initial: Staff; isNew?: boolean }) {
             <Button variant="tertiary" onClick={() => router.back()}>
               {t("الغاء")}
             </Button>
-            <Button type="submit">{t("حفظ")}</Button>
+            <Button type="submit" icon={<TickCircle variant="Linear" color="currentColor" />}>
+              {t("حفظ")}
+            </Button>
           </>
         }
       />

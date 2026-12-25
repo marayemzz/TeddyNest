@@ -1,5 +1,6 @@
 .bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-lg);
@@ -22,8 +23,10 @@
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+  margin-inline-start: auto;
 }
 
 /* BackBtn: Secondary icon-only, 32px */
@@ -33,7 +36,7 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-btn);
   border: 1px solid var(--basic-primary);
   background: var(--accent-50);
   color: var(--basic-primary);

@@ -1,13 +1,7 @@
 "use client";
 
-import { t } from "@/lib/i18n";
-import { EmptyState } from "@/components/ds/EmptyState";
+import { ClassSchedule } from "@/features/schedules/ClassSchedule";
 
 export default function Page() {
-  return (
-    <EmptyState
-      title={t("الأنشطة والجداول")}
-      description={t("الجداول اليومية للفصول والأنشطة والنماذج المطبوعة. تصميم هذه الصفحة هو الخطوة التالية في Figma.")}
-    />
-  );
+  return <ClassSchedule mode="daily" />;
 }

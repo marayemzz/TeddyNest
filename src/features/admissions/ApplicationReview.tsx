@@ -2,24 +2,33 @@
 
 import { t } from "@/lib/i18n";
 
+import { CloseCircle, DocumentText, TickCircle, Timer1 } from "iconsax-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { Breadcrumb } from "@/components/ds/Breadcrumb";
 import { Button, ButtonLink } from "@/components/ds/Button";
-import { ConfirmDialog } from "@/components/ds/ConfirmDialog";
 import { EmptyState } from "@/components/ds/EmptyState";
 import { InfoGrid, InfoItem } from "@/components/ds/InfoItem";
 import { PageBar } from "@/components/ds/PageBar";
 import { Section } from "@/components/ds/Section";
 import { Status } from "@/components/ds/Status";
 import l from "@/components/ds/layout.module.css";
-import { ageLabel, applicationStatus, fmtDate, fmtDateTime, fmtTime, genderLabel } from "@/lib/format";
+import {
+  ageLabel,
+  applicationSourceLabel,
+  applicationStatus,
+  fmtDate,
+  fmtDateTime,
+  fmtTime,
+  genderLabel,
+  rejectionReasons,
+} from "@/lib/format";
+import { newId, nowIso } from "@/lib/store";
+import { StatusChangeDialog, type StatusAction, type StatusChange } from "./StatusChangeDialog";
 import { childFromApplication, useStore } from "@/lib/store";
 import type { Application } from "@/lib/types";
 import { useAccess, useLookups } from "@/lib/access";
 import { routes } from "@/lib/routes";
-
-type Pending = "accept" | "reject" | null;
 
 /** Figma: Admissions – Application Review (7029:100688) + Overlay / Confirm – Accept application. */
 export function ApplicationReview() {
@@ -28,7 +37,7 @@ export function ApplicationReview() {
   const { state, dispatch, hydrated } = useStore();
   const { roomLabel: classLabel, room } = useLookups();
   const { displayName } = useAccess();
-  const [pending, setPending] = useState<Pending>(null);
+  const [pending, setPending] = useState<StatusAction | null>(null);
   const app = state.applications.find((a) => a.id === id);
   if (!hydrated) return null;
 
@@ -46,18 +55,38 @@ export function ApplicationReview() {
   const missing = app.documents.filter((d) => !d.file);
   const closed = app.status === "accepted" || app.status === "rejected" || app.status === "cancelled";
 
-  const accept = () => {
-    const branchId = room(app.child.classId)?.branchId ?? state.branches[0]?.id ?? "";
-    const base = childFromApplication(app, state.children, branchId);
-    const child = { ...base, lifecycle: base.lifecycle.map((e) => ({ ...e, by: displayName })) };
-    dispatch({ type: "acceptApplication", id: app.id, child });
+  const apply = (c: StatusChange) => {
     setPending(null);
-    router.push(routes.child(child.id));
-  };
-
-  const reject = () => {
-    dispatch({ type: "setApplicationStatus", id: app.id, status: "rejected", note: t("تم رفض الطلب") });
-    setPending(null);
+    if (c.action === "accept") {
+      const branchId = room(app.child.classId)?.branchId ?? state.branches[0]?.id ?? "";
+      const base = childFromApplication(app, state.children, branchId);
+      const child = { ...base, lifecycle: base.lifecycle.map((e) => ({ ...e, by: displayName })) };
+      dispatch({ type: "acceptApplication", id: app.id, child });
+      if (c.parentMessage) {
+        dispatch({
+          type: "sendMessage",
+          message: {
+            id: newId("msg"),
+            childId: child.id,
+            from: "staff",
+            author: displayName,
+            text: c.parentMessage,
+            at: nowIso(),
+            read: false,
+          },
+        });
+      }
+      router.push(routes.child(child.id));
+      return;
+    }
+    const status = c.action === "reject" ? "rejected" : c.action;
+    dispatch({
+      type: "setApplicationStatus",
+      id: app.id,
+      status,
+      note: c.note,
+      patch: c.rejection ? { rejection: c.rejection } : undefined,
+    });
   };
 
   return (
@@ -85,40 +114,57 @@ export function ApplicationReview() {
             <>
               <Button
                 variant="tertiary"
-                disabled={missing.length === 0}
-                onClick={() =>
-                  dispatch({
-                    type: "setApplicationStatus",
-                    id: app.id,
-                    status: "missing_docs",
-                    note: t("تم طلب مستند ناقص: {0}", missing.map((d) => d.label).join(t("، "))),
-                  })
-                }
+                icon={<DocumentText variant="Linear" color="currentColor" />}
+                onClick={() => setPending("missing_docs")}
               >
                 {t("طلب مستندات")}
               </Button>
               <Button
                 variant="secondary"
+                icon={<Timer1 variant="Linear" color="currentColor" />}
                 disabled={app.status === "waitlist"}
-                onClick={() =>
-                  dispatch({
-                    type: "setApplicationStatus",
-                    id: app.id,
-                    status: "waitlist",
-                    note: t("تم نقل الطلب إلى قائمة الانتظار"),
-                  })
-                }
+                onClick={() => setPending("waitlist")}
               >
                 {t("قائمة الانتظار")}
               </Button>
-              <Button onClick={() => setPending("accept")}>{t("قبول الطلب")}</Button>
-              <Button variant="error" onClick={() => setPending("reject")}>
+              <Button
+                variant="success"
+                icon={<TickCircle variant="Linear" color="currentColor" />}
+                onClick={() => setPending("accept")}
+              >
+                {t("قبول الطلب")}
+              </Button>
+              <Button
+                variant="error"
+                icon={<CloseCircle variant="Linear" color="currentColor" />}
+                onClick={() => setPending("reject")}
+              >
                 {t("رفض الطلب")}
               </Button>
             </>
           )
         }
       />
+
+      <Section title={t("بيانات الطلب")}>
+        <InfoGrid>
+          <InfoItem label={t("رقم الطلب")}>{app.number}</InfoItem>
+          <InfoItem label={t("تاريخ التقديم")}>{fmtDateTime(app.submittedAt)}</InfoItem>
+          <InfoItem label={t("مصدر الطلب")}>
+            {applicationSourceLabel(app.source)}
+            {app.source === "clerk" && app.createdBy ? t(" · بواسطة {0}", app.createdBy) : ""}
+          </InfoItem>
+          {app.status === "rejected" && app.rejection && (
+            <InfoItem label={t("سبب الرفض")}>
+              {rejectionReasons[app.rejection.reason]()}
+              {app.rejection.note ? ` · ${app.rejection.note}` : ""}
+            </InfoItem>
+          )}
+          {app.status === "missing_docs" && missing.length > 0 && (
+            <InfoItem label={t("المستندات الناقصة")}>{missing.map((d) => d.label).join(t("، "))}</InfoItem>
+          )}
+        </InfoGrid>
+      </Section>
 
       <Section title={t("بيانات الطفل")}>
         <InfoGrid>
@@ -176,20 +222,12 @@ export function ApplicationReview() {
         ))}
       </Section>
 
-      <ConfirmDialog
-        open={pending === "accept"}
-        title={t("قبول الطلب؟")}
-        message={t("هل تريد قبول طلب التحاق {0}؟ سيتم إنشاء ملف الطفل وحساب ولي الأمر.", app.child.name)}
-        confirmLabel={t("قبول الطلب")}
-        onConfirm={accept}
-        onClose={() => setPending(null)}
-      />
-      <ConfirmDialog
-        open={pending === "reject"}
-        title={t("رفض الطلب؟")}
-        message={t("هل تريد رفض طلب التحاق {0}؟", app.child.name)}
-        confirmLabel={t("رفض الطلب")}
-        onConfirm={reject}
+      <StatusChangeDialog
+        key={pending ?? "closed"}
+        app={app}
+        action={pending}
+        roomName={classLabel(app.child.classId)}
+        onConfirm={apply}
         onClose={() => setPending(null)}
       />
     </>

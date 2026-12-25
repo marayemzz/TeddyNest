@@ -137,8 +137,17 @@ export function ChildrenList() {
             key: "actions",
             header: t("الاجراءات"),
             align: "center",
-            width: 140,
-            render: (c) => <ItemActions viewHref={routes.child(c.id)} />,
+            width: 170,
+            render: (c) => {
+              const g = c.guardians.find((x) => x.primary) ?? c.guardians[0];
+              return (
+                <ItemActions
+                  viewHref={routes.child(c.id)}
+                  messageHref={can("messages", "add") ? `/messages?child=${c.id}` : undefined}
+                  callPhone={session.role !== "parent" ? g?.phone : undefined}
+                />
+              );
+            },
           },
         ]}
       />

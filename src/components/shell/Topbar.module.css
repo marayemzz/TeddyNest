@@ -25,7 +25,7 @@
   width: 44px;
   height: 44px;
   border: 1px solid var(--basic-primary);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-btn);
   background: var(--accent-50);
   color: var(--basic-primary);
 }
@@ -55,7 +55,7 @@
   height: 32px;
   padding-inline: var(--space-sm);
   border: 1px solid var(--basic-primary);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   color: var(--basic-primary);
   font-size: 14px;
   font-weight: 700;

@@ -68,7 +68,7 @@ export function MedicationScreen() {
     <>
       <div className={l.toolbar}>
         <div className={l.filters}>
-          <DateField value={date} onChange={setDate} className={l.w150} />
+          <DateField value={date} onChange={setDate} className={l.w200} />
         </div>
         {can("medication", "edit") && (
           <div className={l.group}>

@@ -1,4 +1,5 @@
 import type {
+  ScheduleSlot,
   AcademicCalendar,
   Announcement,
   Message,
@@ -53,12 +54,12 @@ export const seedPrograms: Program[] = [
 ];
 
 export const seedRooms: ClassRoom[] = [
-  { id: "birds", name: "العصافير", branchId: "maadi", programId: "pre", capacity: 15 },
-  { id: "butterflies", name: "الفراشات", branchId: "maadi", programId: "nursery", capacity: 20 },
-  { id: "stars", name: "النجوم", branchId: "maadi", programId: "kg", capacity: 20 },
-  { id: "moons", name: "الأقمار", branchId: "nasr", programId: "kg", capacity: 20 },
-  { id: "bees", name: "النحلات", branchId: "nasr", programId: "nursery", capacity: 18 },
-  { id: "roses", name: "الورود", branchId: "nasr", programId: "pre", capacity: 15 },
+  { id: "birds", name: "P1-A", branchId: "maadi", programId: "pre", capacity: 15 },
+  { id: "butterflies", name: "N2-A", branchId: "maadi", programId: "nursery", capacity: 20 },
+  { id: "stars", name: "KG1-A", branchId: "maadi", programId: "kg", capacity: 20 },
+  { id: "moons", name: "KG1-B", branchId: "nasr", programId: "kg", capacity: 20 },
+  { id: "bees", name: "N2-B", branchId: "nasr", programId: "nursery", capacity: 18 },
+  { id: "roses", name: "P1-B", branchId: "nasr", programId: "pre", capacity: 15 },
 ];
 
 export const seedCalendar: AcademicCalendar = {
@@ -128,6 +129,7 @@ export const defaultPermissions: PermissionMatrix = {
     billing: [...all],
     messages: [...all],
     reports: [...all],
+    schedules: [...all],
   },
   branch_manager: {
     dashboard: ["view"],
@@ -144,6 +146,7 @@ export const defaultPermissions: PermissionMatrix = {
     billing: [...all],
     messages: [...all],
     reports: ["view"],
+    schedules: [...all],
   },
   admissions: {
     dashboard: ["view"],
@@ -160,6 +163,7 @@ export const defaultPermissions: PermissionMatrix = {
     billing: ["view"],
     messages: ["view", "add"],
     reports: ["view"],
+    schedules: ["view"],
   },
   teacher: {
     dashboard: ["view"],
@@ -176,6 +180,7 @@ export const defaultPermissions: PermissionMatrix = {
     billing: [],
     messages: ["view", "add"],
     reports: [],
+    schedules: ["view", "edit"],
   },
   assistant: {
     dashboard: [],
@@ -192,6 +197,7 @@ export const defaultPermissions: PermissionMatrix = {
     billing: [],
     messages: ["view"],
     reports: [],
+    schedules: ["view"],
   },
   nurse: {
     dashboard: [],
@@ -208,6 +214,7 @@ export const defaultPermissions: PermissionMatrix = {
     billing: [],
     messages: ["view", "add"],
     reports: [],
+    schedules: ["view"],
   },
   accountant: {
     dashboard: ["view"],
@@ -224,6 +231,7 @@ export const defaultPermissions: PermissionMatrix = {
     billing: [...all],
     messages: ["view", "add"],
     reports: ["view"],
+    schedules: [],
   },
   parent: {
     dashboard: ["view"],
@@ -240,6 +248,7 @@ export const defaultPermissions: PermissionMatrix = {
     billing: ["view"],
     messages: ["view", "add"],
     reports: [],
+    schedules: ["view"],
   },
 };
 
@@ -443,6 +452,44 @@ const appSeeds: AppSeed[] = [
     "",
   ],
   [139, "علي نادر صلاح", "Ali Nader Salah", "male", "2024-03-02", "birds", "نادر صلاح", "waitlist", "2026-11-20", ""],
+  [
+    138,
+    "يحيى طارق سالم",
+    "Yehia Tarek Salem",
+    "male",
+    "2024-05-14",
+    "birds",
+    "طارق سالم",
+    "rejected",
+    "2026-11-18",
+    "",
+  ],
+  [
+    137,
+    "ملك أحمد زكي",
+    "Malak Ahmed Zaki",
+    "female",
+    "2023-02-22",
+    "butterflies",
+    "أحمد زكي",
+    "accepted",
+    "2026-11-15",
+    "",
+  ],
+  [136, "آسر هاني فؤاد", "Aser Hany Fouad", "male", "2022-06-30", "stars", "هاني فؤاد", "review", "2026-11-12", ""],
+  [
+    135,
+    "جودي كريم صبري",
+    "Joudy Karim Sabry",
+    "female",
+    "2023-09-03",
+    "butterflies",
+    "كريم صبري",
+    "rejected",
+    "2026-11-10",
+    "",
+  ],
+  [134, "عمر خالد نصر", "Omar Khaled Nasr", "male", "2024-04-17", "birds", "خالد نصر", "waitlist", "2026-11-05", ""],
 ];
 
 export const seedApplications: Application[] = appSeeds.map(
@@ -462,6 +509,14 @@ export const seedApplications: Application[] = appSeeds.map(
     pickups: [{ name: "سارة محمود", relation: "الأم", phone: "01098765432" }],
     visit: { requested: Boolean(visit), date: visit, time: "10:00", notes: "نفضل الزيارة صباحًا" },
     status,
+    source: num % 3 === 0 ? "clerk" : "website",
+    createdBy: num % 3 === 0 ? "أ. شيماء عبد الحميد" : undefined,
+    rejection:
+      status === "rejected"
+        ? num === 138
+          ? { reason: "full", note: "" }
+          : { reason: "age", note: "يمكن التقديم مرة أخرى في سبتمبر القادم" }
+        : undefined,
     submittedAt: `${submitted}T10:15:00`,
     documents: defaultDocs().map((d) =>
       d.key === "vaccine" && (status === "review" || status === "missing_docs")
@@ -469,7 +524,13 @@ export const seedApplications: Application[] = appSeeds.map(
         : { ...d, file: `${d.key}-${num}.pdf` },
     ),
     history: [
-      { at: `${submitted}T10:15:00`, text: "تم تقديم الطلب بواسطة ولي الأمر" },
+      {
+        at: `${submitted}T10:15:00`,
+        text:
+          num % 3 === 0
+            ? "تم إدخال الطلب بواسطة أ. شيماء عبد الحميد (موظفة القبول)"
+            : "تم تقديم الطلب بواسطة ولي الأمر من موقع الحضانة",
+      },
       ...(visit ? [{ at: `${submitted}T12:00:00`, text: `تم حجز زيارة للحضانة يوم ${visit}` }] : []),
     ],
   }),
@@ -803,8 +864,8 @@ export function seedAnnouncements(today: string): Announcement[] {
     },
     {
       id: "ann-2",
-      title: "رحلة فصل الفراشات إلى حديقة الأزهر",
-      body: "رحلة الفراشات يوم الأحد. يرجى توقيع الموافقة وإرسال وجبة خفيفة وزجاجة مياه.",
+      title: "رحلة فصل N2-A إلى حديقة الأزهر",
+      body: "رحلة فصل N2-A يوم الأحد. يرجى توقيع الموافقة وإرسال وجبة خفيفة وزجاجة مياه.",
       audience: { kind: "room", id: "butterflies" },
       at: `${dayShift(today, -3)}T10:05:00`,
       by: "أ. هبة سعيد",
@@ -891,4 +952,44 @@ export function seedShifts(): Shift[] {
   );
   // Thursday: the butterflies teacher starts late, so the room is short until the assistant arrives.
   return shifts.map((s) => (s.id === "sh-st-5-4" ? { ...s, start: "09:00" } : s));
+}
+
+/** A weekly timetable for every class: the same day shape, with the learning and activity blocks changing by day. */
+export function seedScheduleSlots(): ScheduleSlot[] {
+  const learning: Record<number, string> = {
+    6: "حلقة الصباح: الحروف العربية",
+    0: "حلقة الصباح: الأرقام والعد",
+    1: "حلقة الصباح: كلمات إنجليزية",
+    2: "حلقة الصباح: الألوان والأشكال",
+    3: "حلقة الصباح: اكتشاف وعلوم",
+    4: "حلقة الصباح: الحيوانات من حولنا",
+  };
+  const activity: Record<number, [string, ScheduleSlot["kind"]]> = {
+    6: ["رسم وتلوين", "art"],
+    0: ["موسيقى وأناشيد", "art"],
+    1: ["ألعاب حركية ورياضة", "outdoor"],
+    2: ["صلصال وأشغال يدوية", "art"],
+    3: ["مسرح عرائس", "story"],
+    4: ["يوم اللعب بالماء والرمل", "outdoor"],
+  };
+  const out: ScheduleSlot[] = [];
+  for (const room of seedRooms) {
+    for (const day of workDays) {
+      const blocks: [string, string, string, ScheduleSlot["kind"]][] = [
+        ["07:30", "08:30", "الاستقبال واللعب الحر", "arrival"],
+        ["08:30", "09:00", "الفطار", "meal"],
+        ["09:00", "09:45", learning[day], "learning"],
+        ["09:45", "10:30", "اللعب في الحديقة", "outdoor"],
+        ["10:30", "11:15", activity[day][0], activity[day][1]],
+        ["11:15", "12:00", "الغداء", "meal"],
+        ["12:00", "13:30", "القيلولة", "nap"],
+        ["13:30", "14:15", "قصة ونشاط هادئ", "story"],
+        ["14:15", "15:00", "الاستعداد للانصراف", "departure"],
+      ];
+      blocks.forEach(([start, end, name, kind], i) =>
+        out.push({ id: `sl-${room.id}-${day}-${i}`, roomId: room.id, weekday: day, start, end, activity: name, kind }),
+      );
+    }
+  }
+  return out;
 }
