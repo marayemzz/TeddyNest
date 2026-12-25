@@ -1,5 +1,8 @@
 /** English UI strings. Keys are the Arabic source strings used with t(). */
 export const en: Record<string, string> = {
+  الصف: "Grade",
+  "اختر الصف أولًا": "Choose the grade first",
+  "اختر الفصل أولًا": "Choose the class first",
   الصفحات: "Pages",
   "عرض {0}–{1} من {2}": "Showing {0}–{1} of {2}",
   "الصفحة السابقة": "Previous page",

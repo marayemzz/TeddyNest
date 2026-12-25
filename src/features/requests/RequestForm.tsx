@@ -55,21 +55,34 @@ export function RequestForm() {
   const router = useRouter();
   const params = useSearchParams();
   const { state, dispatch } = useStore();
-  const { visibleChildren } = useAccess();
+  const { visibleChildren, visibleRooms } = useAccess();
   const [type, setType] = useState<RequestType>((params.get("type") as RequestType) || "absence");
   const [childId, setChildId] = useState(params.get("child") ?? "");
+  // Grade (program) first, then the class, then the child.
+  const preset = state.children.find((c) => c.id === childId);
+  const presetRoom = visibleRooms.find((r) => r.id === preset?.info.classId);
+  const [programId, setProgramId] = useState(presetRoom?.programId ?? "");
+  const [roomId, setRoomId] = useState(presetRoom?.id ?? "");
   const [from, setFrom] = useState(todayIso());
   const [to, setTo] = useState("");
   const [time, setTime] = useState("12:00");
   const [reason, setReason] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  const programOptions = state.programs
+    .filter((p) => visibleRooms.some((r) => r.programId === p.id))
+    .map((p) => ({ value: p.id, label: p.name }));
+  const roomOptions = visibleRooms
+    .filter((r) => r.programId === programId)
+    .map((r) => ({ value: r.id, label: t("فصل {0}", r.name) }));
   const childOptions = visibleChildren()
-    .filter((c) => c.status === "active")
+    .filter((c) => c.status === "active" && c.info.classId === roomId)
     .map((c) => ({ value: c.id, label: c.info.name }));
 
   const save = () => {
     const e: Record<string, string> = {};
+    if (!programId) e.program = t("هذا الحقل مطلوب");
+    if (!roomId) e.room = t("هذا الحقل مطلوب");
     if (!childId) e.child = t("هذا الحقل مطلوب");
     if (!from) e.from = t("هذا الحقل مطلوب");
     if (to && to < from) e.to = t("يجب أن يكون بعد تاريخ البداية");
@@ -124,19 +137,48 @@ export function RequestForm() {
       <Section title={t("بيانات الطلب")}>
         <FieldRow>
           <Select
+            label={t("الصف")}
+            required
+            options={programOptions}
+            value={programId}
+            error={errors.program}
+            onChange={(v) => {
+              setProgramId(v);
+              setRoomId("");
+              setChildId("");
+            }}
+          />
+          <Select
+            label={t("الفصل")}
+            required
+            disabled={!programId}
+            placeholder={programId ? t("اختر") : t("اختر الصف أولًا")}
+            options={roomOptions}
+            value={roomId}
+            error={errors.room}
+            onChange={(v) => {
+              setRoomId(v);
+              setChildId("");
+            }}
+          />
+          <Select
+            label={t("الطفل")}
+            required
+            disabled={!roomId}
+            placeholder={roomId ? t("اختر") : t("اختر الفصل أولًا")}
+            options={childOptions}
+            value={childId}
+            error={errors.child}
+            onChange={setChildId}
+          />
+        </FieldRow>
+        <FieldRow>
+          <Select
             label={t("نوع الطلب")}
             required
             options={typeOptions}
             value={type}
             onChange={(v) => setType(v as RequestType)}
-          />
-          <Select
-            label={t("الطفل")}
-            required
-            options={childOptions}
-            value={childId}
-            error={errors.child}
-            onChange={setChildId}
           />
           <DateField
             label={type === "early_pickup" || type === "complaint" ? t("التاريخ") : t("من تاريخ")}
@@ -145,17 +187,13 @@ export function RequestForm() {
             error={errors.from}
             onChange={setFrom}
           />
-        </FieldRow>
-        {(type === "sick" || type === "absence") && (
-          <FieldRow>
+          {(type === "sick" || type === "absence") && (
             <DateField label={t("إلى تاريخ")} value={to} min={from} error={errors.to} onChange={setTo} />
-          </FieldRow>
-        )}
-        {type === "early_pickup" && (
-          <FieldRow>
+          )}
+          {type === "early_pickup" && (
             <Select label={t("موعد الاستلام")} required options={pickupTimes} value={time} onChange={setTime} />
-          </FieldRow>
-        )}
+          )}
+        </FieldRow>
         <TextArea
           label={type === "complaint" ? t("تفاصيل الشكوى") : t("السبب")}
           required
