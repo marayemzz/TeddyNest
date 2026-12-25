@@ -14,7 +14,7 @@ import l from "@/components/ds/layout.module.css";
 import { ageLabel, applicationStatus, fmtDate, fmtDateTime, fmtTime, genderLabel } from "@/lib/format";
 import { childFromApplication, useStore } from "@/lib/store";
 import type { Application } from "@/lib/types";
-import { classLabel } from "../common/options";
+import { useAccess, useLookups } from "@/lib/access";
 import { routes } from "@/lib/routes";
 
 type Pending = "accept" | "reject" | null;
@@ -24,6 +24,8 @@ export function ApplicationReview() {
   const id = useSearchParams().get("id") ?? "";
   const router = useRouter();
   const { state, dispatch, hydrated } = useStore();
+  const { roomLabel: classLabel, room } = useLookups();
+  const { displayName } = useAccess();
   const [pending, setPending] = useState<Pending>(null);
   const app = state.applications.find((a) => a.id === id);
   if (!hydrated) return null;
@@ -43,7 +45,9 @@ export function ApplicationReview() {
   const closed = app.status === "accepted" || app.status === "rejected" || app.status === "cancelled";
 
   const accept = () => {
-    const child = childFromApplication(app, state.children);
+    const branchId = room(app.child.classId)?.branchId ?? state.branches[0]?.id ?? "";
+    const base = childFromApplication(app, state.children, branchId);
+    const child = { ...base, lifecycle: base.lifecycle.map((e) => ({ ...e, by: displayName })) };
     dispatch({ type: "acceptApplication", id: app.id, child });
     setPending(null);
     router.push(routes.child(child.id));

@@ -14,15 +14,19 @@ import { Status } from "@/components/ds/Status";
 import { DateField } from "@/components/ds/DateField";
 import l from "@/components/ds/layout.module.css";
 import { ageLabel, applicationStatus, ar, fmtDate, fmtTime, months } from "@/lib/format";
-import { monthlyAttendance, seedAlerts } from "@/lib/seed";
+import { monthlyAttendance } from "@/lib/seed";
+import { useAccess, useLookups } from "@/lib/access";
+import { computeAlerts } from "@/lib/alerts";
 import { todayIso, useStore } from "@/lib/store";
 import type { Application } from "@/lib/types";
-import { branchFilterOptions, classFilterOptions, className, yearOptions } from "../common/options";
+import { yearOptions } from "../common/options";
 import styles from "./Dashboard.module.css";
 
 /** Figma: Dashboard – Home (7019:99239). */
 export function DashboardScreen() {
   const { state } = useStore();
+  const { roomFilterOptions, branchFilterOptions, roomName } = useLookups();
+  const { visibleChildren, visibleRooms, can } = useAccess();
   const [date, setDate] = useState(todayIso());
   const [klass, setKlass] = useState("all");
   const [branch, setBranch] = useState("all");
@@ -31,8 +35,9 @@ export function DashboardScreen() {
   const [updatedAt, setUpdatedAt] = useState(() => new Date().toTimeString().slice(0, 5));
 
   const stats = useMemo(() => {
-    const kids = state.children.filter(
+    const kids = visibleChildren().filter(
       (c) =>
+        c.status === "active" &&
         (applied.klass === "all" || c.info.classId === applied.klass) &&
         (applied.branch === "all" || c.branch === applied.branch),
     );
@@ -51,7 +56,9 @@ export function DashboardScreen() {
       waitingVisit,
       pending: pending.length,
     };
-  }, [state, applied]);
+  }, [state, applied, visibleChildren]);
+
+  const alerts = computeAlerts(state, todayIso(), updatedAt, visibleChildren(), visibleRooms);
 
   const latest = state.applications.slice(0, 3);
 
@@ -62,7 +69,7 @@ export function DashboardScreen() {
       <div className={l.toolbar}>
         <div className={l.filters}>
           <DateField label="التاريخ" required value={date} onChange={setDate} className={l.w150} />
-          <Select label="الفصل" options={classFilterOptions} value={klass} onChange={setKlass} className={l.w150} />
+          <Select label="الفصل" options={roomFilterOptions} value={klass} onChange={setKlass} className={l.w150} />
           <Select label="الفرع" options={branchFilterOptions} value={branch} onChange={setBranch} className={l.w150} />
           <Select label="العام الدراسي" options={yearOptions} value={year} onChange={setYear} className={l.w150} />
         </div>
@@ -136,17 +143,18 @@ export function DashboardScreen() {
           title="تنبيهات اليوم"
           actions={
             <ButtonLink
-              href="/children"
+              href="/checkin"
               variant="tertiary"
               icon={<ArrowLeft2 variant="Linear" color="currentColor" />}
               iconPosition="end"
             >
-              عرض الأطفال
+              الوصول والانصراف
             </ButtonLink>
           }
         >
           <div className={styles.alerts}>
-            {seedAlerts.map((a) => (
+            {alerts.length === 0 && <p className={l.metaText}>لا توجد تنبيهات اليوم</p>}
+            {alerts.map((a) => (
               <AlertItem
                 key={a.id}
                 title={a.title}
@@ -158,41 +166,47 @@ export function DashboardScreen() {
         </Section>
       </div>
 
-      <Section
-        title="أحدث طلبات الالتحاق"
-        actions={
-          <ButtonLink
-            href="/admissions/applications"
-            variant="tertiary"
-            icon={<ArrowLeft2 variant="Linear" color="currentColor" />}
-            iconPosition="end"
-          >
-            عرض الكل
-          </ButtonLink>
-        }
-      >
-        <DataTable<Application>
-          rows={latest}
-          rowKey={(a) => a.id}
-          columns={[
-            { key: "num", header: "رقم الطلب", render: (a) => a.number },
-            { key: "name", header: "اسم الطفل", render: (a) => a.child.name },
-            { key: "age", header: "العمر", render: (a) => ageLabel(a.child.birthDate) },
-            { key: "class", header: "الفصل المطلوب", render: (a) => className(a.child.classId) },
-            { key: "guardian", header: "ولي الأمر", render: (a) => a.guardian.name.split(" ").slice(0, 2).join(" ") },
-            { key: "visit", header: "موعد الزيارة", render: (a) => (a.visit.requested ? fmtDate(a.visit.date) : "—") },
-            {
-              key: "status",
-              header: "حالة الطلب",
-              align: "center",
-              render: (a) => (
-                <Status tone={applicationStatus[a.status].tone}>{applicationStatus[a.status].label}</Status>
-              ),
-            },
-            { key: "date", header: "تاريخ التقديم", render: (a) => fmtDate(a.submittedAt) },
-          ]}
-        />
-      </Section>
+      {can("admissions") && (
+        <Section
+          title="أحدث طلبات الالتحاق"
+          actions={
+            <ButtonLink
+              href="/admissions/applications"
+              variant="tertiary"
+              icon={<ArrowLeft2 variant="Linear" color="currentColor" />}
+              iconPosition="end"
+            >
+              عرض الكل
+            </ButtonLink>
+          }
+        >
+          <DataTable<Application>
+            rows={latest}
+            rowKey={(a) => a.id}
+            columns={[
+              { key: "num", header: "رقم الطلب", render: (a) => a.number },
+              { key: "name", header: "اسم الطفل", render: (a) => a.child.name },
+              { key: "age", header: "العمر", render: (a) => ageLabel(a.child.birthDate) },
+              { key: "class", header: "الفصل المطلوب", render: (a) => roomName(a.child.classId) },
+              { key: "guardian", header: "ولي الأمر", render: (a) => a.guardian.name.split(" ").slice(0, 2).join(" ") },
+              {
+                key: "visit",
+                header: "موعد الزيارة",
+                render: (a) => (a.visit.requested ? fmtDate(a.visit.date) : "—"),
+              },
+              {
+                key: "status",
+                header: "حالة الطلب",
+                align: "center",
+                render: (a) => (
+                  <Status tone={applicationStatus[a.status].tone}>{applicationStatus[a.status].label}</Status>
+                ),
+              },
+              { key: "date", header: "تاريخ التقديم", render: (a) => fmtDate(a.submittedAt) },
+            ]}
+          />
+        </Section>
+      )}
     </>
   );
 }

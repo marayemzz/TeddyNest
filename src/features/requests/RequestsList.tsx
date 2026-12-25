@@ -11,6 +11,7 @@ import actionStyles from "@/components/ds/ItemActions.module.css";
 import l from "@/components/ds/layout.module.css";
 import { fmtDate, fmtTime, requestStatus, requestType } from "@/lib/format";
 import { useStore } from "@/lib/store";
+import { useAccess } from "@/lib/access";
 import type { NurseryRequest, RequestType } from "@/lib/types";
 import { downloadCsv } from "../common/csv";
 
@@ -46,12 +47,15 @@ function detail(r: NurseryRequest) {
 /** Figma: Requests – Absence & Sick Leave (7030:102194). The same list serves early pickup and complaints. */
 export function RequestsList({ group }: { group: RequestGroup }) {
   const { state, dispatch } = useStore();
+  const { visibleChildren, can } = useAccess();
+  const mine = new Set(visibleChildren().map((c) => c.id));
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
   const childName = (id: string) => state.children.find((c) => c.id === id)?.info.name ?? "—";
 
   const rows = state.requests.filter(
     (r) =>
+      mine.has(r.childId) &&
       groupTypes[group].includes(r.type) &&
       (status === "all" || r.status === status) &&
       (!query.trim() ||
@@ -84,12 +88,14 @@ export function RequestsList({ group }: { group: RequestGroup }) {
           <Button variant="secondary" icon={<Export variant="Linear" color="currentColor" />} onClick={exportCsv}>
             تصدير
           </Button>
-          <ButtonLink
-            href={`/requests/new?type=${groupTypes[group][0]}`}
-            icon={<Add variant="Linear" color="currentColor" />}
-          >
-            طلب جديد
-          </ButtonLink>
+          {can("requests", "add") && (
+            <ButtonLink
+              href={`/requests/new?type=${groupTypes[group][0]}`}
+              icon={<Add variant="Linear" color="currentColor" />}
+            >
+              طلب جديد
+            </ButtonLink>
+          )}
         </div>
       </div>
 
@@ -112,7 +118,7 @@ export function RequestsList({ group }: { group: RequestGroup }) {
             header: "الاجراءات",
             align: "center",
             render: (r) =>
-              r.status === "review" ? (
+              r.status === "review" && can("requests", "approve") ? (
                 <div className={actionStyles.actions}>
                   <button
                     type="button"

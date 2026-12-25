@@ -1,0 +1,205 @@
+"use client";
+
+import { TickCircle } from "iconsax-react";
+import { useRouter } from "next/navigation";
+import { useState, type ReactNode } from "react";
+import { Breadcrumb } from "@/components/ds/Breadcrumb";
+import { Button, ButtonLink } from "@/components/ds/Button";
+import { ConfirmDialog } from "@/components/ds/ConfirmDialog";
+import { PageBar } from "@/components/ds/PageBar";
+import { Section } from "@/components/ds/Section";
+import { useAccess } from "@/lib/access";
+import { resetStore, startBlank, useStore, type State } from "@/lib/store";
+import {
+  BranchesEditor,
+  CalendarEditor,
+  InstitutionEditor,
+  ProgramsEditor,
+  RoomsEditor,
+  branchErrors,
+  calendarErrors,
+  institutionErrors,
+  programErrors,
+  roomErrors,
+} from "./editors";
+import formStyles from "../admissions/ApplicationForm.module.css";
+import l from "@/components/ds/layout.module.css";
+
+function SettingsFrame({
+  title,
+  dirty,
+  onSave,
+  children,
+}: {
+  title: string;
+  dirty: boolean;
+  onSave: () => void;
+  children: ReactNode;
+}) {
+  const { can } = useAccess();
+  const [saved, setSaved] = useState(false);
+  return (
+    <div className={formStyles.form}>
+      <PageBar
+        start={<Breadcrumb items={[{ label: "الإعدادات", href: "/settings" }, { label: title }]} />}
+        actions={
+          can("settings", "edit") ? (
+            <Button
+              icon={<TickCircle variant="Linear" color="currentColor" />}
+              disabled={!dirty}
+              onClick={() => {
+                onSave();
+                setSaved(true);
+              }}
+            >
+              {dirty ? "حفظ التغييرات" : saved ? "تم الحفظ" : "حفظ التغييرات"}
+            </Button>
+          ) : undefined
+        }
+      />
+      {children}
+    </div>
+  );
+}
+
+/** Local draft of part of the store, saved with one button. */
+function useDraft<K extends keyof State>(key: K) {
+  const { state } = useStore();
+  const [draft, setDraft] = useState<State[K]>(state[key]);
+  const [tried, setTried] = useState(false);
+  return { draft, setDraft, dirty: JSON.stringify(draft) !== JSON.stringify(state[key]), tried, setTried };
+}
+
+export function InstitutionSettings() {
+  const { dispatch } = useStore();
+  const router = useRouter();
+  const d = useDraft("institution");
+  const [confirm, setConfirm] = useState<"demo" | "blank" | null>(null);
+  return (
+    <SettingsFrame
+      title="بيانات الحضانة"
+      dirty={d.dirty}
+      onSave={() => {
+        d.setTried(true);
+        if (Object.values(institutionErrors(d.draft)).some(Boolean)) return;
+        dispatch({ type: "setInstitution", institution: d.draft });
+      }}
+    >
+      <InstitutionEditor value={d.draft} onChange={d.setDraft} showErrors={d.tried} />
+      <Section title="البيانات التجريبية" subheading="البيانات محفوظة في هذا المتصفح فقط حتى يتم ربط الخادم">
+        <div className={l.group}>
+          <ButtonLink variant="secondary" href="/setup">
+            تشغيل معالج الإعداد
+          </ButtonLink>
+          <Button variant="secondary" onClick={() => setConfirm("demo")}>
+            استعادة البيانات التجريبية
+          </Button>
+          <Button variant="error" onClick={() => setConfirm("blank")}>
+            البدء بحضانة فارغة
+          </Button>
+        </div>
+      </Section>
+      <ConfirmDialog
+        open={confirm !== null}
+        title={confirm === "blank" ? "البدء بحضانة فارغة؟" : "استعادة البيانات التجريبية؟"}
+        message={
+          confirm === "blank"
+            ? "سيتم حذف كل البيانات من هذا المتصفح وفتح معالج الإعداد من البداية."
+            : "سيتم استبدال كل التغييرات بالبيانات التجريبية الأصلية."
+        }
+        confirmLabel={confirm === "blank" ? "حذف والبدء" : "استعادة"}
+        onClose={() => setConfirm(null)}
+        onConfirm={() => {
+          if (confirm === "blank") {
+            startBlank(dispatch);
+            router.push("/setup");
+          } else {
+            resetStore(dispatch);
+            router.push("/");
+          }
+          setConfirm(null);
+        }}
+      />
+    </SettingsFrame>
+  );
+}
+
+export function BranchSettings() {
+  const { state, dispatch } = useStore();
+  const d = useDraft("branches");
+  return (
+    <SettingsFrame
+      title="الفروع"
+      dirty={d.dirty}
+      onSave={() => {
+        d.setTried(true);
+        if (branchErrors(d.draft)) return;
+        dispatch({ type: "saveSettings", data: { branches: d.draft } });
+      }}
+    >
+      <BranchesEditor
+        value={d.draft}
+        onChange={d.setDraft}
+        showErrors={d.tried}
+        locked={(id) => (state.rooms.some((r) => r.branchId === id) ? "لا يمكن حذف فرع به فصول" : undefined)}
+      />
+    </SettingsFrame>
+  );
+}
+
+export function RoomSettings() {
+  const { state, dispatch } = useStore();
+  const programs = useDraft("programs");
+  const rooms = useDraft("rooms");
+  const tried = programs.tried || rooms.tried;
+  const enrolled = (id: string) => state.children.filter((c) => c.status === "active" && c.info.classId === id).length;
+  return (
+    <SettingsFrame
+      title="البرامج والفصول"
+      dirty={programs.dirty || rooms.dirty}
+      onSave={() => {
+        programs.setTried(true);
+        rooms.setTried(true);
+        if (programErrors(programs.draft) || roomErrors(rooms.draft)) return;
+        if (rooms.draft.some((r) => enrolled(r.id) > r.capacity)) return;
+        dispatch({ type: "saveSettings", data: { programs: programs.draft, rooms: rooms.draft } });
+      }}
+    >
+      <ProgramsEditor
+        value={programs.draft}
+        onChange={programs.setDraft}
+        showErrors={tried}
+        locked={(id) => (rooms.draft.some((r) => r.programId === id) ? "لا يمكن حذف برنامج مرتبط بفصول" : undefined)}
+      />
+      <RoomsEditor
+        value={rooms.draft}
+        onChange={rooms.setDraft}
+        branches={state.branches}
+        programs={programs.draft}
+        enrolled={enrolled}
+        showErrors={tried}
+        locked={(id) =>
+          state.children.some((c) => c.info.classId === id) ? "انقل الأطفال لفصل آخر قبل حذف الفصل" : undefined
+        }
+      />
+    </SettingsFrame>
+  );
+}
+
+export function CalendarSettings() {
+  const { dispatch } = useStore();
+  const d = useDraft("calendar");
+  return (
+    <SettingsFrame
+      title="التقويم الدراسي"
+      dirty={d.dirty}
+      onSave={() => {
+        d.setTried(true);
+        if (calendarErrors(d.draft)) return;
+        dispatch({ type: "setCalendar", calendar: d.draft });
+      }}
+    >
+      <CalendarEditor value={d.draft} onChange={d.setDraft} showErrors={d.tried} />
+    </SettingsFrame>
+  );
+}

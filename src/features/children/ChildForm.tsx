@@ -10,14 +10,13 @@ import { PageBar } from "@/components/ds/PageBar";
 import { FieldRow, Section } from "@/components/ds/Section";
 import { Select } from "@/components/ds/Select";
 import { TextArea, TextField } from "@/components/ds/TextField";
-import { branches } from "@/lib/seed";
+import { ToggleList } from "@/components/ds/Toggle";
 import { useStore } from "@/lib/store";
 import type { Child, Guardian, Person } from "@/lib/types";
-import { bloodOptions, classOptions, genderOptions, relationOptions } from "../common/options";
+import { useLookups } from "@/lib/access";
+import { bloodOptions, genderOptions, relationOptions } from "../common/options";
 import formStyles from "../admissions/ApplicationForm.module.css";
 import { routes } from "@/lib/routes";
-
-const branchOptions = branches.map((b) => ({ value: b.id, label: b.name }));
 
 /** Edit a child file. Same sections and fields as the New Application form. */
 export function ChildForm() {
@@ -36,6 +35,7 @@ export function ChildForm() {
 function ChildFormInner({ child }: { child: Child }) {
   const router = useRouter();
   const { dispatch } = useStore();
+  const { roomOptions: classOptions, branchOptions } = useLookups();
   const [c, setC] = useState<Child>(() => structuredClone(child));
   const [error, setError] = useState<string>();
 
@@ -129,33 +129,90 @@ function ChildFormInner({ child }: { child: Child }) {
         </FieldRow>
       </Section>
 
-      <Section title="أولياء الأمور وأرقام الطوارئ">
+      <Section title="أولياء الأمور وأرقام الطوارئ" subheading="ولي الأمر الأساسي يستقبل الإشعارات والفواتير">
         {c.guardians.map((g, i) => (
-          <FieldRow key={i}>
-            <TextField
-              label="الاسم"
-              required
-              showCounter
-              value={g.name}
-              onChange={(e) => guardian(i, { name: e.target.value })}
-            />
-            <Select
-              label="صلة القرابة"
-              options={relationOptions}
-              value={g.relation}
-              onChange={(v) => guardian(i, { relation: v })}
-            />
-            <TextField
-              label="رقم الهاتف"
-              required
-              showCounter
-              maxLength={11}
-              dir="ltr"
-              value={g.phone}
-              onChange={(e) => guardian(i, { phone: e.target.value })}
-            />
-          </FieldRow>
+          <div key={i} className={formStyles.group}>
+            <FieldRow>
+              <TextField
+                label="الاسم"
+                required
+                showCounter
+                value={g.name}
+                onChange={(e) => guardian(i, { name: e.target.value })}
+              />
+              <Select
+                label="صلة القرابة"
+                options={relationOptions}
+                value={g.relation}
+                onChange={(v) => guardian(i, { relation: v })}
+              />
+              <TextField
+                label="رقم الهاتف"
+                required
+                showCounter
+                maxLength={11}
+                dir="ltr"
+                value={g.phone}
+                onChange={(e) => guardian(i, { phone: e.target.value })}
+              />
+            </FieldRow>
+            <FieldRow>
+              <TextField
+                label="الرقم القومي"
+                dir="ltr"
+                maxLength={14}
+                showCounter
+                value={g.nationalId}
+                onChange={(e) => guardian(i, { nationalId: e.target.value.replace(/\D/g, "") })}
+              />
+              <TextField
+                label="البريد الإلكتروني"
+                dir="ltr"
+                value={g.email}
+                onChange={(e) => guardian(i, { email: e.target.value })}
+              />
+            </FieldRow>
+            <div className={formStyles.inlineActions}>
+              <ToggleList
+                label="ولي الأمر الأساسي"
+                checked={!!g.primary}
+                onChange={(on) =>
+                  on && setC((x) => ({ ...x, guardians: x.guardians.map((y, j) => ({ ...y, primary: j === i })) }))
+                }
+              />
+              <ToggleList
+                label="ممنوع من الاستلام"
+                description="بحكم محكمة أو ترتيب حضانة"
+                checked={!!g.noPickup}
+                onChange={(on) => guardian(i, { noPickup: on })}
+              />
+              {c.guardians.length > 1 && !g.primary && (
+                <Button
+                  variant="tertiary"
+                  onClick={() => setC((x) => ({ ...x, guardians: x.guardians.filter((_, j) => j !== i) }))}
+                >
+                  حذف ولي الأمر
+                </Button>
+              )}
+            </div>
+          </div>
         ))}
+        <div className={formStyles.inlineActions}>
+          <Button
+            variant="tertiary"
+            onClick={() =>
+              setC((x) => ({
+                ...x,
+                guardians: [
+                  ...x.guardians,
+                  { name: "", relation: "الأم", phone: "", nationalId: "", email: "", address: "" },
+                ],
+              }))
+            }
+          >
+            + إضافة ولي أمر
+          </Button>
+        </div>
         <FieldRow>
           <TextField
             label="رقم طوارئ إضافي"
@@ -166,6 +223,13 @@ function ChildFormInner({ child }: { child: Child }) {
             onChange={(e) => setC((x) => ({ ...x, emergencyPhone: e.target.value }))}
           />
         </FieldRow>
+        <TextArea
+          label="ملاحظات الحضانة والولاية"
+          showCounter
+          placeholder="مثال: الأم صاحبة الحضانة، الأب يرى الطفل يوم الخميس فقط"
+          value={c.custodyNotes}
+          onChange={(e) => setC((x) => ({ ...x, custodyNotes: e.target.value }))}
+        />
       </Section>
 
       <Section title="الصحة والحساسية">
@@ -201,7 +265,7 @@ function ChildFormInner({ child }: { child: Child }) {
 
       <Section title="الأشخاص المصرح لهم بالاستلام">
         {c.pickups.map((p, i) => (
-          <FieldRow key={i}>
+          <FieldRow key={i} columns={4}>
             <TextField
               label="اسم الشخص"
               required
@@ -224,6 +288,14 @@ function ChildFormInner({ child }: { child: Child }) {
               dir="ltr"
               value={p.phone}
               onChange={(e) => pickup(i, { phone: e.target.value })}
+            />
+            <TextField
+              label="الرقم القومي"
+              dir="ltr"
+              maxLength={14}
+              helper="للتحقق من الهوية عند الاستلام"
+              value={p.nationalId ?? ""}
+              onChange={(e) => pickup(i, { nationalId: e.target.value.replace(/\D/g, "") })}
             />
           </FieldRow>
         ))}

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { isActive, nav, type NavItem } from "./nav";
+import { useAccess } from "@/lib/access";
+import { isActive, navFor, type NavItem } from "./nav";
 import styles from "./Sidebar.module.css";
 
 /**
@@ -13,6 +14,8 @@ import styles from "./Sidebar.module.css";
  */
 export function Sidebar({ expanded }: { expanded: boolean }) {
   const pathname = usePathname();
+  const { can } = useAccess();
+  const nav = navFor((a) => can(a));
   const activeGroup = nav.find((n) => n.children?.some((c) => isActive(pathname, c.href)))?.key;
   const [open, setOpen] = useState<string | undefined>(activeGroup);
 

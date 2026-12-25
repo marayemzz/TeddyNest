@@ -1,0 +1,58 @@
+/* A repeated row of fields with its remove button at the end (RTL: left). */
+.line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-lg);
+}
+
+.line > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.remove {
+  padding-top: 22px;
+  flex-shrink: 0;
+}
+
+.error {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--basic-pop);
+}
+
+.muted {
+  font-size: 14px;
+  color: var(--grey-600);
+}
+
+/* Wizard step chips */
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.matrixCell {
+  display: flex;
+  justify-content: center;
+}
+
+.matrixHint {
+  font-size: 12px;
+  color: var(--grey-600);
+}
+
+.steps {
+  list-style: none;
+  padding: 0;
+}
+
+.stepBtn {
+  display: inline-flex;
+}
+
+.stepBtn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}

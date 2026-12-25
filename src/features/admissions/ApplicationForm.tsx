@@ -12,7 +12,8 @@ import { TextArea, TextField } from "@/components/ds/TextField";
 import { ToggleList } from "@/components/ds/Toggle";
 import { nextNumber, nowIso, todayIso, useStore } from "@/lib/store";
 import type { Application, Person } from "@/lib/types";
-import { bloodOptions, classOptions, genderOptions, relationOptions, visitSlotOptions } from "../common/options";
+import { useLookups } from "@/lib/access";
+import { bloodOptions, genderOptions, relationOptions, visitSlotOptions } from "../common/options";
 import styles from "./ApplicationForm.module.css";
 import { routes } from "@/lib/routes";
 
@@ -55,6 +56,7 @@ function validate(f: Form): Errors {
 export function ApplicationForm({ existing }: { existing?: Application }) {
   const router = useRouter();
   const { state, dispatch } = useStore();
+  const { roomOptions: classOptions } = useLookups();
   const [form, setForm] = useState<Form>(() => (existing ? structuredClone(existing) : empty()));
   const [errors, setErrors] = useState<Errors>({});
   const [submitted, setSubmitted] = useState(false);

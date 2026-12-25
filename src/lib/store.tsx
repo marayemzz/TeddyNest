@@ -1,15 +1,36 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from "react";
-import { seedApplications, seedAttendance, seedChildren, seedRequests } from "./seed";
+import {
+  defaultPermissions,
+  seedApplications,
+  seedAttendance,
+  seedBranches,
+  seedCalendar,
+  seedChildren,
+  seedInstitution,
+  seedPrograms,
+  seedRequests,
+  seedRooms,
+  seedStaff,
+} from "./seed";
 import type {
+  AcademicCalendar,
   Application,
   ApplicationStatus,
   AttendanceBook,
   AttendanceRecord,
+  Branch,
   Child,
+  ChildStatus,
+  ClassRoom,
+  Institution,
   NurseryRequest,
+  PermissionMatrix,
+  Program,
   RequestStatus,
+  Session,
+  Staff,
 } from "./types";
 
 /**
@@ -18,11 +39,25 @@ import type {
  */
 
 export type State = {
+  institution: Institution;
+  branches: Branch[];
+  programs: Program[];
+  rooms: ClassRoom[];
+  calendar: AcademicCalendar;
+  staff: Staff[];
+  permissions: PermissionMatrix;
+  session: Session;
   applications: Application[];
   children: Child[];
   attendance: AttendanceBook;
   requests: NurseryRequest[];
 };
+
+type Collections = { branches: Branch; programs: Program; rooms: ClassRoom; staff: Staff };
+type Upsert = { [K in keyof Collections]: { type: "upsert"; collection: K; item: Collections[K] } }[keyof Collections];
+
+/** Everything the setup wizard writes in one go. */
+export type SetupData = Pick<State, "institution" | "branches" | "programs" | "rooms" | "calendar" | "staff">;
 
 type Action =
   | { type: "hydrate"; state: State }
@@ -35,7 +70,27 @@ type Action =
   | { type: "replaceAttendanceDay"; date: string; day: Record<string, AttendanceRecord> }
   | { type: "addRequest"; request: NurseryRequest }
   | { type: "setRequestStatus"; id: string; status: RequestStatus }
-  | { type: "reset"; state: State };
+  | { type: "reset"; state: State }
+  | { type: "completeSetup"; data: SetupData }
+  | { type: "saveSettings"; data: Partial<SetupData> }
+  | { type: "setInstitution"; institution: Institution }
+  | { type: "setCalendar"; calendar: AcademicCalendar }
+  | Upsert
+  | { type: "remove"; collection: keyof Collections; id: string }
+  | { type: "setPermissions"; permissions: PermissionMatrix }
+  | { type: "setSession"; session: Session }
+  | { type: "checkIn"; date: string; childId: string; time: string; arrivedBy: string; late: boolean }
+  | {
+      type: "checkOut";
+      date: string;
+      childId: string;
+      time: string;
+      pickedUpBy: string;
+      override?: AttendanceRecord["override"];
+    }
+  | { type: "undoCheckOut"; date: string; childId: string }
+  | { type: "setChildStatus"; id: string; status: ChildStatus; reason: string; by: string }
+  | { type: "transferChild"; id: string; to: string; reason: string; by: string };
 
 const STORAGE_KEY = "teddynest:v1";
 
@@ -51,11 +106,86 @@ export function nowIso(): string {
 
 function initialState(): State {
   return {
+    institution: seedInstitution,
+    branches: seedBranches,
+    programs: seedPrograms,
+    rooms: seedRooms,
+    calendar: seedCalendar,
+    staff: seedStaff,
+    permissions: defaultPermissions,
+    session: { role: "owner", staffId: "st-1" },
     applications: seedApplications,
     children: seedChildren,
     attendance: seedAttendance(todayIso()),
     requests: seedRequests,
   };
+}
+
+/** An empty nursery: no data and the setup wizard still to run. */
+export function blankState(): State {
+  return {
+    institution: {
+      ...seedInstitution,
+      name: "",
+      nameEn: "",
+      licenseNo: "",
+      licenseExpiry: "",
+      phone: "",
+      email: "",
+      setupDone: false,
+    },
+    branches: [],
+    programs: seedPrograms,
+    rooms: [],
+    calendar: { ...seedCalendar, holidays: [] },
+    staff: [seedStaff[0]],
+    permissions: defaultPermissions,
+    session: { role: "owner", staffId: seedStaff[0].id },
+    applications: [],
+    children: [],
+    attendance: {},
+    requests: [],
+  };
+}
+
+/** Data saved by an older version of the app is completed with the new fields. */
+function migrate(saved: Partial<State>): State {
+  const base = initialState();
+  const merged = { ...base, ...saved } as State;
+  merged.permissions = { ...defaultPermissions, ...(saved.permissions ?? {}) };
+  merged.children = merged.children.map((c) => ({
+    ...c,
+    status: c.status ?? "active",
+    custodyNotes: c.custodyNotes ?? "",
+    lifecycle: c.lifecycle ?? [
+      { at: `${c.enrolledAt}T09:00:00`, status: "active", reason: "التحاق بالحضانة", by: "—" },
+    ],
+    transfers: c.transfers ?? [],
+    guardians: c.guardians.map((g, i) => ({ ...g, primary: g.primary ?? i === 0 })),
+  }));
+  return merged;
+}
+
+function eachDay(from: string, to: string | undefined): string[] {
+  const out: string[] = [];
+  const d = new Date(`${from}T12:00:00`);
+  const end = new Date(`${to || from}T12:00:00`);
+  for (let i = 0; d <= end && i < 62; i++) {
+    out.push(d.toISOString().slice(0, 10));
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
+}
+
+function patchRecord(
+  state: State,
+  date: string,
+  childId: string,
+  patch: (r: AttendanceRecord | undefined) => AttendanceRecord,
+) {
+  const day = { ...(state.attendance[date] ?? {}) };
+  day[childId] = patch(day[childId]);
+  return { ...state.attendance, [date]: day };
 }
 
 function reducer(state: State, action: Action): State {
@@ -108,10 +238,126 @@ function reducer(state: State, action: Action): State {
       return { ...state, attendance: { ...state.attendance, [action.date]: action.day } };
     case "addRequest":
       return { ...state, requests: [action.request, ...state.requests] };
-    case "setRequestStatus":
+    case "setRequestStatus": {
+      const req = state.requests.find((r) => r.id === action.id);
+      let attendance = state.attendance;
+      // An approved absence or sick leave marks the child "absent with permission" for those days.
+      if (req && action.status === "approved" && (req.type === "absence" || req.type === "sick")) {
+        for (const date of eachDay(req.from, req.to)) {
+          const cur = attendance[date]?.[req.childId];
+          if (cur?.arrival) continue;
+          attendance = {
+            ...attendance,
+            [date]: {
+              ...(attendance[date] ?? {}),
+              [req.childId]: {
+                status: "excused",
+                note: `${req.type === "sick" ? "إذن مرض" : "إذن غياب"}: ${req.reason}`,
+                requestId: req.id,
+              },
+            },
+          };
+        }
+      }
       return {
         ...state,
+        attendance,
         requests: state.requests.map((r) => (r.id === action.id ? { ...r, status: action.status } : r)),
+      };
+    }
+    case "completeSetup":
+      return {
+        ...state,
+        ...action.data,
+        institution: { ...action.data.institution, setupDone: true },
+      };
+    case "saveSettings":
+      return { ...state, ...action.data };
+    case "setInstitution":
+      return { ...state, institution: action.institution };
+    case "setCalendar":
+      return { ...state, calendar: action.calendar };
+    case "upsert": {
+      const list = state[action.collection] as { id: string }[];
+      const exists = list.some((x) => x.id === action.item.id);
+      const next = exists ? list.map((x) => (x.id === action.item.id ? action.item : x)) : [...list, action.item];
+      return { ...state, [action.collection]: next };
+    }
+    case "remove": {
+      const list = state[action.collection] as { id: string }[];
+      return { ...state, [action.collection]: list.filter((x) => x.id !== action.id) };
+    }
+    case "setPermissions":
+      return { ...state, permissions: action.permissions };
+    case "setSession":
+      return { ...state, session: action.session };
+    case "checkIn":
+      return {
+        ...state,
+        attendance: patchRecord(state, action.date, action.childId, (r) => ({
+          ...r,
+          status: action.late ? "late" : "present",
+          arrival: action.time,
+          arrivedBy: action.arrivedBy,
+          departure: undefined,
+          pickedUpBy: undefined,
+          override: undefined,
+        })),
+      };
+    case "checkOut":
+      return {
+        ...state,
+        attendance: patchRecord(state, action.date, action.childId, (r) => ({
+          status: r?.status ?? "present",
+          ...r,
+          departure: action.time,
+          pickedUpBy: action.pickedUpBy,
+          override: action.override,
+        })),
+      };
+    case "undoCheckOut":
+      return {
+        ...state,
+        attendance: patchRecord(state, action.date, action.childId, (r) => ({
+          status: r?.status ?? "present",
+          ...r,
+          departure: undefined,
+          pickedUpBy: undefined,
+          override: undefined,
+        })),
+      };
+    case "setChildStatus":
+      return {
+        ...state,
+        children: state.children.map((c) =>
+          c.id === action.id
+            ? {
+                ...c,
+                status: action.status,
+                lifecycle: [
+                  ...c.lifecycle,
+                  { at: nowIso(), status: action.status, reason: action.reason, by: action.by },
+                ],
+              }
+            : c,
+        ),
+      };
+    case "transferChild":
+      return {
+        ...state,
+        children: state.children.map((c) =>
+          c.id === action.id
+            ? {
+                ...c,
+                info: { ...c.info, classId: action.to },
+                branch: state.rooms.find((r) => r.id === action.to)?.branchId ?? c.branch,
+                transfers: [
+                  ...c.transfers,
+                  { at: nowIso(), from: c.info.classId, to: action.to, reason: action.reason, by: action.by },
+                ],
+              }
+            : c,
+        ),
       };
   }
 }
@@ -127,7 +373,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) dispatch({ type: "hydrate", state: JSON.parse(raw) as State });
+      if (raw) dispatch({ type: "hydrate", state: migrate(JSON.parse(raw) as Partial<State>) });
     } catch {
       // Ignore broken storage and keep the sample data.
     }
@@ -155,24 +401,37 @@ export function resetStore(dispatch: Store["dispatch"]) {
   dispatch({ type: "reset", state: initialState() });
 }
 
+/** Start an empty nursery and run the setup wizard. */
+export function startBlank(dispatch: Store["dispatch"]) {
+  dispatch({ type: "reset", state: blankState() });
+}
+
+export function newId(prefix: string): string {
+  return `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+}
+
 export function nextNumber(prefix: string, existing: string[]): string {
   const max = existing.reduce((m, n) => Math.max(m, Number(n.replace(/\D/g, "")) || 0), 0);
   return `${prefix}-${String(max + 1).padStart(4, "0")}`;
 }
 
-export function childFromApplication(app: Application, existing: Child[]): Child {
+export function childFromApplication(app: Application, existing: Child[], branchId: string): Child {
   const max = existing.reduce((m, c) => Math.max(m, Number(c.fileNo.slice(-4)) || 0), 0);
   const n = max + 1;
   return {
     id: `ch-${n}`,
     fileNo: `CH-${new Date().getFullYear()}-${String(n).padStart(4, "0")}`,
     info: app.child,
-    branch: "maadi",
+    branch: branchId,
     enrolledAt: todayIso(),
-    guardians: [app.guardian],
+    guardians: [{ ...app.guardian, primary: true }],
     emergencyPhone: app.guardian.phone,
     pickups: [{ name: app.guardian.name, relation: app.guardian.relation, phone: app.guardian.phone }, ...app.pickups],
     health: app.health,
     applicationId: app.id,
+    status: "active",
+    custodyNotes: "",
+    lifecycle: [{ at: nowIso(), status: "active", reason: "قبول طلب الالتحاق", by: "—" }],
+    transfers: [],
   };
 }

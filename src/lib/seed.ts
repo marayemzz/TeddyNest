@@ -1,20 +1,189 @@
-import type { Alert, Application, AttendanceBook, Child, ClassRoom, NurseryRequest } from "./types";
+import type {
+  AcademicCalendar,
+  Application,
+  AttendanceBook,
+  Branch,
+  Child,
+  ClassRoom,
+  Institution,
+  NurseryRequest,
+  PermissionMatrix,
+  Program,
+  Staff,
+} from "./types";
 
 /** Sample data taken from the Figma screens. Replaced by the API later. */
 
-export const branches = [
-  { id: "maadi", name: "فرع المعادي" },
-  { id: "nasr", name: "فرع مدينة نصر" },
+export const seedInstitution: Institution = {
+  name: "حضانة تيدي نست",
+  nameEn: "TeddyNest Nursery",
+  type: "moss_nursery",
+  licenseNo: "MOSS-CAI-2024-0187",
+  licenseExpiry: "2027-03-31",
+  phone: "0225551234",
+  email: "info@teddynest.com",
+  openTime: "07:30",
+  lateAfter: "08:30",
+  absentAlertAfter: "09:30",
+  closeTime: "15:00",
+  setupDone: true,
+};
+
+export const seedBranches: Branch[] = [
+  { id: "maadi", name: "فرع المعادي", address: "شارع ٩، المعادي – القاهرة", phone: "0225551234" },
+  { id: "nasr", name: "فرع مدينة نصر", address: "شارع عباس العقاد، مدينة نصر – القاهرة", phone: "0222771234" },
 ];
 
-export const classes: ClassRoom[] = [
-  { id: "birds", name: "العصافير", ageRange: "٢–٣ سنوات", capacity: 15, teacher: "أ. ندى فاروق" },
-  { id: "butterflies", name: "الفراشات", ageRange: "٣–٤ سنوات", capacity: 20, teacher: "أ. هبة سعيد" },
-  { id: "stars", name: "النجوم", ageRange: "٤–٥ سنوات", capacity: 20, teacher: "أ. منى رشاد" },
-  { id: "moons", name: "الأقمار", ageRange: "٤–٥ سنوات", capacity: 20, teacher: "أ. رنا عادل" },
-  { id: "bees", name: "النحلات", ageRange: "٣–٤ سنوات", capacity: 18, teacher: "أ. سارة يوسف" },
-  { id: "roses", name: "الورود", ageRange: "٢–٣ سنوات", capacity: 15, teacher: "أ. دينا كامل" },
+/** Ratios are editable defaults; each nursery sets its own in setup. */
+export const seedPrograms: Program[] = [
+  { id: "toddlers", name: "الدارجون", ageFromMonths: 12, ageToMonths: 24, ratio: 5 },
+  { id: "pre", name: "ما قبل الروضة", ageFromMonths: 24, ageToMonths: 36, ratio: 8 },
+  { id: "nursery", name: "الحضانة", ageFromMonths: 36, ageToMonths: 48, ratio: 10 },
+  { id: "kg", name: "التمهيدي", ageFromMonths: 48, ageToMonths: 60, ratio: 12 },
 ];
+
+export const seedRooms: ClassRoom[] = [
+  { id: "birds", name: "العصافير", branchId: "maadi", programId: "pre", capacity: 15 },
+  { id: "butterflies", name: "الفراشات", branchId: "maadi", programId: "nursery", capacity: 20 },
+  { id: "stars", name: "النجوم", branchId: "maadi", programId: "kg", capacity: 20 },
+  { id: "moons", name: "الأقمار", branchId: "nasr", programId: "kg", capacity: 20 },
+  { id: "bees", name: "النحلات", branchId: "nasr", programId: "nursery", capacity: 18 },
+  { id: "roses", name: "الورود", branchId: "nasr", programId: "pre", capacity: 15 },
+];
+
+export const seedCalendar: AcademicCalendar = {
+  label: "٢٠٢٦/٢٠٢٧",
+  start: "2026-09-01",
+  end: "2027-06-30",
+  terms: [
+    { id: "t1", name: "الفصل الدراسي الأول", start: "2026-09-01", end: "2027-01-21" },
+    { id: "t2", name: "الفصل الدراسي الثاني", start: "2027-02-07", end: "2027-06-30" },
+  ],
+  holidays: [
+    { id: "h1", name: "عيد الميلاد المجيد", date: "2027-01-07" },
+    { id: "h2", name: "عيد الشرطة وثورة يناير", date: "2027-01-25" },
+  ],
+};
+
+const st = (
+  n: number,
+  name: string,
+  role: Staff["role"],
+  branchId: string,
+  roomIds: string[],
+  phone: string,
+): Staff => ({
+  id: `st-${n}`,
+  name,
+  role,
+  branchId,
+  roomIds,
+  phone,
+  email: "",
+  nationalId: "",
+  startDate: "2025-09-01",
+  active: true,
+});
+
+export const seedStaff: Staff[] = [
+  { ...st(1, "Sarah Ahmed", "owner", "maadi", [], "01000000001"), email: "sarah@teddynest.com" },
+  st(2, "أ. ريهام منصور", "branch_manager", "maadi", [], "01000000002"),
+  st(3, "أ. شيماء عبد الحميد", "admissions", "maadi", [], "01000000003"),
+  st(4, "أ. ندى فاروق", "teacher", "maadi", ["birds"], "01000000004"),
+  st(5, "أ. هبة سعيد", "teacher", "maadi", ["butterflies"], "01000000005"),
+  st(6, "أ. منى رشاد", "teacher", "maadi", ["stars"], "01000000006"),
+  st(7, "أ. رنا عادل", "teacher", "nasr", ["moons"], "01000000007"),
+  st(8, "أ. سارة يوسف", "teacher", "nasr", ["bees"], "01000000008"),
+  st(9, "أ. دينا كامل", "teacher", "nasr", ["roses"], "01000000009"),
+  st(10, "أمل حسن", "assistant", "maadi", ["butterflies", "birds"], "01000000010"),
+  st(11, "د. نهى الشريف", "nurse", "maadi", [], "01000000011"),
+  st(12, "أ. كريم فهمي", "accountant", "maadi", [], "01000000012"),
+];
+
+const all = ["view", "add", "edit", "approve"] as const;
+
+export const defaultPermissions: PermissionMatrix = {
+  owner: {
+    dashboard: [...all],
+    admissions: [...all],
+    children: [...all],
+    checkin: [...all],
+    attendance: [...all],
+    requests: [...all],
+    staff: [...all],
+    settings: [...all],
+  },
+  branch_manager: {
+    dashboard: ["view"],
+    admissions: [...all],
+    children: [...all],
+    checkin: [...all],
+    attendance: [...all],
+    requests: [...all],
+    staff: ["view", "add", "edit"],
+    settings: ["view"],
+  },
+  admissions: {
+    dashboard: ["view"],
+    admissions: [...all],
+    children: ["view", "add"],
+    checkin: [],
+    attendance: ["view"],
+    requests: ["view"],
+    staff: [],
+    settings: [],
+  },
+  teacher: {
+    dashboard: ["view"],
+    admissions: [],
+    children: ["view"],
+    checkin: ["view", "add"],
+    attendance: ["view", "add", "edit"],
+    requests: ["view", "add"],
+    staff: [],
+    settings: [],
+  },
+  assistant: {
+    dashboard: [],
+    admissions: [],
+    children: ["view"],
+    checkin: ["view", "add"],
+    attendance: ["view", "add"],
+    requests: ["view"],
+    staff: [],
+    settings: [],
+  },
+  nurse: {
+    dashboard: [],
+    admissions: [],
+    children: ["view", "edit"],
+    checkin: ["view"],
+    attendance: ["view"],
+    requests: ["view", "approve"],
+    staff: [],
+    settings: [],
+  },
+  accountant: {
+    dashboard: ["view"],
+    admissions: ["view"],
+    children: ["view"],
+    checkin: [],
+    attendance: ["view"],
+    requests: [],
+    staff: [],
+    settings: [],
+  },
+  parent: {
+    dashboard: [],
+    admissions: [],
+    children: ["view"],
+    checkin: [],
+    attendance: ["view"],
+    requests: ["view", "add"],
+    staff: [],
+    settings: [],
+  },
+};
 
 const defaultDocs = () => [
   { key: "birth", label: "شهادة الميلاد" },
@@ -52,6 +221,7 @@ export const seedChildren: Child[] = childSeeds.map(([name, nameEn, gender, birt
   enrolledAt: "2026-01-01",
   guardians: [
     {
+      primary: true,
       name: father,
       relation: "الأب",
       phone,
@@ -82,6 +252,10 @@ export const seedChildren: Child[] = childSeeds.map(([name, nameEn, gender, birt
           notes: "تحتاج متابعة عند تناول الوجبات الخفيفة",
         }
       : { bloodType: "A+", allergies: "", medications: "لا يوجد", notes: "" },
+  status: "active",
+  custodyNotes: "",
+  lifecycle: [{ at: "2026-01-01T09:00:00", status: "active", reason: "التحاق بالحضانة", by: "Sarah Ahmed" }],
+  transfers: [],
 }));
 
 // Laila's profile in Figma has an uncle as a third authorised pickup.
@@ -232,14 +406,13 @@ export const seedApplications: Application[] = appSeeds.map(
 export function seedAttendance(today: string): AttendanceBook {
   const ids = seedChildren.map((c) => c.id);
   const sample: AttendanceBook[string] = {
-    [ids[0]]: { status: "present", arrival: "07:45", note: "الأب – أحمد سامي" },
-    [ids[1]]: { status: "present", arrival: "08:05", note: "الأم – منى حسن" },
-    [ids[2]]: { status: "late", arrival: "08:40", note: "تأخير بسبب المواصلات" },
-    [ids[3]]: { status: "excused", note: "إذن مرض حتى ٢٣/١٢" },
-    [ids[4]]: { status: "present", arrival: "07:55", note: "الأب – عمرو نبيل" },
-    [ids[5]]: { status: "absent", note: "لم يتم التواصل مع ولي الأمر" },
-    [ids[6]]: { status: "present", arrival: "08:10", note: "الجدة – سعاد" },
-    [ids[7]]: { status: "present", arrival: "07:50", note: "الأم – ريم" },
+    [ids[0]]: { status: "present", arrival: "07:45", arrivedBy: "الأب – أحمد سامي عبد الله" },
+    [ids[1]]: { status: "present", arrival: "08:05", arrivedBy: "الأم – منى حسن" },
+    [ids[2]]: { status: "late", arrival: "08:40", arrivedBy: "الأب – خالد حسن فهمي", note: "تأخير بسبب المواصلات" },
+    [ids[3]]: { status: "excused", note: "إذن مرض حتى ٢٣/١٢", requestId: "req-311" },
+    [ids[4]]: { status: "present", arrival: "07:55", arrivedBy: "الأب – عمرو نبيل شاكر" },
+    [ids[6]]: { status: "present", arrival: "08:10", arrivedBy: "الأم – سعاد حامد" },
+    [ids[7]]: { status: "present", arrival: "07:50", arrivedBy: "الأم – ريم فتحي" },
   };
   return { [today]: sample };
 }
@@ -275,22 +448,6 @@ export const seedRequests: NurseryRequest[] = [
   rq(304, "sick", 6, "2026-12-08", undefined, "approved", "التهاب في الحلق"),
   { ...rq(312, "early_pickup", 1, "2026-12-20", undefined, "review", "موعد طبيب"), time: "12:30" },
   rq(313, "complaint", 2, "2026-12-19", undefined, "review", "تأخر الحافلة صباحًا"),
-];
-
-export const seedAlerts: Alert[] = [
-  {
-    id: "a1",
-    title: "ليلى أحمد: حساسية من الفول السوداني – فصل الفراشات",
-    at: "2026-12-20T10:23:00",
-    href: "/children/view?id=ch-124",
-  },
-  {
-    id: "a2",
-    title: "طلب استلام مبكر ليوسف محمد الساعة ١٢:٣٠ م",
-    at: "2026-12-20T09:40:00",
-    href: "/requests/early-pickup",
-  },
-  { id: "a3", title: "فصل النجوم وصل للسعة القصوى (٢٠/٢٠)", at: "2026-12-20T08:15:00", href: "/children" },
 ];
 
 /** Monthly attendance rate (Jan → Dec) for the dashboard chart. */

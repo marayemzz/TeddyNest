@@ -1,7 +1,12 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { ButtonLink } from "@/components/ds/Button";
+import { EmptyState } from "@/components/ds/EmptyState";
+import { areaOf, roleLabel, useAccess } from "@/lib/access";
 import { useStore } from "@/lib/store";
+import { navFor } from "./nav";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 import styles from "./AppShell.module.css";
@@ -15,7 +20,22 @@ const KEY = "teddynest:sidebar-expanded";
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const [expanded, setExpanded] = useState(true);
-  const { hydrated } = useStore();
+  const { hydrated, state } = useStore();
+  const { can, session } = useAccess();
+  const pathname = usePathname();
+  const router = useRouter();
+  const onSetup = pathname.startsWith("/setup");
+  const needsSetup = hydrated && !state.institution.setupDone && !onSetup;
+
+  // A new nursery starts in the setup wizard.
+  useEffect(() => {
+    if (needsSetup) router.replace("/setup");
+  }, [needsSetup, router]);
+
+  const area = areaOf(pathname);
+  const allowed = onSetup ? can("settings", "edit") : !area || can(area);
+  const first = navFor((a) => can(a))[0];
+  const home = first?.href ?? first?.children?.[0]?.href ?? "/";
 
   useEffect(() => {
     const saved = localStorage.getItem(KEY);
@@ -36,7 +56,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Topbar expanded={expanded} onToggleMenu={toggle} />
         <main className={styles.body} id="main">
           {/* Pages read browser-saved data and today's date, so they render after mount. */}
-          {hydrated ? children : null}
+          {!hydrated || needsSetup ? null : allowed ? (
+            children
+          ) : (
+            <EmptyState
+              title="ليس لديك صلاحية لفتح هذه الصفحة"
+              description={`دورك الحالي: ${roleLabel(session.role)}. غيّر الدور من قائمة المستخدم أو اطلب الصلاحية من مدير الحضانة.`}
+              actions={<ButtonLink href={home}>الذهاب لصفحتي الرئيسية</ButtonLink>}
+            />
+          )}
         </main>
       </div>
     </div>

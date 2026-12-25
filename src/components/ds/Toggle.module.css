@@ -67,3 +67,7 @@
 .row[data-disabled] .label {
   color: #6f757f;
 }
+
+.toggle:disabled[aria-checked="true"] {
+  background: var(--accent-300);
+}
