@@ -1,0 +1,40 @@
+1:"/TeddyNest/_next/static/chunks/3u7bdgm7k5xge.js"
+2:"/TeddyNest/_next/static/chunks/2o-tdoww8-xhv.js"
+3:"/TeddyNest/_next/static/chunks/1ate_9j6d474t.js"
+4:"/TeddyNest/_next/static/chunks/1rrqqwdj6sqgo.js"
+5:"LoadingBoundaryProvider"
+6:I[39756,["$1","$2","$3","$4"],"$5"]
+7:"$Sreact.fragment"
+8:I[41447,["$1","$2","$3","$4"],"StoreProvider"]
+9:I[62269,["$1","$2","$3","$4"],"LocaleProvider"]
+a:I[23429,["$1","$2","$3","$4"],"AppShell"]
+b:I[39756,["$1","$2","$3","$4"],"default"]
+c:I[37457,["$1","$2","$3","$4"],"default"]
+d:"/TeddyNest/_next/static/chunks/1xwkap5upnp-e.js"
+e:I[29306,["$1","$2","$3","$4","$d"],"default"]
+13:"/TeddyNest/_next/static/chunks/26adomp7drf-6.js"
+14:I[9211,["$1","$2","$3","$4","$13"],"Announcements"]
+15:I[97367,["$1","$2","$3","$4"],"OutletBoundary"]
+16:"$Sreact.suspense"
+18:"ViewportBoundary"
+19:I[97367,["$1","$2","$3","$4"],"$18"]
+1b:"MetadataBoundary"
+1c:I[97367,["$1","$2","$3","$4"],"$1b"]
+1e:I[68027,["$1","$2","$3","$4"],"default",1]
+:HL["/TeddyNest/_next/static/chunks/28f1ro6awmkpt.css","style"]
+:HL["/TeddyNest/_next/static/chunks/32ifgtdvjepvs.css","style"]
+:HL["/TeddyNest/_next/static/media/06265ba6950e841c-s.p.1rne3a59172go.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/TeddyNest/_next/static/media/29e2a75af8e45044-s.p.2kjei9psvcorz.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/TeddyNest/_next/static/media/65341aea9fb91af5-s.p.1dqa_6e_ad4sj.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/TeddyNest/_next/static/media/ae8a6189deba2b59-s.p.29a202atpp3ye.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/TeddyNest/brand/teddynest-mark.svg","image"]
+10:X
+12:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$7","c",{"children":[["$","$L14",null,{}],[["$","script","script-0",{"src":"/TeddyNest/_next/static/chunks/26adomp7drf-6.js","async":true,"nonce":"$undefined"}]],["$","$L15",null,{"children":["$","$16",null,{"name":"Next.MetadataOutlet","children":"$@17"}]}]]}],"p":false,"v":null}}]]
+11:[["children",{"s":"announcements","h":512,"d":{"r":["$","$7","c",{"children":[null,["$","$Lb",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$Lc",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$10"},"c":"$Q12"}]]
+f:[["children",{"s":"messages","h":512,"d":{"r":["$","$7","c",{"children":[null,["$","$Lb",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$Lc",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$10"},"c":"$Q11"}]]
+0:{"P":null,"c":["","messages","announcements",""],"q":"","i":false,"t":{"t":{"s":"","h":532,"d":{"r":["$","$L6",null,{"loading":[["$","div","l",{"className":"_2WpRla_loader","role":"status","aria-live":"polite","children":[["$","img",null,{"className":"_2WpRla_mark","src":"/TeddyNest/brand/teddynest-mark.svg","alt":"","width":64,"height":64}],["$","span",null,{"className":"_2WpRla_dots","aria-hidden":true,"children":[["$","span",null,{}],["$","span",null,{}],["$","span",null,{}]]}],["$","span",null,{"className":"sr-only","children":"جاري التحميل"}]]}],[],null],"children":["$","$7","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/TeddyNest/_next/static/chunks/28f1ro6awmkpt.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/TeddyNest/_next/static/chunks/32ifgtdvjepvs.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/TeddyNest/_next/static/chunks/3u7bdgm7k5xge.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/TeddyNest/_next/static/chunks/2o-tdoww8-xhv.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/TeddyNest/_next/static/chunks/1ate_9j6d474t.js","async":true,"nonce":"$undefined"}],["$","script","script-3",{"src":"/TeddyNest/_next/static/chunks/1rrqqwdj6sqgo.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"ar","dir":"rtl","className":"fmaBFW_variable _4t7liq_variable a4pioq_variable","suppressHydrationWarning":true,"children":[["$","head",null,{"children":["$","script",null,{"dangerouslySetInnerHTML":{"__html":"try{if(localStorage.getItem(\"teddynest:locale\")===\"en\"){var d=document.documentElement;d.lang=\"en\";d.dir=\"ltr\";d.setAttribute(\"data-pending\",\"\")}}catch(e){}"}}]}],["$","body",null,{"children":["$","$L8",null,{"children":["$","$L9",null,{"children":["$","$La",null,{"children":["$","$Lb",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$Lc",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","$Le",null,{}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]}]}]]}]]}]}],"p":false,"v":null},"c":"$Qf"},"h":{"r":["$","$7","h",{"children":[null,["$","$L19",null,{"children":"$L1a"}],["$","$L1c",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$16",null,{"name":"Next.Metadata","children":"$L1d"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$1e",[["$","link","0",{"rel":"stylesheet","href":"/TeddyNest/_next/static/chunks/28f1ro6awmkpt.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/TeddyNest/_next/static/chunks/32ifgtdvjepvs.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"CAeBZBrSjd1ixT0lkhmNY"}
+10:C
+1a:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+1f:I[27201,["$1","$2","$3","$4"],"IconMark"]
+17:null
+1d:[["$","title","0",{"children":"TeddyNest | تيدي نست"}],["$","meta","1",{"name":"description","content":"نظام إدارة الحضانة · Nursery management"}],["$","link","2",{"rel":"icon","href":"/TeddyNest/icon.svg?icon.18yhogebq-uw0.svg","sizes":"any","type":"image/svg+xml"}],["$","$L1f","3",{}]]
