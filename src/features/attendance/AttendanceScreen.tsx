@@ -10,13 +10,12 @@ import { StatisticCard, StatisticRow } from "@/components/ds/StatisticCard";
 import { Status } from "@/components/ds/Status";
 import l from "@/components/ds/layout.module.css";
 import { ar, attendanceStatus, fmtDate, fmtTime } from "@/lib/format";
-import { classes } from "@/lib/seed";
+import { useAccess } from "@/lib/access";
 import { todayIso, useStore } from "@/lib/store";
 import type { AttendanceRecord, AttendanceStatus, Child } from "@/lib/types";
 import { downloadCsv } from "../common/csv";
 import styles from "./Attendance.module.css";
 
-const classOptions = classes.map((c) => ({ value: c.id, label: `فصل ${c.name}` }));
 const statusOptions = (Object.keys(attendanceStatus) as AttendanceStatus[]).map((k) => ({
   value: k,
   label: attendanceStatus[k].label,
@@ -27,8 +26,10 @@ const nowHHMM = () => new Date().toTimeString().slice(0, 5);
 /** Figma: Attendance – Daily Class Attendance (7030:101304). Bulk marking by class. */
 export function AttendanceScreen() {
   const { state, dispatch, hydrated } = useStore();
+  const { visibleRooms: classes, visibleChildren, can } = useAccess();
+  const classOptions = classes.map((c) => ({ value: c.id, label: `فصل ${c.name}` }));
   const [date, setDate] = useState(todayIso());
-  const [klass, setKlass] = useState("butterflies");
+  const [klass, setKlass] = useState(() => classes.find((c) => c.id === "butterflies")?.id ?? classes[0]?.id ?? "");
   const saved = state.attendance[date];
   const [draft, setDraft] = useState<Record<string, AttendanceRecord>>({});
   const [dirty, setDirty] = useState(false);
@@ -40,7 +41,11 @@ export function AttendanceScreen() {
     setDirty(false);
   }, [saved, date, hydrated]);
 
-  const kids = useMemo(() => state.children.filter((c) => c.info.classId === klass), [state.children, klass]);
+  const kids = useMemo(
+    () => visibleChildren().filter((c) => c.status === "active" && c.info.classId === klass),
+    [visibleChildren, klass],
+  );
+  const editable = can("attendance", "add") || can("attendance", "edit");
   const rec = (c: Child): AttendanceRecord | undefined => draft[c.id];
 
   const setStatus = (c: Child, status: AttendanceStatus) => {
@@ -72,10 +77,18 @@ export function AttendanceScreen() {
   const exportCsv = () =>
     downloadCsv(
       `attendance-${date}.csv`,
-      ["اسم الطفل", "حالة الحضور", "وقت الوصول", "ملاحظات"],
+      ["اسم الطفل", "حالة الحضور", "وقت الوصول", "أحضره", "وقت الانصراف", "استلمه", "ملاحظات"],
       kids.map((c) => {
         const r = rec(c);
-        return [c.info.name, r ? attendanceStatus[r.status].label : "لم يسجل", r?.arrival ?? "", r?.note ?? ""];
+        return [
+          c.info.name,
+          r ? attendanceStatus[r.status].label : "لم يسجل",
+          r?.arrival ?? "",
+          r?.arrivedBy ?? "",
+          r?.departure ?? "",
+          r?.pickedUpBy ?? "",
+          r?.note ?? "",
+        ];
       }),
     );
 
@@ -90,12 +103,20 @@ export function AttendanceScreen() {
           <Button variant="secondary" icon={<Export variant="Linear" color="currentColor" />} onClick={exportCsv}>
             تصدير
           </Button>
-          <Button variant="secondary" icon={<TickSquare variant="Linear" color="currentColor" />} onClick={allPresent}>
-            تسجيل الكل حاضر
-          </Button>
-          <Button icon={<TickCircle variant="Linear" color="currentColor" />} onClick={save} disabled={!dirty}>
-            {dirty ? "حفظ الحضور" : "تم الحفظ"}
-          </Button>
+          {editable && (
+            <>
+              <Button
+                variant="secondary"
+                icon={<TickSquare variant="Linear" color="currentColor" />}
+                onClick={allPresent}
+              >
+                تسجيل الكل حاضر
+              </Button>
+              <Button icon={<TickCircle variant="Linear" color="currentColor" />} onClick={save} disabled={!dirty}>
+                {dirty ? "حفظ الحضور" : "تم الحفظ"}
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
@@ -107,7 +128,11 @@ export function AttendanceScreen() {
         />
         <StatisticCard title="غائب" value={ar(count("absent"))} footer="بدون إذن" />
         <StatisticCard title="غائب بإذن" value={ar(count("excused"))} footer="إذن مرض أو غياب" />
-        <StatisticCard title="متأخر" value={ar(count("late"))} footer="وصول بعد ٨:٣٠ ص" />
+        <StatisticCard
+          title="متأخر"
+          value={ar(count("late"))}
+          footer={`وصول بعد ${fmtTime(state.institution.lateAfter)}`}
+        />
       </StatisticRow>
 
       <DataTable<Child>
@@ -117,7 +142,13 @@ export function AttendanceScreen() {
         columns={[
           { key: "arrival", header: "وقت الوصول", width: 122, render: (c) => fmtTime(rec(c)?.arrival) },
           { key: "name", header: "اسم الطفل", render: (c) => c.info.name },
-          { key: "note", header: "المستلِم / ملاحظات", render: (c) => rec(c)?.note ?? "—" },
+          {
+            key: "note",
+            header: "أحضره / ملاحظات",
+            render: (c) => rec(c)?.arrivedBy ?? rec(c)?.note ?? "—",
+          },
+          { key: "departure", header: "وقت الانصراف", width: 122, render: (c) => fmtTime(rec(c)?.departure) },
+          { key: "pickup", header: "استلمه", render: (c) => rec(c)?.pickedUpBy ?? "—" },
           {
             key: "status",
             header: "حالة الحضور",
@@ -137,6 +168,7 @@ export function AttendanceScreen() {
             align: "center",
             render: (c) => (
               <Select
+                disabled={!editable}
                 options={statusOptions}
                 value={rec(c)?.status ?? ""}
                 placeholder="تسجيل"

@@ -1,5 +1,6 @@
 "use client";
 
+import { useAccess } from "@/lib/access";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Breadcrumb } from "@/components/ds/Breadcrumb";
@@ -31,6 +32,7 @@ export function RequestForm() {
   const router = useRouter();
   const params = useSearchParams();
   const { state, dispatch } = useStore();
+  const { visibleChildren } = useAccess();
   const [type, setType] = useState<RequestType>((params.get("type") as RequestType) || "absence");
   const [childId, setChildId] = useState(params.get("child") ?? "");
   const [from, setFrom] = useState(todayIso());
@@ -39,7 +41,9 @@ export function RequestForm() {
   const [reason, setReason] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const childOptions = state.children.map((c) => ({ value: c.id, label: c.info.name }));
+  const childOptions = visibleChildren()
+    .filter((c) => c.status === "active")
+    .map((c) => ({ value: c.id, label: c.info.name }));
 
   const save = () => {
     const e: Record<string, string> = {};

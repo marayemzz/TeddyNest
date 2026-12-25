@@ -1,20 +1,5 @@
-import { branches, classes } from "@/lib/seed";
+import { fmtTime } from "@/lib/format";
 import type { SelectOption } from "@/components/ds/Select";
-
-export const classOptions: SelectOption[] = classes.map((c) => ({
-  value: c.id,
-  label: `${c.name} (${c.ageRange})`,
-}));
-
-export const classFilterOptions: SelectOption[] = [
-  { value: "all", label: "الكل" },
-  ...classes.map((c) => ({ value: c.id, label: c.name })),
-];
-
-export const branchFilterOptions: SelectOption[] = [
-  { value: "all", label: "الكل" },
-  ...branches.map((b) => ({ value: b.id, label: b.name })),
-];
 
 export const yearOptions: SelectOption[] = [
   { value: "2026", label: "٢٠٢٦/٢٠٢٧" },
@@ -50,16 +35,48 @@ export const visitSlotOptions: SelectOption[] = ["09:00", "10:00", "11:00", "12:
   return { value: t, label: `${h.toLocaleString("ar-EG")}:٠٠ ${h < 12 ? "ص" : "م"}` };
 });
 
-export function className(id: string) {
-  const c = classes.find((x) => x.id === id);
-  return c ? c.name : "—";
+export const childStatus = {
+  active: { label: "نشط", tone: "success" },
+  on_hold: { label: "موقوف مؤقتًا", tone: "warning" },
+  withdrawn: { label: "منسحب", tone: "cancelled" },
+  graduated: { label: "متخرج", tone: "info" },
+} as const;
+
+export const childStatusOptions: SelectOption[] = (Object.keys(childStatus) as (keyof typeof childStatus)[]).map(
+  (k) => ({ value: k, label: childStatus[k].label }),
+);
+
+/** Every 5 minutes from 06:00 to 20:00, shown as Arabic times. */
+export const timeOptions: SelectOption[] = Array.from({ length: (20 - 6) * 12 + 1 }, (_, i) => {
+  const m = 6 * 60 + i * 5;
+  const v = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  return { value: v, label: fmtTime(v) };
+});
+
+/** Current time rounded down to 5 minutes, e.g. "08:35". */
+export function nowSlot(): string {
+  const d = new Date();
+  const m = Math.max(6 * 60, Math.min(20 * 60, d.getHours() * 60 + d.getMinutes() - (d.getMinutes() % 5)));
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 }
 
-export function classLabel(id: string) {
-  const c = classes.find((x) => x.id === id);
-  return c ? `${c.name} (${c.ageRange})` : "—";
+type PersonLike = { name: string; relation: string; phone: string; nationalId?: string; noPickup?: boolean };
+
+/**
+ * Guardians and authorised pickup people of a child, without duplicates.
+ * For pickup, guardians blocked by a custody note are left out.
+ */
+export function childPeople(c: { guardians: PersonLike[]; pickups: PersonLike[] }, forPickup = false) {
+  const blocked = new Set(c.guardians.filter((g) => g.noPickup).map((g) => `${g.name}|${g.phone}`));
+  const seen = new Set<string>();
+  const out: { id: string; name: string; relation: string; phone: string; nationalId?: string }[] = [];
+  for (const p of [...c.guardians, ...c.pickups]) {
+    const id = `${p.name}|${p.phone}`;
+    if (!p.name || seen.has(id) || (forPickup && blocked.has(id))) continue;
+    seen.add(id);
+    out.push({ id, name: p.name, relation: p.relation, phone: p.phone, nationalId: p.nationalId });
+  }
+  return out;
 }
 
-export function branchName(id: string) {
-  return branches.find((b) => b.id === id)?.name ?? "—";
-}
+export const personLabel = (p: { name: string; relation: string }) => `${p.relation} – ${p.name}`;

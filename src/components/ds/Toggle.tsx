@@ -38,3 +38,30 @@ export function ToggleList({
     </div>
   );
 }
+
+/** The Toggle (36x20) on its own, for table cells such as the permission matrix. */
+export function Toggle({
+  checked,
+  onChange,
+  label,
+  disabled,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  label: string;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      className={styles.toggle}
+      onClick={() => onChange(!checked)}
+    >
+      <span className={styles.knob} />
+    </button>
+  );
+}

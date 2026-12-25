@@ -50,6 +50,7 @@ export function Select({
   disabled,
 }: SelectProps) {
   const [open, setOpen] = useState(false);
+  const [portal, setPortal] = useState<HTMLElement | null>(null);
   const [active, setActive] = useState(-1);
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLUListElement>(null);
@@ -77,7 +78,7 @@ export function Select({
     };
   }, [open]);
 
-  // The menu is portalled to <body> so tables and scroll areas never clip it.
+  // The menu is portalled to <body> (or the open dialog) so tables and scroll areas never clip it.
   useLayoutEffect(() => {
     if (!open || !rootRef.current) return;
     const r = rootRef.current.getBoundingClientRect();
@@ -94,6 +95,8 @@ export function Select({
   }, [open]);
 
   const openMenu = () => {
+    // Inside a modal <dialog> the menu must live in the dialog's top layer to be clickable.
+    setPortal(rootRef.current?.closest("dialog") ?? document.body);
     setActive(
       Math.max(
         0,
@@ -155,6 +158,7 @@ export function Select({
         </button>
         {name && <input type="hidden" name={name} value={value} />}
         {open &&
+          portal &&
           createPortal(
             <ul className={styles.menu} role="listbox" id={listId} ref={menuRef} style={pos} dir="rtl">
               {options.map((o, i) => (
@@ -172,7 +176,7 @@ export function Select({
                 </li>
               ))}
             </ul>,
-            document.body,
+            portal,
           )}
       </div>
     </FieldFrame>

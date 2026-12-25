@@ -13,7 +13,7 @@ import l from "@/components/ds/layout.module.css";
 import { applicationStatus, fmtDate, fmtTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { Application, ApplicationStatus } from "@/lib/types";
-import { classLabel } from "../common/options";
+import { useLookups } from "@/lib/access";
 import { downloadCsv } from "../common/csv";
 import { routes } from "@/lib/routes";
 
@@ -30,6 +30,7 @@ type Mode = "applications" | "visits" | "interviews" | "waitlist";
  */
 export function ApplicationsList({ mode = "applications" }: { mode?: Mode }) {
   const { state } = useStore();
+  const { roomLabel: classLabel } = useLookups();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<string>(mode === "waitlist" ? "waitlist" : "all");
 
