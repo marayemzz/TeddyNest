@@ -3,6 +3,12 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from "react";
 import {
   defaultPermissions,
+  seedBilling,
+  seedFeeItems,
+  seedIncidents,
+  seedInvoices,
+  seedLogs,
+  seedMedication,
   seedApplications,
   seedAttendance,
   seedBranches,
@@ -20,7 +26,15 @@ import type {
   ApplicationStatus,
   AttendanceBook,
   AttendanceRecord,
+  BillingSettings,
   Branch,
+  DailyLog,
+  FeeItem,
+  Incident,
+  Invoice,
+  MedicationDose,
+  MedicationPlan,
+  Payment,
   Child,
   ChildStatus,
   ClassRoom,
@@ -51,9 +65,24 @@ export type State = {
   children: Child[];
   attendance: AttendanceBook;
   requests: NurseryRequest[];
+  billing: BillingSettings;
+  feeItems: FeeItem[];
+  invoices: Invoice[];
+  logs: DailyLog[];
+  incidents: Incident[];
+  medPlans: MedicationPlan[];
+  medDoses: MedicationDose[];
 };
 
-type Collections = { branches: Branch; programs: Program; rooms: ClassRoom; staff: Staff };
+type Collections = {
+  branches: Branch;
+  programs: Program;
+  rooms: ClassRoom;
+  staff: Staff;
+  feeItems: FeeItem;
+  incidents: Incident;
+  medPlans: MedicationPlan;
+};
 type Upsert = { [K in keyof Collections]: { type: "upsert"; collection: K; item: Collections[K] } }[keyof Collections];
 
 /** Everything the setup wizard writes in one go. */
@@ -90,7 +119,18 @@ type Action =
     }
   | { type: "undoCheckOut"; date: string; childId: string }
   | { type: "setChildStatus"; id: string; status: ChildStatus; reason: string; by: string }
-  | { type: "transferChild"; id: string; to: string; reason: string; by: string };
+  | { type: "transferChild"; id: string; to: string; reason: string; by: string }
+  | { type: "setBilling"; billing: BillingSettings; feeItems: FeeItem[] }
+  | { type: "addInvoices"; invoices: Invoice[] }
+  | { type: "addPayment"; invoiceId: string; payment: Payment }
+  | { type: "addInvoiceLine"; invoiceId: string; label: string; amount: number }
+  | { type: "cancelInvoice"; id: string; note: string }
+  | { type: "addLogs"; logs: DailyLog[] }
+  | { type: "removeLog"; id: string }
+  | { type: "notifyIncident"; id: string; at: string }
+  | { type: "ackIncident"; id: string; at: string; by: string }
+  | { type: "closeIncident"; id: string }
+  | { type: "recordDose"; dose: MedicationDose };
 
 const STORAGE_KEY = "teddynest:v1";
 
@@ -105,7 +145,16 @@ export function nowIso(): string {
 }
 
 function initialState(): State {
+  const today = todayIso();
+  const med = seedMedication(today);
   return {
+    billing: seedBilling,
+    feeItems: seedFeeItems,
+    invoices: seedInvoices(),
+    logs: seedLogs(today),
+    incidents: seedIncidents(today),
+    medPlans: med.plans,
+    medDoses: med.doses,
     institution: seedInstitution,
     branches: seedBranches,
     programs: seedPrograms,
@@ -145,6 +194,13 @@ export function blankState(): State {
     children: [],
     attendance: {},
     requests: [],
+    billing: seedBilling,
+    feeItems: seedFeeItems,
+    invoices: [],
+    logs: [],
+    incidents: [],
+    medPlans: [],
+    medDoses: [],
   };
 }
 
@@ -152,7 +208,13 @@ export function blankState(): State {
 function migrate(saved: Partial<State>): State {
   const base = initialState();
   const merged = { ...base, ...saved } as State;
-  merged.permissions = { ...defaultPermissions, ...(saved.permissions ?? {}) };
+  // New areas get their default permissions; saved choices for known areas are kept.
+  merged.permissions = Object.fromEntries(
+    Object.entries(defaultPermissions).map(([role, areas]) => [
+      role,
+      { ...areas, ...(saved.permissions?.[role as keyof PermissionMatrix] ?? {}) },
+    ]),
+  ) as PermissionMatrix;
   merged.children = merged.children.map((c) => ({
     ...c,
     status: c.status ?? "active",
@@ -342,6 +404,49 @@ function reducer(state: State, action: Action): State {
             : c,
         ),
       };
+    case "setBilling":
+      return { ...state, billing: action.billing, feeItems: action.feeItems };
+    case "addInvoices":
+      return { ...state, invoices: [...action.invoices, ...state.invoices] };
+    case "addPayment":
+      return {
+        ...state,
+        invoices: state.invoices.map((i) =>
+          i.id === action.invoiceId ? { ...i, payments: [...i.payments, action.payment] } : i,
+        ),
+      };
+    case "addInvoiceLine":
+      return {
+        ...state,
+        invoices: state.invoices.map((i) =>
+          i.id === action.invoiceId ? { ...i, lines: [...i.lines, { label: action.label, amount: action.amount }] } : i,
+        ),
+      };
+    case "cancelInvoice":
+      return {
+        ...state,
+        invoices: state.invoices.map((i) => (i.id === action.id ? { ...i, cancelled: true, note: action.note } : i)),
+      };
+    case "addLogs":
+      return { ...state, logs: [...state.logs, ...action.logs] };
+    case "removeLog":
+      return { ...state, logs: state.logs.filter((l) => l.id !== action.id) };
+    case "notifyIncident":
+      return {
+        ...state,
+        incidents: state.incidents.map((i) => (i.id === action.id ? { ...i, parentNotifiedAt: action.at } : i)),
+      };
+    case "ackIncident":
+      return {
+        ...state,
+        incidents: state.incidents.map((i) =>
+          i.id === action.id ? { ...i, parentAckAt: action.at, parentAckBy: action.by } : i,
+        ),
+      };
+    case "closeIncident":
+      return { ...state, incidents: state.incidents.map((i) => (i.id === action.id ? { ...i, closed: true } : i)) };
+    case "recordDose":
+      return { ...state, medDoses: [...state.medDoses, action.dose] };
     case "transferChild":
       return {
         ...state,

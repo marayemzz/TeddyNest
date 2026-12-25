@@ -9,3 +9,8 @@
   flex-wrap: wrap;
   gap: var(--space-sm);
 }
+
+.muted {
+  font-size: 14px;
+  color: var(--grey-600);
+}

@@ -14,6 +14,7 @@ import { ToggleList } from "@/components/ds/Toggle";
 import { useStore } from "@/lib/store";
 import type { Child, Guardian, Person } from "@/lib/types";
 import { useLookups } from "@/lib/access";
+import { egp } from "@/lib/billing";
 import { bloodOptions, genderOptions, relationOptions } from "../common/options";
 import formStyles from "../admissions/ApplicationForm.module.css";
 import { routes } from "@/lib/routes";
@@ -34,7 +35,8 @@ export function ChildForm() {
 
 function ChildFormInner({ child }: { child: Child }) {
   const router = useRouter();
-  const { dispatch } = useStore();
+  const { dispatch, state } = useStore();
+  const optionalFees = state.feeItems.filter((f) => f.optional);
   const { roomOptions: classOptions, branchOptions } = useLookups();
   const [c, setC] = useState<Child>(() => structuredClone(child));
   const [error, setError] = useState<string>();
@@ -231,6 +233,25 @@ function ChildFormInner({ child }: { child: Child }) {
           onChange={(e) => setC((x) => ({ ...x, custodyNotes: e.target.value }))}
         />
       </Section>
+
+      {optionalFees.length > 0 && (
+        <Section title="الخدمات الإضافية" subheading="تُضاف للفاتورة الشهرية للطفل">
+          {optionalFees.map((f) => (
+            <ToggleList
+              key={f.id}
+              label={f.name}
+              description={egp(f.amount)}
+              checked={c.services?.includes(f.id) ?? false}
+              onChange={(on) =>
+                setC((x) => ({
+                  ...x,
+                  services: on ? [...(x.services ?? []), f.id] : (x.services ?? []).filter((id) => id !== f.id),
+                }))
+              }
+            />
+          ))}
+        </Section>
+      )}
 
       <Section title="الصحة والحساسية">
         <FieldRow>

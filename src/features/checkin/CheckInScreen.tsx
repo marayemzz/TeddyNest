@@ -72,7 +72,7 @@ export function CheckInScreen() {
     new Date().toTimeString().slice(0, 5),
     kids,
     roomObj ? [roomObj] : [],
-  ).filter((a) => !a.id.startsWith("license"));
+  ).filter((a) => /^(absent|pickup|cap|ratio|allergy)-/.test(a.id));
 
   const earlyPickup = (c: Child) =>
     state.requests.find(

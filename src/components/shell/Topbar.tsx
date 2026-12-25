@@ -24,7 +24,11 @@ export function Topbar({ expanded, onToggleMenu }: { expanded: boolean; onToggle
   const switchRole = (role: RoleKey) => {
     let next: Session = { role };
     if (role === "parent") {
-      const g = state.children[0]?.guardians.find((x) => x.primary) ?? state.children[0]?.guardians[0];
+      // Prefer a family with an incident to sign, so the demo shows the parent's side.
+      const child =
+        state.children.find((c) => state.incidents.some((i) => i.childId === c.id && !i.parentAckAt)) ??
+        state.children[0];
+      const g = child?.guardians.find((x) => x.primary) ?? child?.guardians[0];
       next = { role, guardianPhone: g?.phone };
     } else {
       // The staff member whose rooms have the most children, so the demo shows real data.

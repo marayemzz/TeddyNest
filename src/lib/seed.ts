@@ -1,5 +1,12 @@
 import type {
   AcademicCalendar,
+  BillingSettings,
+  DailyLog,
+  FeeItem,
+  Incident,
+  Invoice,
+  MedicationDose,
+  MedicationPlan,
   Application,
   AttendanceBook,
   Branch,
@@ -112,6 +119,10 @@ export const defaultPermissions: PermissionMatrix = {
     requests: [...all],
     staff: [...all],
     settings: [...all],
+    daily: [...all],
+    incidents: [...all],
+    medication: [...all],
+    billing: [...all],
   },
   branch_manager: {
     dashboard: ["view"],
@@ -122,6 +133,10 @@ export const defaultPermissions: PermissionMatrix = {
     requests: [...all],
     staff: ["view", "add", "edit"],
     settings: ["view"],
+    daily: [...all],
+    incidents: [...all],
+    medication: [...all],
+    billing: [...all],
   },
   admissions: {
     dashboard: ["view"],
@@ -132,6 +147,10 @@ export const defaultPermissions: PermissionMatrix = {
     requests: ["view"],
     staff: [],
     settings: [],
+    daily: [],
+    incidents: [],
+    medication: [],
+    billing: ["view"],
   },
   teacher: {
     dashboard: ["view"],
@@ -142,6 +161,10 @@ export const defaultPermissions: PermissionMatrix = {
     requests: ["view", "add"],
     staff: [],
     settings: [],
+    daily: ["view", "add", "edit"],
+    incidents: ["view", "add"],
+    medication: ["view", "add"],
+    billing: [],
   },
   assistant: {
     dashboard: [],
@@ -152,6 +175,10 @@ export const defaultPermissions: PermissionMatrix = {
     requests: ["view"],
     staff: [],
     settings: [],
+    daily: ["view", "add"],
+    incidents: ["view", "add"],
+    medication: ["view"],
+    billing: [],
   },
   nurse: {
     dashboard: [],
@@ -162,6 +189,10 @@ export const defaultPermissions: PermissionMatrix = {
     requests: ["view", "approve"],
     staff: [],
     settings: [],
+    daily: ["view"],
+    incidents: [...all],
+    medication: [...all],
+    billing: [],
   },
   accountant: {
     dashboard: ["view"],
@@ -172,6 +203,10 @@ export const defaultPermissions: PermissionMatrix = {
     requests: [],
     staff: [],
     settings: [],
+    daily: [],
+    incidents: [],
+    medication: [],
+    billing: [...all],
   },
   parent: {
     dashboard: [],
@@ -182,6 +217,10 @@ export const defaultPermissions: PermissionMatrix = {
     requests: ["view", "add"],
     staff: [],
     settings: [],
+    daily: ["view"],
+    incidents: ["view", "approve"],
+    medication: ["view"],
+    billing: ["view"],
   },
 };
 
@@ -253,6 +292,7 @@ export const seedChildren: Child[] = childSeeds.map(([name, nameEn, gender, birt
         }
       : { bloodType: "A+", allergies: "", medications: "لا يوجد", notes: "" },
   status: "active",
+  services: i % 3 === 0 ? ["fee-bus"] : [],
   custodyNotes: "",
   lifecycle: [{ at: "2026-01-01T09:00:00", status: "active", reason: "التحاق بالحضانة", by: "Sarah Ahmed" }],
   transfers: [],
@@ -452,3 +492,180 @@ export const seedRequests: NurseryRequest[] = [
 
 /** Monthly attendance rate (Jan → Dec) for the dashboard chart. */
 export const monthlyAttendance = [62, 64, 63, 66, 68, 67, 71, 74, 73, 76, 75, 82];
+
+/* ---------- Billing ---------- */
+
+export const seedBilling: BillingSettings = { siblingDiscountPct: 10, dueDay: 5, lateFee: 150 };
+
+export const seedFeeItems: FeeItem[] = [
+  {
+    id: "fee-tuition-pre",
+    name: "المصروفات الشهرية",
+    amount: 3200,
+    frequency: "monthly",
+    programIds: ["toddlers", "pre"],
+    optional: false,
+  },
+  {
+    id: "fee-tuition",
+    name: "المصروفات الشهرية",
+    amount: 3800,
+    frequency: "monthly",
+    programIds: ["nursery", "kg"],
+    optional: false,
+  },
+  { id: "fee-meals", name: "الوجبات", amount: 650, frequency: "monthly", programIds: [], optional: false },
+  { id: "fee-bus", name: "الباص", amount: 900, frequency: "monthly", programIds: [], optional: true },
+  { id: "fee-activities", name: "الأنشطة والخامات", amount: 1200, frequency: "term", programIds: [], optional: false },
+  { id: "fee-reg", name: "رسوم التسجيل", amount: 2500, frequency: "once", programIds: [], optional: false },
+];
+
+/** December invoices for the sample children: some paid, some partly paid, some open. */
+export function seedInvoices(): Invoice[] {
+  return seedChildren.map((c, i) => {
+    const n = 501 + i;
+    const lines = [
+      { label: "المصروفات الشهرية – ديسمبر", amount: 3800 },
+      { label: "الوجبات – ديسمبر", amount: 650 },
+      ...(i % 3 === 0 ? [{ label: "الباص – ديسمبر", amount: 900 }] : []),
+    ];
+    const total = lines.reduce((s, l) => s + l.amount, 0);
+    const paid = i < 4 ? total : i === 4 ? 2000 : 0;
+    return {
+      id: `inv-${n}`,
+      number: `INV-2026-${String(n).padStart(4, "0")}`,
+      childId: c.id,
+      period: "2026-12",
+      periodLabel: "ديسمبر ٢٠٢٦",
+      issuedAt: "2026-12-01",
+      dueDate: "2026-12-05",
+      lines,
+      payments: paid
+        ? [
+            {
+              id: `pay-${n}`,
+              receiptNo: `RC-2026-${String(n).padStart(4, "0")}`,
+              at: `2026-12-0${(i % 4) + 2}T10:30:00`,
+              amount: paid,
+              method: (["cash", "instapay", "fawry", "transfer", "cash"] as const)[i],
+              reference: i === 2 ? "FWR-88231904" : i === 1 ? "IPN-55120" : "",
+              by: "أ. كريم فهمي",
+            },
+          ]
+        : [],
+      cancelled: false,
+      note: "",
+    };
+  });
+}
+
+/* ---------- Daily care ---------- */
+
+export function seedLogs(today: string): DailyLog[] {
+  const ids = seedChildren.map((c) => c.id);
+  const by = "أ. هبة سعيد";
+  const l = (
+    n: number,
+    childId: string,
+    time: string,
+    kind: DailyLog["kind"],
+    value: string,
+    extra = "",
+    note = "",
+  ): DailyLog => ({
+    id: `log-${n}`,
+    childId,
+    date: today,
+    time,
+    kind,
+    value,
+    extra,
+    note,
+    by,
+  });
+  return [
+    l(1, ids[0], "08:30", "meal", "breakfast", "all"),
+    l(2, ids[1], "08:30", "meal", "breakfast", "most"),
+    l(3, ids[2], "08:45", "meal", "breakfast", "some", "لم تكمل الفطار بسبب التأخير"),
+    l(4, ids[4], "08:30", "meal", "breakfast", "all"),
+    l(5, ids[0], "10:00", "mood", "happy"),
+    l(6, ids[1], "10:00", "mood", "calm"),
+    l(7, ids[0], "10:30", "meal", "snack", "all", "سناك بدون مكسرات"),
+    l(8, ids[6], "11:00", "diaper", "potty"),
+  ];
+}
+
+export function seedIncidents(today: string): Incident[] {
+  return [
+    {
+      id: "inc-21",
+      number: "INC-0021",
+      childId: seedChildren[1].id,
+      date: today,
+      time: "10:40",
+      type: "injury",
+      severity: "minor",
+      location: "الحديقة",
+      description: "وقع يوسف أثناء اللعب على الزحليقة وحصل خدش بسيط في الركبة.",
+      actionTaken: "تم تنظيف الجرح ووضع لاصق طبي بواسطة الممرضة.",
+      reportedBy: "أ. هبة سعيد",
+      witnesses: "أمل حسن",
+      parentNotifiedAt: `${today}T10:55:00`,
+      closed: false,
+    },
+    {
+      id: "inc-20",
+      number: "INC-0020",
+      childId: seedChildren[5].id,
+      date: "2026-12-21",
+      time: "12:15",
+      type: "illness",
+      severity: "moderate",
+      location: "الفصل",
+      description: "ارتفاع في الحرارة ٣٨٫٢ قبل الغداء.",
+      actionTaken: "تم عزل الطفل في غرفة الممرضة والاتصال بولي الأمر لاستلامه.",
+      reportedBy: "د. نهى الشريف",
+      witnesses: "",
+      parentNotifiedAt: "2026-12-21T12:20:00",
+      parentAckAt: "2026-12-21T13:05:00",
+      parentAckBy: "هشام يحيى زكي",
+      closed: true,
+    },
+  ];
+}
+
+export function seedMedication(today: string): { plans: MedicationPlan[]; doses: MedicationDose[] } {
+  const shift = (days: number) => {
+    const d = new Date(`${today}T12:00:00`);
+    d.setDate(d.getDate() + days);
+    return d.toISOString().slice(0, 10);
+  };
+  return {
+    plans: [
+      {
+        id: "med-1",
+        childId: seedChildren[2].id,
+        name: "شراب مضاد حيوي",
+        dose: "٥ مل",
+        times: ["10:00", "14:00"],
+        from: shift(-3),
+        to: shift(3),
+        instructions: "بعد الأكل",
+        consentBy: "خالد حسن فهمي",
+        active: true,
+      },
+    ],
+    doses: [
+      {
+        id: "dose-1",
+        planId: "med-1",
+        date: today,
+        time: "10:00",
+        status: "given",
+        givenAt: `${today}T10:05:00`,
+        by: "د. نهى الشريف",
+        note: "",
+      },
+    ],
+  };
+}

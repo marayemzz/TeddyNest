@@ -58,7 +58,7 @@ export function DashboardScreen() {
     };
   }, [state, applied, visibleChildren]);
 
-  const alerts = computeAlerts(state, todayIso(), updatedAt, visibleChildren(), visibleRooms);
+  const alerts = computeAlerts(state, todayIso(), updatedAt, visibleChildren(), visibleRooms, (a) => can(a));
 
   const latest = state.applications.slice(0, 3);
 

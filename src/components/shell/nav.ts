@@ -2,6 +2,8 @@ import {
   Calendar,
   CalendarTick,
   Element3,
+  Heart,
+  Wallet2,
   MessageText,
   People,
   Profile2User,
@@ -49,6 +51,26 @@ export const nav: NavItem[] = [
       { label: "الشكاوى", href: "/requests/complaints", area: "requests" },
     ],
   },
+  {
+    key: "care",
+    label: "الرعاية اليومية",
+    icon: Heart,
+    children: [
+      { label: "اليوميات", href: "/daily", area: "daily" },
+      { label: "الحوادث والإصابات", href: "/incidents", area: "incidents" },
+      { label: "الأدوية", href: "/medication", area: "medication" },
+    ],
+  },
+  {
+    key: "billing",
+    label: "الرسوم والفواتير",
+    icon: Wallet2,
+    children: [
+      { label: "الفواتير", href: "/billing", area: "billing" },
+      { label: "المتأخرات", href: "/billing/overdue", area: "billing" },
+      { label: "بنود الرسوم", href: "/billing/fees", area: "billing" },
+    ],
+  },
   { key: "staff", label: "الموظفين والصلاحيات", icon: People, href: "/staff", area: "staff" },
   { key: "activities", label: "الأنشطة والجداول", icon: Calendar, href: "/activities", area: "dashboard" },
   {
@@ -66,10 +88,12 @@ export const nav: NavItem[] = [
 ];
 
 /** Exact match for pages that have sibling pages under them (e.g. /settings and /settings/rooms). */
-const exact = new Set(["/", "/settings"]);
+const exact = new Set(["/", "/settings", "/billing"]);
 
 export function isActive(pathname: string, href: string) {
-  const p = pathname.replace(/\/$/, "") || "/";
+  let p = pathname.replace(/\/$/, "") || "/";
+  // Invoice and receipt pages belong to the invoices list.
+  if (p.startsWith("/billing/invoice") || p.startsWith("/billing/receipt")) p = "/billing";
   return exact.has(href) ? p === href : p === href || p.startsWith(`${href}/`);
 }
 

@@ -62,6 +62,10 @@ export type Area =
   | "checkin"
   | "attendance"
   | "requests"
+  | "daily"
+  | "incidents"
+  | "medication"
+  | "billing"
   | "staff"
   | "settings";
 export type Permission = "view" | "add" | "edit" | "approve";
@@ -151,6 +155,8 @@ export type Child = {
   custodyNotes: string;
   lifecycle: LifecycleEntry[];
   transfers: RoomTransfer[];
+  /** Optional fee items the family signed up for (bus, ...). */
+  services?: string[];
 };
 
 export type ChildStatus = "active" | "on_hold" | "withdrawn" | "graduated";
@@ -192,3 +198,122 @@ export type NurseryRequest = {
 };
 
 export type Alert = { id: string; title: string; at: string; href: string };
+
+/* ---------- Billing (EGP) ---------- */
+
+export type FeeFrequency = "monthly" | "term" | "once";
+
+/** A fee line such as tuition, meals or bus. Empty programIds = every program. */
+export type FeeItem = {
+  id: string;
+  name: string;
+  amount: number;
+  frequency: FeeFrequency;
+  programIds: string[];
+  optional: boolean;
+};
+
+export type BillingSettings = {
+  /** Percent off tuition for the second child and after in the same family. */
+  siblingDiscountPct: number;
+  /** Day of the month invoices are due. */
+  dueDay: number;
+  /** Added once when an invoice is overdue. */
+  lateFee: number;
+};
+
+export type PaymentMethod = "cash" | "transfer" | "instapay" | "fawry" | "paymob" | "card";
+
+export type Payment = {
+  id: string;
+  receiptNo: string;
+  at: string;
+  amount: number;
+  method: PaymentMethod;
+  reference: string;
+  by: string;
+};
+
+export type InvoiceLine = { label: string; amount: number };
+
+export type Invoice = {
+  id: string;
+  number: string;
+  childId: string;
+  /** "2026-12" for a month, or a term id. */
+  period: string;
+  periodLabel: string;
+  issuedAt: string;
+  dueDate: string;
+  lines: InvoiceLine[];
+  payments: Payment[];
+  cancelled: boolean;
+  note: string;
+};
+
+export type InvoiceStatus = "paid" | "partial" | "unpaid" | "overdue" | "cancelled";
+
+/* ---------- Daily care ---------- */
+
+export type LogKind = "meal" | "nap" | "diaper" | "mood" | "note";
+
+export type DailyLog = {
+  id: string;
+  childId: string;
+  date: string;
+  time: string;
+  kind: LogKind;
+  /** meal: breakfast|snack|lunch, diaper: wet|dirty|dry|potty, mood: happy|calm|tired|upset */
+  value: string;
+  /** meal: all|most|some|none; nap: end time "13:30" */
+  extra: string;
+  note: string;
+  by: string;
+};
+
+export type IncidentType = "injury" | "illness" | "behavior" | "other";
+export type IncidentSeverity = "minor" | "moderate" | "serious";
+
+export type Incident = {
+  id: string;
+  number: string;
+  childId: string;
+  date: string;
+  time: string;
+  type: IncidentType;
+  severity: IncidentSeverity;
+  location: string;
+  description: string;
+  actionTaken: string;
+  reportedBy: string;
+  witnesses: string;
+  parentNotifiedAt?: string;
+  parentAckAt?: string;
+  parentAckBy?: string;
+  closed: boolean;
+};
+
+export type MedicationPlan = {
+  id: string;
+  childId: string;
+  name: string;
+  dose: string;
+  times: string[];
+  from: string;
+  to: string;
+  instructions: string;
+  /** Guardian who signed the written consent. */
+  consentBy: string;
+  active: boolean;
+};
+
+export type MedicationDose = {
+  id: string;
+  planId: string;
+  date: string;
+  time: string;
+  status: "given" | "skipped";
+  givenAt: string;
+  by: string;
+  note: string;
+};
