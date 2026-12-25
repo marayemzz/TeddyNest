@@ -10,7 +10,7 @@ export function AlertItem({ title, time, href }: { title: string; time: string; 
         <span className={styles.title}>{title}</span>
         <span className={styles.time}>{time}</span>
       </span>
-      <ArrowLeft2 size={16} variant="Linear" color="currentColor" className={styles.arrow} />
+      <ArrowLeft2 size={16} variant="Linear" color="currentColor" className={`${styles.arrow} dirIcon`} />
     </Link>
   );
 }

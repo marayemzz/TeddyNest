@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { useState } from "react";
 import { FormDialog } from "@/components/ds/ConfirmDialog";
 import { Select } from "@/components/ds/Select";
@@ -22,8 +24,8 @@ export function PaymentDialog({ invoice, onClose }: { invoice: Invoice | null; o
   const value = Number(amount) || 0;
 
   const errors = {
-    amount: value <= 0 ? "اكتب المبلغ" : value > balance ? `أكبر من المتبقي (${egp(balance)})` : undefined,
-    reference: needsRef && !reference.trim() ? "رقم العملية مطلوب" : undefined,
+    amount: value <= 0 ? t("اكتب المبلغ") : value > balance ? t("أكبر من المتبقي ({0})", egp(balance)) : undefined,
+    reference: needsRef && !reference.trim() ? t("رقم العملية مطلوب") : undefined,
   };
 
   const save = () => {
@@ -49,23 +51,23 @@ export function PaymentDialog({ invoice, onClose }: { invoice: Invoice | null; o
   return (
     <FormDialog
       open={!!invoice}
-      title={invoice ? `تحصيل الفاتورة ${invoice.number}` : ""}
-      confirmLabel="تسجيل الدفع وإصدار إيصال"
+      title={invoice ? t("تحصيل الفاتورة {0}", invoice.number) : ""}
+      confirmLabel={t("تسجيل الدفع وإصدار إيصال")}
       onClose={onClose}
       onConfirm={save}
     >
       <TextField
-        label="المبلغ (ج.م)"
+        label={t("المبلغ (ج.م)")}
         required
         dir="ltr"
         inputMode="decimal"
-        helper={`المتبقي ${egp(balance)}`}
+        helper={t("المتبقي {0}", egp(balance))}
         value={amount}
         error={tried ? errors.amount : undefined}
         onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))}
       />
       <Select
-        label="طريقة الدفع"
+        label={t("طريقة الدفع")}
         required
         options={paymentMethods.map((m) => ({ value: m.value, label: m.label }))}
         value={method}
@@ -73,7 +75,7 @@ export function PaymentDialog({ invoice, onClose }: { invoice: Invoice | null; o
       />
       {needsRef && (
         <TextField
-          label="رقم العملية / المرجع"
+          label={t("رقم العملية / المرجع")}
           required
           dir="ltr"
           value={reference}

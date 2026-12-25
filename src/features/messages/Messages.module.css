@@ -29,3 +29,13 @@
   color: var(--basic-body);
   white-space: pre-wrap;
 }
+
+@media (max-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .items {
+    max-height: 260px;
+  }
+}

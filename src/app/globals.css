@@ -13,6 +13,22 @@ body {
   height: 100%;
 }
 
+/* English: Nunito everywhere and left-to-right (logical CSS mirrors the layout). */
+html[lang="en"] {
+  --font-ar: var(--font-nunito), sans-serif;
+  --font-en: var(--font-nunito), sans-serif;
+}
+
+/* Wait for the saved language before showing the page. */
+html[data-pending] body {
+  visibility: hidden;
+}
+
+/* Horizontal arrows point the other way in left-to-right. */
+html[dir="ltr"] .dirIcon {
+  transform: scaleX(-1);
+}
+
 body {
   font-family: var(--font-ar);
   color: var(--basic-body);

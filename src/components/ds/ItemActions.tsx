@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import Link from "next/link";
 import { Copy, Edit2, Eye } from "iconsax-react";
 import styles from "./ItemActions.module.css";
@@ -15,17 +16,17 @@ export function ItemActions({
   return (
     <div className={styles.actions}>
       {viewHref && (
-        <Link href={viewHref} className={styles.btn} aria-label="عرض" title="عرض">
+        <Link href={viewHref} className={styles.btn} aria-label={t("عرض")} title={t("عرض")}>
           <Eye variant="Linear" color="currentColor" />
         </Link>
       )}
       {editHref && (
-        <Link href={editHref} className={styles.btn} aria-label="تعديل" title="تعديل">
+        <Link href={editHref} className={styles.btn} aria-label={t("تعديل")} title={t("تعديل")}>
           <Edit2 variant="Linear" color="currentColor" />
         </Link>
       )}
       {onDuplicate && (
-        <button type="button" className={styles.btn} onClick={onDuplicate} aria-label="نسخ" title="نسخ">
+        <button type="button" className={styles.btn} onClick={onDuplicate} aria-label={t("نسخ")} title={t("نسخ")}>
           <Copy variant="Linear" color="currentColor" />
         </button>
       )}

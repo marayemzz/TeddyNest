@@ -51,3 +51,23 @@
   row-gap: var(--space-lg);
   align-items: start;
 }
+
+@media (max-width: 900px) {
+  .section {
+    padding: var(--space-lg);
+  }
+
+  .header {
+    flex-wrap: wrap;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  /* Forms: one field per row. */
+  .fieldRow {
+    grid-template-columns: minmax(0, 1fr) !important;
+    row-gap: var(--space-lg);
+  }
+}

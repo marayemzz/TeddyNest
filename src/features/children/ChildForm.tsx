@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Breadcrumb } from "@/components/ds/Breadcrumb";
@@ -27,7 +29,10 @@ export function ChildForm() {
   if (!hydrated) return null;
   if (!child) {
     return (
-      <EmptyState title="الطفل غير موجود" actions={<ButtonLink href="/children">العودة لقائمة الأطفال</ButtonLink>} />
+      <EmptyState
+        title={t("الطفل غير موجود")}
+        actions={<ButtonLink href="/children">{t("العودة لقائمة الأطفال")}</ButtonLink>}
+      />
     );
   }
   return <ChildFormInner key={child.id} child={child} />;
@@ -50,7 +55,7 @@ function ChildFormInner({ child }: { child: Child }) {
 
   const save = () => {
     if (!c.info.name.trim()) {
-      setError("هذا الحقل مطلوب");
+      setError(t("هذا الحقل مطلوب"));
       return;
     }
     dispatch({ type: "updateChild", child: c });
@@ -71,26 +76,26 @@ function ChildFormInner({ child }: { child: Child }) {
         start={
           <Breadcrumb
             items={[
-              { label: "الأطفال", href: "/children" },
+              { label: t("الأطفال"), href: "/children" },
               { label: child.info.name, href: routes.child(c.id) },
-              { label: "تعديل الملف" },
+              { label: t("تعديل الملف") },
             ]}
           />
         }
         actions={
           <>
             <Button variant="tertiary" onClick={() => router.back()}>
-              الغاء
+              {t("الغاء")}
             </Button>
-            <Button type="submit">حفظ</Button>
+            <Button type="submit">{t("حفظ")}</Button>
           </>
         }
       />
 
-      <Section title="بيانات الطفل">
+      <Section title={t("بيانات الطفل")}>
         <FieldRow>
           <TextField
-            label="اسم الطفل"
+            label={t("اسم الطفل")}
             required
             showCounter
             value={c.info.name}
@@ -98,31 +103,36 @@ function ChildFormInner({ child }: { child: Child }) {
             onChange={(e) => info({ name: e.target.value })}
           />
           <TextField
-            label="الاسم باللاتيني"
+            label={t("الاسم باللاتيني")}
             showCounter
             dir="ltr"
             value={c.info.nameEn}
             onChange={(e) => info({ nameEn: e.target.value })}
           />
-          <DateField label="تاريخ الميلاد" required value={c.info.birthDate} onChange={(v) => info({ birthDate: v })} />
+          <DateField
+            label={t("تاريخ الميلاد")}
+            required
+            value={c.info.birthDate}
+            onChange={(v) => info({ birthDate: v })}
+          />
         </FieldRow>
         <FieldRow>
           <Select
-            label="النوع"
+            label={t("النوع")}
             required
             options={genderOptions}
             value={c.info.gender}
             onChange={(v) => info({ gender: v as "female" | "male" })}
           />
           <Select
-            label="الفصل"
+            label={t("الفصل")}
             required
             options={classOptions}
             value={c.info.classId}
             onChange={(v) => info({ classId: v })}
           />
           <Select
-            label="الفرع"
+            label={t("الفرع")}
             required
             options={branchOptions}
             value={c.branch}
@@ -131,25 +141,25 @@ function ChildFormInner({ child }: { child: Child }) {
         </FieldRow>
       </Section>
 
-      <Section title="أولياء الأمور وأرقام الطوارئ" subheading="ولي الأمر الأساسي يستقبل الإشعارات والفواتير">
+      <Section title={t("أولياء الأمور وأرقام الطوارئ")} subheading={t("ولي الأمر الأساسي يستقبل الإشعارات والفواتير")}>
         {c.guardians.map((g, i) => (
           <div key={i} className={formStyles.group}>
             <FieldRow>
               <TextField
-                label="الاسم"
+                label={t("الاسم")}
                 required
                 showCounter
                 value={g.name}
                 onChange={(e) => guardian(i, { name: e.target.value })}
               />
               <Select
-                label="صلة القرابة"
+                label={t("صلة القرابة")}
                 options={relationOptions}
                 value={g.relation}
                 onChange={(v) => guardian(i, { relation: v })}
               />
               <TextField
-                label="رقم الهاتف"
+                label={t("رقم الهاتف")}
                 required
                 showCounter
                 maxLength={11}
@@ -160,7 +170,7 @@ function ChildFormInner({ child }: { child: Child }) {
             </FieldRow>
             <FieldRow>
               <TextField
-                label="الرقم القومي"
+                label={t("الرقم القومي")}
                 dir="ltr"
                 maxLength={14}
                 showCounter
@@ -168,7 +178,7 @@ function ChildFormInner({ child }: { child: Child }) {
                 onChange={(e) => guardian(i, { nationalId: e.target.value.replace(/\D/g, "") })}
               />
               <TextField
-                label="البريد الإلكتروني"
+                label={t("البريد الإلكتروني")}
                 dir="ltr"
                 value={g.email}
                 onChange={(e) => guardian(i, { email: e.target.value })}
@@ -176,15 +186,15 @@ function ChildFormInner({ child }: { child: Child }) {
             </FieldRow>
             <div className={formStyles.inlineActions}>
               <ToggleList
-                label="ولي الأمر الأساسي"
+                label={t("ولي الأمر الأساسي")}
                 checked={!!g.primary}
                 onChange={(on) =>
                   on && setC((x) => ({ ...x, guardians: x.guardians.map((y, j) => ({ ...y, primary: j === i })) }))
                 }
               />
               <ToggleList
-                label="ممنوع من الاستلام"
-                description="بحكم محكمة أو ترتيب حضانة"
+                label={t("ممنوع من الاستلام")}
+                description={t("بحكم محكمة أو ترتيب حضانة")}
                 checked={!!g.noPickup}
                 onChange={(on) => guardian(i, { noPickup: on })}
               />
@@ -193,7 +203,7 @@ function ChildFormInner({ child }: { child: Child }) {
                   variant="tertiary"
                   onClick={() => setC((x) => ({ ...x, guardians: x.guardians.filter((_, j) => j !== i) }))}
                 >
-                  حذف ولي الأمر
+                  {t("حذف ولي الأمر")}
                 </Button>
               )}
             </div>
@@ -207,17 +217,17 @@ function ChildFormInner({ child }: { child: Child }) {
                 ...x,
                 guardians: [
                   ...x.guardians,
-                  { name: "", relation: "الأم", phone: "", nationalId: "", email: "", address: "" },
+                  { name: "", relation: t("الأم"), phone: "", nationalId: "", email: "", address: "" },
                 ],
               }))
             }
           >
-            + إضافة ولي أمر
+            {t("+ إضافة ولي أمر")}
           </Button>
         </div>
         <FieldRow>
           <TextField
-            label="رقم طوارئ إضافي"
+            label={t("رقم طوارئ إضافي")}
             showCounter
             maxLength={11}
             dir="ltr"
@@ -226,16 +236,16 @@ function ChildFormInner({ child }: { child: Child }) {
           />
         </FieldRow>
         <TextArea
-          label="ملاحظات الحضانة والولاية"
+          label={t("ملاحظات الحضانة والولاية")}
           showCounter
-          placeholder="مثال: الأم صاحبة الحضانة، الأب يرى الطفل يوم الخميس فقط"
+          placeholder={t("مثال: الأم صاحبة الحضانة، الأب يرى الطفل يوم الخميس فقط")}
           value={c.custodyNotes}
           onChange={(e) => setC((x) => ({ ...x, custodyNotes: e.target.value }))}
         />
       </Section>
 
       {optionalFees.length > 0 && (
-        <Section title="الخدمات الإضافية" subheading="تُضاف للفاتورة الشهرية للطفل">
+        <Section title={t("الخدمات الإضافية")} subheading={t("تُضاف للفاتورة الشهرية للطفل")}>
           {optionalFees.map((f) => (
             <ToggleList
               key={f.id}
@@ -253,56 +263,56 @@ function ChildFormInner({ child }: { child: Child }) {
         </Section>
       )}
 
-      <Section title="الصحة والحساسية">
+      <Section title={t("الصحة والحساسية")}>
         <FieldRow>
           <Select
-            label="فصيلة الدم"
+            label={t("فصيلة الدم")}
             options={bloodOptions}
             value={c.health.bloodType}
             onChange={(v) => health({ bloodType: v })}
           />
           <TextField
-            label="الحساسية"
+            label={t("الحساسية")}
             showCounter
-            placeholder="لا يوجد"
+            placeholder={t("لا يوجد")}
             value={c.health.allergies}
             onChange={(e) => health({ allergies: e.target.value })}
           />
           <TextField
-            label="الأدوية المنتظمة"
+            label={t("الأدوية المنتظمة")}
             showCounter
-            placeholder="لا يوجد"
+            placeholder={t("لا يوجد")}
             value={c.health.medications}
             onChange={(e) => health({ medications: e.target.value })}
           />
         </FieldRow>
         <TextArea
-          label="ملاحظات صحية"
+          label={t("ملاحظات صحية")}
           showCounter
           value={c.health.notes}
           onChange={(e) => health({ notes: e.target.value })}
         />
       </Section>
 
-      <Section title="الأشخاص المصرح لهم بالاستلام">
+      <Section title={t("الأشخاص المصرح لهم بالاستلام")}>
         {c.pickups.map((p, i) => (
           <FieldRow key={i} columns={4}>
             <TextField
-              label="اسم الشخص"
+              label={t("اسم الشخص")}
               required
               showCounter
               value={p.name}
               onChange={(e) => pickup(i, { name: e.target.value })}
             />
             <Select
-              label="صلة القرابة"
+              label={t("صلة القرابة")}
               required
               options={relationOptions}
               value={p.relation}
               onChange={(v) => pickup(i, { relation: v })}
             />
             <TextField
-              label="رقم الهاتف"
+              label={t("رقم الهاتف")}
               required
               showCounter
               maxLength={11}
@@ -311,10 +321,10 @@ function ChildFormInner({ child }: { child: Child }) {
               onChange={(e) => pickup(i, { phone: e.target.value })}
             />
             <TextField
-              label="الرقم القومي"
+              label={t("الرقم القومي")}
               dir="ltr"
               maxLength={14}
-              helper="للتحقق من الهوية عند الاستلام"
+              helper={t("للتحقق من الهوية عند الاستلام")}
               value={p.nationalId ?? ""}
               onChange={(e) => pickup(i, { nationalId: e.target.value.replace(/\D/g, "") })}
             />
@@ -323,13 +333,15 @@ function ChildFormInner({ child }: { child: Child }) {
         <div className={formStyles.inlineActions}>
           <Button
             variant="tertiary"
-            onClick={() => setC((x) => ({ ...x, pickups: [...x.pickups, { name: "", relation: "الأم", phone: "" }] }))}
+            onClick={() =>
+              setC((x) => ({ ...x, pickups: [...x.pickups, { name: "", relation: t("الأم"), phone: "" }] }))
+            }
           >
-            + إضافة شخص آخر
+            {t("+ إضافة شخص آخر")}
           </Button>
           {c.pickups.length > 1 && (
             <Button variant="tertiary" onClick={() => setC((x) => ({ ...x, pickups: x.pickups.slice(0, -1) }))}>
-              حذف آخر شخص
+              {t("حذف آخر شخص")}
             </Button>
           )}
         </div>

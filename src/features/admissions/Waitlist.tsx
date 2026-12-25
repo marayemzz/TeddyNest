@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { CloseCircle, Send2, TickCircle } from "iconsax-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -20,10 +22,30 @@ import type { Application, ClassRoom } from "@/lib/types";
 import styles from "../daily/Daily.module.css";
 
 const hourOptions = [
-  { value: "24", label: "٢٤ ساعة" },
-  { value: "48", label: "٤٨ ساعة" },
-  { value: "72", label: "٣ أيام" },
-  { value: "168", label: "أسبوع" },
+  {
+    value: "24",
+    get label() {
+      return t("٢٤ ساعة");
+    },
+  },
+  {
+    value: "48",
+    get label() {
+      return t("٤٨ ساعة");
+    },
+  },
+  {
+    value: "72",
+    get label() {
+      return t("٣ أيام");
+    },
+  },
+  {
+    value: "168",
+    get label() {
+      return t("أسبوع");
+    },
+  },
 ];
 
 /** Local ISO date-time some hours from now, like nowIso(). */
@@ -40,10 +62,30 @@ type OfferState = "none" | "open" | "expired" | "declined";
 const offerState = (a: Application, now: string): OfferState =>
   !a.offer ? "none" : a.offer.status === "declined" ? "declined" : isOpen(a, now) ? "open" : "expired";
 const offerChip: Record<OfferState, { label: string; tone: StatusTone }> = {
-  none: { label: "لم يُعرض مقعد", tone: "default" },
-  open: { label: "عرض مرسل", tone: "pending" },
-  expired: { label: "انتهت المهلة", tone: "cancelled" },
-  declined: { label: "رفضت الأسرة", tone: "danger" },
+  none: {
+    get label() {
+      return t("لم يُعرض مقعد");
+    },
+    tone: "default",
+  },
+  open: {
+    get label() {
+      return t("عرض مرسل");
+    },
+    tone: "pending",
+  },
+  expired: {
+    get label() {
+      return t("انتهت المهلة");
+    },
+    tone: "cancelled",
+  },
+  declined: {
+    get label() {
+      return t("رفضت الأسرة");
+    },
+    tone: "danger",
+  },
 };
 
 /** Seats per room: capacity minus enrolled children minus seats held by open offers. */
@@ -83,7 +125,10 @@ export function Waitlist() {
 
   if (list.length === 0) {
     return (
-      <EmptyState title="قائمة الانتظار فارغة" description="تظهر هنا الطلبات التي تنتظر مقعدًا في الفصل المطلوب." />
+      <EmptyState
+        title={t("قائمة الانتظار فارغة")}
+        description={t("تظهر هنا الطلبات التي تنتظر مقعدًا في الفصل المطلوب.")}
+      />
     );
   }
 
@@ -100,7 +145,7 @@ export function Waitlist() {
       type: "sendOffer",
       id: offering.id,
       offer: { roomId: offerRoom, sentAt: now, expiresAt, status: "sent", by: displayName },
-      note: `تم إرسال عرض مقعد في فصل ${roomName(offerRoom)} صالح حتى ${fmtDateTime(expiresAt)}`,
+      note: t("تم إرسال عرض مقعد في فصل {0} صالح حتى {1}", roomName(offerRoom), fmtDateTime(expiresAt)),
     });
     setOffering(null);
   };
@@ -112,9 +157,9 @@ export function Waitlist() {
     const base = childFromApplication(withRoom, state.children, branchId);
     const child = {
       ...base,
-      lifecycle: base.lifecycle.map((e) => ({ ...e, reason: "قبول عرض مقعد من قائمة الانتظار", by: displayName })),
+      lifecycle: base.lifecycle.map((e) => ({ ...e, reason: t("قبول عرض مقعد من قائمة الانتظار"), by: displayName })),
     };
-    dispatch({ type: "setOfferStatus", id: a.id, status: "accepted", note: "قبلت الأسرة عرض المقعد" });
+    dispatch({ type: "setOfferStatus", id: a.id, status: "accepted", note: t("قبلت الأسرة عرض المقعد") });
     dispatch({ type: "acceptApplication", id: a.id, child });
     router.push(routes.child(child.id));
   };
@@ -125,44 +170,44 @@ export function Waitlist() {
   return (
     <>
       <StatisticRow>
-        <StatisticCard title="في قائمة الانتظار" value={ar(list.length)} footer="أسرة تنتظر مقعدًا" />
+        <StatisticCard title={t("في قائمة الانتظار")} value={ar(list.length)} footer={t("أسرة تنتظر مقعدًا")} />
         <StatisticCard
-          title="مقاعد متاحة"
+          title={t("مقاعد متاحة")}
           value={ar([...seats.values()].reduce((n, s) => n + s.free, 0))}
-          footer={`في ${ar(state.rooms.filter((r) => (seats.get(r.id)?.free ?? 0) > 0).length)} فصول`}
+          footer={t("في {0} فصول", ar(state.rooms.filter((r) => (seats.get(r.id)?.free ?? 0) > 0).length))}
         />
         <StatisticCard
-          title="عروض مرسلة"
+          title={t("عروض مرسلة")}
           value={ar(list.filter((a) => offerState(a, now) === "open").length)}
-          footer="بانتظار رد الأسرة"
+          footer={t("بانتظار رد الأسرة")}
         />
         <StatisticCard
-          title="عروض انتهت مهلتها"
+          title={t("عروض انتهت مهلتها")}
           value={ar(list.filter((a) => offerState(a, now) === "expired").length)}
-          footer="اعرض المقعد على التالي"
+          footer={t("اعرض المقعد على التالي")}
         />
       </StatisticRow>
 
       {roomsWithSeats.length > 0 && (
-        <Section title="مقاعد متاحة الآن" subheading="أول طفل في القائمة لكل فصل له مقعد فارغ">
+        <Section title={t("مقاعد متاحة الآن")} subheading={t("أول طفل في القائمة لكل فصل له مقعد فارغ")}>
           <DataTable<ClassRoom>
             rows={roomsWithSeats}
             rowKey={(r) => r.id}
             columns={[
-              { key: "room", header: "الفصل", render: (r) => r.name },
-              { key: "cap", header: "السعة", render: (r) => ar(r.capacity) },
-              { key: "enr", header: "المسجلين", render: (r) => ar(seats.get(r.id)?.enrolled ?? 0) },
-              { key: "held", header: "محجوز بعروض", render: (r) => ar(seats.get(r.id)?.held ?? 0) },
+              { key: "room", header: t("الفصل"), render: (r) => r.name },
+              { key: "cap", header: t("السعة"), render: (r) => ar(r.capacity) },
+              { key: "enr", header: t("المسجلين"), render: (r) => ar(seats.get(r.id)?.enrolled ?? 0) },
+              { key: "held", header: t("محجوز بعروض"), render: (r) => ar(seats.get(r.id)?.held ?? 0) },
               {
                 key: "free",
-                header: "متاح",
+                header: t("متاح"),
                 align: "center",
                 render: (r) => <Status tone="success">{ar(seats.get(r.id)?.free ?? 0)}</Status>,
               },
-              { key: "next", header: "التالي في القائمة", render: (r) => nextInLine(r.id)?.child.name ?? "—" },
+              { key: "next", header: t("التالي في القائمة"), render: (r) => nextInLine(r.id)?.child.name ?? "—" },
               {
                 key: "act",
-                header: "الاجراءات",
+                header: t("الاجراءات"),
                 align: "center",
                 width: 160,
                 render: (r) => {
@@ -174,7 +219,7 @@ export function Waitlist() {
                       icon={<Send2 variant="Linear" color="currentColor" />}
                       onClick={() => openOffer(a)}
                     >
-                      إرسال عرض
+                      {t("إرسال عرض")}
                     </Button>
                   ) : (
                     "—"
@@ -190,14 +235,14 @@ export function Waitlist() {
         rows={list}
         rowKey={(a) => a.id}
         columns={[
-          { key: "pos", header: "الترتيب", width: 80, align: "center", render: (a) => ar(position(a)) },
-          { key: "name", header: "اسم الطفل", render: (a) => a.child.name },
-          { key: "age", header: "العمر", width: 100, render: (a) => ageLabel(a.child.birthDate) },
-          { key: "room", header: "الفصل المطلوب", render: (a) => roomName(a.child.classId) },
-          { key: "since", header: "في القائمة منذ", render: (a) => fmtDate(a.submittedAt) },
+          { key: "pos", header: t("الترتيب"), width: 80, align: "center", render: (a) => ar(position(a)) },
+          { key: "name", header: t("اسم الطفل"), render: (a) => a.child.name },
+          { key: "age", header: t("العمر"), width: 100, render: (a) => ageLabel(a.child.birthDate) },
+          { key: "room", header: t("الفصل المطلوب"), render: (a) => roomName(a.child.classId) },
+          { key: "since", header: t("في القائمة منذ"), render: (a) => fmtDate(a.submittedAt) },
           {
             key: "offer",
-            header: "عرض المقعد",
+            header: t("عرض المقعد"),
             align: "center",
             render: (a) => {
               const s = offerState(a, now);
@@ -206,12 +251,12 @@ export function Waitlist() {
           },
           {
             key: "until",
-            header: "مهلة الرد",
+            header: t("مهلة الرد"),
             render: (a) => (a.offer && offerState(a, now) === "open" ? fmtDateTime(a.offer.expiresAt) : "—"),
           },
           {
             key: "actions",
-            header: "الاجراءات",
+            header: t("الاجراءات"),
             align: "center",
             width: 160,
             render: (a) => {
@@ -224,8 +269,8 @@ export function Waitlist() {
                         size="medium"
                         variant="tertiary"
                         iconOnly
-                        aria-label="قبلت الأسرة"
-                        title="قبلت الأسرة: تسجيل الطفل"
+                        aria-label={t("قبلت الأسرة")}
+                        title={t("قبلت الأسرة: تسجيل الطفل")}
                         icon={<TickCircle variant="Linear" color="currentColor" />}
                         onClick={() => accept(a)}
                       />
@@ -233,15 +278,15 @@ export function Waitlist() {
                         size="medium"
                         variant="tertiary"
                         iconOnly
-                        aria-label="رفضت الأسرة"
-                        title="رفضت الأسرة العرض"
+                        aria-label={t("رفضت الأسرة")}
+                        title={t("رفضت الأسرة العرض")}
                         icon={<CloseCircle variant="Linear" color="currentColor" />}
                         onClick={() =>
                           dispatch({
                             type: "setOfferStatus",
                             id: a.id,
                             status: "declined",
-                            note: "رفضت الأسرة عرض المقعد",
+                            note: t("رفضت الأسرة عرض المقعد"),
                           })
                         }
                       />
@@ -252,8 +297,8 @@ export function Waitlist() {
                       size="medium"
                       variant="tertiary"
                       iconOnly
-                      aria-label="إرسال عرض مقعد"
-                      title="إرسال عرض مقعد"
+                      aria-label={t("إرسال عرض مقعد")}
+                      title={t("إرسال عرض مقعد")}
                       icon={<Send2 variant="Linear" color="currentColor" />}
                       onClick={() => openOffer(a)}
                     />
@@ -268,24 +313,24 @@ export function Waitlist() {
 
       <FormDialog
         open={!!offering}
-        title={`عرض مقعد: ${offering?.child.name ?? ""}`}
-        confirmLabel="إرسال العرض"
+        title={t("عرض مقعد: {0}", offering?.child.name ?? "")}
+        confirmLabel={t("إرسال العرض")}
         confirmDisabled={offerSeats === 0}
         onConfirm={sendOffer}
         onClose={() => setOffering(null)}
       >
         <Select
-          label="الفصل"
+          label={t("الفصل")}
           required
           options={state.rooms.map((r) => ({
             value: r.id,
-            label: `${r.name} (${ar(seats.get(r.id)?.free ?? 0)} متاح)`,
+            label: t("{0} ({1} متاح)", r.name, ar(seats.get(r.id)?.free ?? 0)),
           }))}
           value={offerRoom}
           onChange={setOfferRoom}
-          error={offerSeats === 0 ? "لا يوجد مقعد متاح في هذا الفصل" : undefined}
+          error={offerSeats === 0 ? t("لا يوجد مقعد متاح في هذا الفصل") : undefined}
         />
-        <Select label="مهلة الرد" required options={hourOptions} value={hours} onChange={setHours} />
+        <Select label={t("مهلة الرد")} required options={hourOptions} value={hours} onChange={setHours} />
       </FormDialog>
     </>
   );

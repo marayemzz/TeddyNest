@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import {
   Calendar,
   CalendarTick,
@@ -21,88 +22,280 @@ export type NavLeaf = { label: string; href: string; area: Area };
 export type NavItem = { key: string; label: string; icon: Icon; href?: string; area?: Area; children?: NavLeaf[] };
 
 export const nav: NavItem[] = [
-  { key: "dashboard", label: "لوحة التحكم", icon: Element3, href: "/", area: "dashboard" },
+  {
+    key: "dashboard",
+    get label() {
+      return t("لوحة التحكم");
+    },
+    icon: Element3,
+    href: "/",
+    area: "dashboard",
+  },
   {
     key: "admissions",
-    label: "القبول والتسجيل",
+    get label() {
+      return t("القبول والتسجيل");
+    },
     icon: UserAdd,
     children: [
-      { label: "طلبات الالتحاق", href: "/admissions/applications", area: "admissions" },
-      { label: "زيارات الحضانة", href: "/admissions/visits", area: "admissions" },
-      { label: "المقابلات", href: "/admissions/interviews", area: "admissions" },
-      { label: "قائمة الانتظار", href: "/admissions/waitlist", area: "admissions" },
+      {
+        get label() {
+          return t("طلبات الالتحاق");
+        },
+        href: "/admissions/applications",
+        area: "admissions",
+      },
+      {
+        get label() {
+          return t("زيارات الحضانة");
+        },
+        href: "/admissions/visits",
+        area: "admissions",
+      },
+      {
+        get label() {
+          return t("المقابلات");
+        },
+        href: "/admissions/interviews",
+        area: "admissions",
+      },
+      {
+        get label() {
+          return t("قائمة الانتظار");
+        },
+        href: "/admissions/waitlist",
+        area: "admissions",
+      },
     ],
   },
-  { key: "children", label: "الأطفال", icon: Profile2User, href: "/children", area: "children" },
+  {
+    key: "children",
+    get label() {
+      return t("الأطفال");
+    },
+    icon: Profile2User,
+    href: "/children",
+    area: "children",
+  },
   {
     key: "attendance",
-    label: "الحضور",
+    get label() {
+      return t("الحضور");
+    },
     icon: CalendarTick,
     children: [
-      { label: "الوصول والانصراف", href: "/checkin", area: "checkin" },
-      { label: "كشف الحضور اليومي", href: "/attendance", area: "attendance" },
+      {
+        get label() {
+          return t("الوصول والانصراف");
+        },
+        href: "/checkin",
+        area: "checkin",
+      },
+      {
+        get label() {
+          return t("كشف الحضور اليومي");
+        },
+        href: "/attendance",
+        area: "attendance",
+      },
     ],
   },
   {
     key: "requests",
-    label: "الطلبات",
+    get label() {
+      return t("الطلبات");
+    },
     icon: MessageText,
     children: [
-      { label: "أذونات الغياب والمرض", href: "/requests/absence", area: "requests" },
-      { label: "الاستلام المبكر", href: "/requests/early-pickup", area: "requests" },
-      { label: "الشكاوى", href: "/requests/complaints", area: "requests" },
+      {
+        get label() {
+          return t("أذونات الغياب والمرض");
+        },
+        href: "/requests/absence",
+        area: "requests",
+      },
+      {
+        get label() {
+          return t("الاستلام المبكر");
+        },
+        href: "/requests/early-pickup",
+        area: "requests",
+      },
+      {
+        get label() {
+          return t("الشكاوى");
+        },
+        href: "/requests/complaints",
+        area: "requests",
+      },
     ],
   },
   {
     key: "care",
-    label: "الرعاية اليومية",
+    get label() {
+      return t("الرعاية اليومية");
+    },
     icon: Heart,
     children: [
-      { label: "اليوميات", href: "/daily", area: "daily" },
-      { label: "الحوادث والإصابات", href: "/incidents", area: "incidents" },
-      { label: "الأدوية", href: "/medication", area: "medication" },
+      {
+        get label() {
+          return t("اليوميات");
+        },
+        href: "/daily",
+        area: "daily",
+      },
+      {
+        get label() {
+          return t("الحوادث والإصابات");
+        },
+        href: "/incidents",
+        area: "incidents",
+      },
+      {
+        get label() {
+          return t("الأدوية");
+        },
+        href: "/medication",
+        area: "medication",
+      },
     ],
   },
   {
     key: "billing",
-    label: "الرسوم والفواتير",
+    get label() {
+      return t("الرسوم والفواتير");
+    },
     icon: Wallet2,
     children: [
-      { label: "الفواتير", href: "/billing", area: "billing" },
-      { label: "المتأخرات", href: "/billing/overdue", area: "billing" },
-      { label: "بنود الرسوم", href: "/billing/fees", area: "billing" },
+      {
+        get label() {
+          return t("الفواتير");
+        },
+        href: "/billing",
+        area: "billing",
+      },
+      {
+        get label() {
+          return t("المتأخرات");
+        },
+        href: "/billing/overdue",
+        area: "billing",
+      },
+      {
+        get label() {
+          return t("بنود الرسوم");
+        },
+        href: "/billing/fees",
+        area: "billing",
+      },
     ],
   },
   {
     key: "messages",
-    label: "التواصل مع الأهل",
+    get label() {
+      return t("التواصل مع الأهل");
+    },
     icon: Messages2,
     children: [
-      { label: "المحادثات", href: "/messages", area: "messages" },
-      { label: "الإعلانات", href: "/messages/announcements", area: "messages" },
+      {
+        get label() {
+          return t("المحادثات");
+        },
+        href: "/messages",
+        area: "messages",
+      },
+      {
+        get label() {
+          return t("الإعلانات");
+        },
+        href: "/messages/announcements",
+        area: "messages",
+      },
     ],
   },
   {
     key: "staff",
-    label: "الموظفين",
+    get label() {
+      return t("الموظفين");
+    },
     icon: People,
     children: [
-      { label: "الموظفين والصلاحيات", href: "/staff", area: "staff" },
-      { label: "جدول الورديات", href: "/staff/schedule", area: "staff" },
+      {
+        get label() {
+          return t("الموظفين والصلاحيات");
+        },
+        href: "/staff",
+        area: "staff",
+      },
+      {
+        get label() {
+          return t("جدول الورديات");
+        },
+        href: "/staff/schedule",
+        area: "staff",
+      },
     ],
   },
-  { key: "reports", label: "التقارير", icon: ChartSquare, href: "/reports", area: "reports" },
-  { key: "activities", label: "الأنشطة والجداول", icon: Calendar, href: "/activities", area: "dashboard" },
+  {
+    key: "reports",
+    get label() {
+      return t("التقارير");
+    },
+    icon: ChartSquare,
+    href: "/reports",
+    area: "reports",
+  },
+  {
+    key: "activities",
+    get label() {
+      return t("الأنشطة والجداول");
+    },
+    icon: Calendar,
+    href: "/activities",
+    area: "dashboard",
+  },
   {
     key: "settings",
-    label: "الإعدادات",
+    get label() {
+      return t("الإعدادات");
+    },
     icon: Setting2,
     children: [
-      { label: "بيانات الحضانة", href: "/settings", area: "settings" },
-      { label: "الفروع", href: "/settings/branches", area: "settings" },
-      { label: "البرامج والفصول", href: "/settings/rooms", area: "settings" },
-      { label: "التقويم الدراسي", href: "/settings/calendar", area: "settings" },
-      { label: "الأدوار والصلاحيات", href: "/settings/roles", area: "settings" },
+      {
+        get label() {
+          return t("بيانات الحضانة");
+        },
+        href: "/settings",
+        area: "settings",
+      },
+      {
+        get label() {
+          return t("الفروع");
+        },
+        href: "/settings/branches",
+        area: "settings",
+      },
+      {
+        get label() {
+          return t("البرامج والفصول");
+        },
+        href: "/settings/rooms",
+        area: "settings",
+      },
+      {
+        get label() {
+          return t("التقويم الدراسي");
+        },
+        href: "/settings/calendar",
+        area: "settings",
+      },
+      {
+        get label() {
+          return t("الأدوار والصلاحيات");
+        },
+        href: "/settings/roles",
+        area: "settings",
+      },
     ],
   },
 ];
@@ -123,7 +316,9 @@ export function isActive(pathname: string, href: string) {
 export function navFor(can: (a: Area) => boolean, role?: RoleKey): NavItem[] {
   const items =
     role === "parent"
-      ? nav.filter((i) => i.key !== "activities").map((i) => (i.key === "dashboard" ? { ...i, label: "الرئيسية" } : i))
+      ? nav
+          .filter((i) => i.key !== "activities")
+          .map((i) => (i.key === "dashboard" ? { ...i, label: t("الرئيسية") } : i))
       : nav;
   return items
     .map((item) => (item.children ? { ...item, children: item.children.filter((c) => can(c.area)) } : item))

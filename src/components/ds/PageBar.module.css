@@ -44,3 +44,17 @@
   width: 20px;
   height: 20px;
 }
+
+@media (max-width: 900px) {
+  .bar {
+    flex-wrap: wrap;
+  }
+
+  .bar[data-surface] {
+    padding: var(--space-sm) var(--space-md);
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+}

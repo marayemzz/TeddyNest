@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { TickCircle } from "iconsax-react";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -41,7 +43,7 @@ function SettingsFrame({
   return (
     <div className={formStyles.form}>
       <PageBar
-        start={<Breadcrumb items={[{ label: "الإعدادات", href: "/settings" }, { label: title }]} />}
+        start={<Breadcrumb items={[{ label: t("الإعدادات"), href: "/settings" }, { label: title }]} />}
         actions={
           can("settings", "edit") ? (
             <Button
@@ -52,7 +54,7 @@ function SettingsFrame({
                 setSaved(true);
               }}
             >
-              {dirty ? "حفظ التغييرات" : saved ? "تم الحفظ" : "حفظ التغييرات"}
+              {dirty ? t("حفظ التغييرات") : saved ? t("تم الحفظ") : t("حفظ التغييرات")}
             </Button>
           ) : undefined
         }
@@ -77,7 +79,7 @@ export function InstitutionSettings() {
   const [confirm, setConfirm] = useState<"demo" | "blank" | null>(null);
   return (
     <SettingsFrame
-      title="بيانات الحضانة"
+      title={t("بيانات الحضانة")}
       dirty={d.dirty}
       onSave={() => {
         d.setTried(true);
@@ -86,28 +88,28 @@ export function InstitutionSettings() {
       }}
     >
       <InstitutionEditor value={d.draft} onChange={d.setDraft} showErrors={d.tried} />
-      <Section title="البيانات التجريبية" subheading="البيانات محفوظة في هذا المتصفح فقط حتى يتم ربط الخادم">
+      <Section title={t("البيانات التجريبية")} subheading={t("البيانات محفوظة في هذا المتصفح فقط حتى يتم ربط الخادم")}>
         <div className={l.group}>
           <ButtonLink variant="secondary" href="/setup">
-            تشغيل معالج الإعداد
+            {t("تشغيل معالج الإعداد")}
           </ButtonLink>
           <Button variant="secondary" onClick={() => setConfirm("demo")}>
-            استعادة البيانات التجريبية
+            {t("استعادة البيانات التجريبية")}
           </Button>
           <Button variant="error" onClick={() => setConfirm("blank")}>
-            البدء بحضانة فارغة
+            {t("البدء بحضانة فارغة")}
           </Button>
         </div>
       </Section>
       <ConfirmDialog
         open={confirm !== null}
-        title={confirm === "blank" ? "البدء بحضانة فارغة؟" : "استعادة البيانات التجريبية؟"}
+        title={confirm === "blank" ? t("البدء بحضانة فارغة؟") : t("استعادة البيانات التجريبية؟")}
         message={
           confirm === "blank"
-            ? "سيتم حذف كل البيانات من هذا المتصفح وفتح معالج الإعداد من البداية."
-            : "سيتم استبدال كل التغييرات بالبيانات التجريبية الأصلية."
+            ? t("سيتم حذف كل البيانات من هذا المتصفح وفتح معالج الإعداد من البداية.")
+            : t("سيتم استبدال كل التغييرات بالبيانات التجريبية الأصلية.")
         }
-        confirmLabel={confirm === "blank" ? "حذف والبدء" : "استعادة"}
+        confirmLabel={confirm === "blank" ? t("حذف والبدء") : t("استعادة")}
         onClose={() => setConfirm(null)}
         onConfirm={() => {
           if (confirm === "blank") {
@@ -129,7 +131,7 @@ export function BranchSettings() {
   const d = useDraft("branches");
   return (
     <SettingsFrame
-      title="الفروع"
+      title={t("الفروع")}
       dirty={d.dirty}
       onSave={() => {
         d.setTried(true);
@@ -141,7 +143,7 @@ export function BranchSettings() {
         value={d.draft}
         onChange={d.setDraft}
         showErrors={d.tried}
-        locked={(id) => (state.rooms.some((r) => r.branchId === id) ? "لا يمكن حذف فرع به فصول" : undefined)}
+        locked={(id) => (state.rooms.some((r) => r.branchId === id) ? t("لا يمكن حذف فرع به فصول") : undefined)}
       />
     </SettingsFrame>
   );
@@ -155,7 +157,7 @@ export function RoomSettings() {
   const enrolled = (id: string) => state.children.filter((c) => c.status === "active" && c.info.classId === id).length;
   return (
     <SettingsFrame
-      title="البرامج والفصول"
+      title={t("البرامج والفصول")}
       dirty={programs.dirty || rooms.dirty}
       onSave={() => {
         programs.setTried(true);
@@ -169,7 +171,7 @@ export function RoomSettings() {
         value={programs.draft}
         onChange={programs.setDraft}
         showErrors={tried}
-        locked={(id) => (rooms.draft.some((r) => r.programId === id) ? "لا يمكن حذف برنامج مرتبط بفصول" : undefined)}
+        locked={(id) => (rooms.draft.some((r) => r.programId === id) ? t("لا يمكن حذف برنامج مرتبط بفصول") : undefined)}
       />
       <RoomsEditor
         value={rooms.draft}
@@ -179,7 +181,7 @@ export function RoomSettings() {
         enrolled={enrolled}
         showErrors={tried}
         locked={(id) =>
-          state.children.some((c) => c.info.classId === id) ? "انقل الأطفال لفصل آخر قبل حذف الفصل" : undefined
+          state.children.some((c) => c.info.classId === id) ? t("انقل الأطفال لفصل آخر قبل حذف الفصل") : undefined
         }
       />
     </SettingsFrame>
@@ -191,7 +193,7 @@ export function CalendarSettings() {
   const d = useDraft("calendar");
   return (
     <SettingsFrame
-      title="التقويم الدراسي"
+      title={t("التقويم الدراسي")}
       dirty={d.dirty}
       onSave={() => {
         d.setTried(true);

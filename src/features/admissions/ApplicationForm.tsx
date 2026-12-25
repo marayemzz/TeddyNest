@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Breadcrumb } from "@/components/ds/Breadcrumb";
@@ -20,10 +22,10 @@ import { routes } from "@/lib/routes";
 type Form = Omit<Application, "id" | "number" | "status" | "submittedAt" | "documents" | "history">;
 
 const empty = (): Form => ({
-  child: { name: "", nameEn: "", birthDate: "", gender: "female", nationality: "مصرية", classId: "" },
-  guardian: { name: "", relation: "الأب", phone: "", nationalId: "", email: "", address: "" },
+  child: { name: "", nameEn: "", birthDate: "", gender: "female", nationality: t("مصرية"), classId: "" },
+  guardian: { name: "", relation: t("الأب"), phone: "", nationalId: "", email: "", address: "" },
   health: { bloodType: "", allergies: "", medications: "", notes: "" },
-  pickups: [{ name: "", relation: "الأم", phone: "" }],
+  pickups: [{ name: "", relation: t("الأم"), phone: "" }],
   visit: { requested: true, date: "", time: "10:00", notes: "" },
 });
 
@@ -33,20 +35,20 @@ const phoneOk = (v: string) => /^01[0-25]\d{8}$/.test(v.replace(/\s/g, ""));
 
 function validate(f: Form): Errors {
   const e: Errors = {};
-  const req = "هذا الحقل مطلوب";
+  const req = t("هذا الحقل مطلوب");
   if (!f.child.name.trim()) e["child.name"] = req;
   if (!f.child.birthDate) e["child.birthDate"] = req;
   if (!f.child.classId) e["child.classId"] = req;
   if (!f.guardian.name.trim()) e["guardian.name"] = req;
   if (!f.guardian.phone.trim()) e["guardian.phone"] = req;
-  else if (!phoneOk(f.guardian.phone)) e["guardian.phone"] = "رقم هاتف غير صحيح";
-  if (f.guardian.email && !/^\S+@\S+\.\S+$/.test(f.guardian.email)) e["guardian.email"] = "بريد إلكتروني غير صحيح";
+  else if (!phoneOk(f.guardian.phone)) e["guardian.phone"] = t("رقم هاتف غير صحيح");
+  if (f.guardian.email && !/^\S+@\S+\.\S+$/.test(f.guardian.email)) e["guardian.email"] = t("بريد إلكتروني غير صحيح");
   if (f.guardian.nationalId && !/^\d{14}$/.test(f.guardian.nationalId))
-    e["guardian.nationalId"] = "الرقم القومي ١٤ رقمًا";
+    e["guardian.nationalId"] = t("الرقم القومي ١٤ رقمًا");
   f.pickups.forEach((p, i) => {
     if (!p.name.trim()) e[`pickups.${i}.name`] = req;
     if (!p.phone.trim()) e[`pickups.${i}.phone`] = req;
-    else if (!phoneOk(p.phone)) e[`pickups.${i}.phone`] = "رقم هاتف غير صحيح";
+    else if (!phoneOk(p.phone)) e[`pickups.${i}.phone`] = t("رقم هاتف غير صحيح");
   });
   if (f.visit.requested && !f.visit.date) e["visit.date"] = req;
   return e;
@@ -88,7 +90,7 @@ export function ApplicationForm({ existing }: { existing?: Application }) {
       return;
     }
     if (existing) {
-      dispatch({ type: "updateApplication", application: { ...existing, ...form }, note: "تم تعديل بيانات الطلب" });
+      dispatch({ type: "updateApplication", application: { ...existing, ...form }, note: t("تم تعديل بيانات الطلب") });
       router.push(routes.application(existing.id));
       return;
     }
@@ -104,14 +106,14 @@ export function ApplicationForm({ existing }: { existing?: Application }) {
       status: "review",
       submittedAt: at,
       documents: [
-        { key: "birth", label: "شهادة الميلاد" },
-        { key: "photo", label: "صورة شخصية للطفل" },
-        { key: "nid", label: "بطاقة الرقم القومي لولي الأمر" },
-        { key: "vaccine", label: "شهادة التطعيمات" },
+        { key: "birth", label: t("شهادة الميلاد") },
+        { key: "photo", label: t("صورة شخصية للطفل") },
+        { key: "nid", label: t("بطاقة الرقم القومي لولي الأمر") },
+        { key: "vaccine", label: t("شهادة التطعيمات") },
       ],
       history: [
-        { at, text: "تم إضافة الطلب بواسطة الإدارة" },
-        ...(form.visit.requested ? [{ at, text: `تم حجز زيارة للحضانة يوم ${form.visit.date}` }] : []),
+        { at, text: t("تم إضافة الطلب بواسطة الإدارة") },
+        ...(form.visit.requested ? [{ at, text: t("تم حجز زيارة للحضانة يوم {0}", form.visit.date) }] : []),
       ],
     };
     dispatch({ type: "addApplication", application });
@@ -126,7 +128,7 @@ export function ApplicationForm({ existing }: { existing?: Application }) {
   };
 
   const err = (k: string) => errors[k];
-  const title = existing ? "تعديل طلب الالتحاق" : "طلب التحاق جديد";
+  const title = existing ? t("تعديل طلب الالتحاق") : t("طلب التحاق جديد");
 
   return (
     <form
@@ -142,8 +144,8 @@ export function ApplicationForm({ existing }: { existing?: Application }) {
         start={
           <Breadcrumb
             items={[
-              { label: "القبول والتسجيل", href: "/admissions/applications" },
-              { label: "طلبات الالتحاق", href: "/admissions/applications" },
+              { label: t("القبول والتسجيل"), href: "/admissions/applications" },
+              { label: t("طلبات الالتحاق"), href: "/admissions/applications" },
               { label: title },
             ]}
           />
@@ -151,18 +153,18 @@ export function ApplicationForm({ existing }: { existing?: Application }) {
         actions={
           <>
             <Button variant="tertiary" onClick={() => router.back()}>
-              الغاء
+              {t("الغاء")}
             </Button>
-            {!existing && <Button onClick={() => save(true)}>حفظ وتكرار</Button>}
-            <Button type="submit">حفظ</Button>
+            {!existing && <Button onClick={() => save(true)}>{t("حفظ وتكرار")}</Button>}
+            <Button type="submit">{t("حفظ")}</Button>
           </>
         }
       />
 
-      <Section title="بيانات الطفل">
+      <Section title={t("بيانات الطفل")}>
         <FieldRow>
           <TextField
-            label="اسم الطفل"
+            label={t("اسم الطفل")}
             required
             showCounter
             value={form.child.name}
@@ -170,14 +172,14 @@ export function ApplicationForm({ existing }: { existing?: Application }) {
             onChange={(e) => set("child", { name: e.target.value })}
           />
           <TextField
-            label="الاسم باللاتيني"
+            label={t("الاسم باللاتيني")}
             showCounter
             dir="ltr"
             value={form.child.nameEn}
             onChange={(e) => set("child", { nameEn: e.target.value })}
           />
           <DateField
-            label="تاريخ الميلاد"
+            label={t("تاريخ الميلاد")}
             required
             value={form.child.birthDate}
             error={err("child.birthDate")}
@@ -186,20 +188,20 @@ export function ApplicationForm({ existing }: { existing?: Application }) {
         </FieldRow>
         <FieldRow>
           <Select
-            label="النوع"
+            label={t("النوع")}
             required
             options={genderOptions}
             value={form.child.gender}
             onChange={(v) => set("child", { gender: v as "female" | "male" })}
           />
           <TextField
-            label="الجنسية"
+            label={t("الجنسية")}
             showCounter
             value={form.child.nationality}
             onChange={(e) => set("child", { nationality: e.target.value })}
           />
           <Select
-            label="الفصل المطلوب"
+            label={t("الفصل المطلوب")}
             required
             options={classOptions}
             value={form.child.classId}
@@ -209,10 +211,10 @@ export function ApplicationForm({ existing }: { existing?: Application }) {
         </FieldRow>
       </Section>
 
-      <Section title="بيانات ولي الأمر">
+      <Section title={t("بيانات ولي الأمر")}>
         <FieldRow>
           <TextField
-            label="اسم ولي الأمر"
+            label={t("اسم ولي الأمر")}
             required
             showCounter
             value={form.guardian.name}
@@ -220,14 +222,14 @@ export function ApplicationForm({ existing }: { existing?: Application }) {
             onChange={(e) => set("guardian", { name: e.target.value })}
           />
           <Select
-            label="صلة القرابة"
+            label={t("صلة القرابة")}
             required
             options={relationOptions}
             value={form.guardian.relation}
             onChange={(v) => set("guardian", { relation: v })}
           />
           <TextField
-            label="رقم الهاتف"
+            label={t("رقم الهاتف")}
             required
             showCounter
             maxLength={11}
@@ -240,7 +242,7 @@ export function ApplicationForm({ existing }: { existing?: Application }) {
         </FieldRow>
         <FieldRow>
           <TextField
-            label="البريد الإلكتروني"
+            label={t("البريد الإلكتروني")}
             showCounter
             type="email"
             dir="ltr"
@@ -249,7 +251,7 @@ export function ApplicationForm({ existing }: { existing?: Application }) {
             onChange={(e) => set("guardian", { email: e.target.value })}
           />
           <TextField
-            label="الرقم القومي"
+            label={t("الرقم القومي")}
             showCounter
             maxLength={14}
             inputMode="numeric"
@@ -259,7 +261,7 @@ export function ApplicationForm({ existing }: { existing?: Application }) {
             onChange={(e) => set("guardian", { nationalId: e.target.value })}
           />
           <TextField
-            label="العنوان"
+            label={t("العنوان")}
             showCounter
             value={form.guardian.address}
             onChange={(e) => set("guardian", { address: e.target.value })}
@@ -267,42 +269,42 @@ export function ApplicationForm({ existing }: { existing?: Application }) {
         </FieldRow>
       </Section>
 
-      <Section title="الصحة والحساسية">
+      <Section title={t("الصحة والحساسية")}>
         <FieldRow>
           <Select
-            label="فصيلة الدم"
+            label={t("فصيلة الدم")}
             options={bloodOptions}
             value={form.health.bloodType}
             onChange={(v) => set("health", { bloodType: v })}
           />
           <TextField
-            label="الحساسية"
+            label={t("الحساسية")}
             showCounter
-            placeholder="لا يوجد"
+            placeholder={t("لا يوجد")}
             value={form.health.allergies}
             onChange={(e) => set("health", { allergies: e.target.value })}
           />
           <TextField
-            label="الأدوية المنتظمة"
+            label={t("الأدوية المنتظمة")}
             showCounter
-            placeholder="لا يوجد"
+            placeholder={t("لا يوجد")}
             value={form.health.medications}
             onChange={(e) => set("health", { medications: e.target.value })}
           />
         </FieldRow>
         <TextArea
-          label="ملاحظات صحية"
+          label={t("ملاحظات صحية")}
           showCounter
           value={form.health.notes}
           onChange={(e) => set("health", { notes: e.target.value })}
         />
       </Section>
 
-      <Section title="الأشخاص المصرح لهم بالاستلام">
+      <Section title={t("الأشخاص المصرح لهم بالاستلام")}>
         {form.pickups.map((p, i) => (
           <FieldRow key={i}>
             <TextField
-              label="اسم الشخص"
+              label={t("اسم الشخص")}
               required
               showCounter
               value={p.name}
@@ -310,14 +312,14 @@ export function ApplicationForm({ existing }: { existing?: Application }) {
               onChange={(e) => setPickup(i, { name: e.target.value })}
             />
             <Select
-              label="صلة القرابة"
+              label={t("صلة القرابة")}
               required
               options={relationOptions}
               value={p.relation}
               onChange={(v) => setPickup(i, { relation: v })}
             />
             <TextField
-              label="رقم الهاتف"
+              label={t("رقم الهاتف")}
               required
               showCounter
               maxLength={11}
@@ -333,29 +335,29 @@ export function ApplicationForm({ existing }: { existing?: Application }) {
           <Button
             variant="tertiary"
             onClick={() =>
-              setForm((f) => ({ ...f, pickups: [...f.pickups, { name: "", relation: "الأم", phone: "" }] }))
+              setForm((f) => ({ ...f, pickups: [...f.pickups, { name: "", relation: t("الأم"), phone: "" }] }))
             }
           >
-            + إضافة شخص آخر
+            {t("+ إضافة شخص آخر")}
           </Button>
           {form.pickups.length > 1 && (
             <Button variant="tertiary" onClick={() => setForm((f) => ({ ...f, pickups: f.pickups.slice(0, -1) }))}>
-              حذف آخر شخص
+              {t("حذف آخر شخص")}
             </Button>
           )}
         </div>
       </Section>
 
-      <Section title="زيارة الحضانة">
+      <Section title={t("زيارة الحضانة")}>
         <ToggleList
-          label="حجز زيارة للحضانة"
+          label={t("حجز زيارة للحضانة")}
           checked={form.visit.requested}
           onChange={(v) => set("visit", { requested: v })}
         />
         {form.visit.requested && (
           <FieldRow>
             <DateField
-              label="تاريخ الزيارة"
+              label={t("تاريخ الزيارة")}
               required
               min={todayIso()}
               value={form.visit.date}
@@ -363,13 +365,13 @@ export function ApplicationForm({ existing }: { existing?: Application }) {
               onChange={(v) => set("visit", { date: v })}
             />
             <Select
-              label="موعد الزيارة"
+              label={t("موعد الزيارة")}
               options={visitSlotOptions}
               value={form.visit.time}
               onChange={(v) => set("visit", { time: v })}
             />
             <TextField
-              label="ملاحظات للإدارة"
+              label={t("ملاحظات للإدارة")}
               showCounter
               value={form.visit.notes}
               onChange={(e) => set("visit", { notes: e.target.value })}

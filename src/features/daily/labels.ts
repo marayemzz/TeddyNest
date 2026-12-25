@@ -1,40 +1,141 @@
+import { t } from "@/lib/i18n";
 import { fmtTime } from "@/lib/format";
 import type { DailyLog, LogKind } from "@/lib/types";
 import type { SelectOption } from "@/components/ds/Select";
 
 export const logKinds: { value: LogKind; label: string }[] = [
-  { value: "meal", label: "الوجبات" },
-  { value: "nap", label: "النوم" },
-  { value: "diaper", label: "الحمام / الحفاض" },
-  { value: "mood", label: "المزاج" },
-  { value: "note", label: "ملاحظة للأهل" },
+  {
+    value: "meal",
+    get label() {
+      return t("الوجبات");
+    },
+  },
+  {
+    value: "nap",
+    get label() {
+      return t("النوم");
+    },
+  },
+  {
+    value: "diaper",
+    get label() {
+      return t("الحمام / الحفاض");
+    },
+  },
+  {
+    value: "mood",
+    get label() {
+      return t("المزاج");
+    },
+  },
+  {
+    value: "note",
+    get label() {
+      return t("ملاحظة للأهل");
+    },
+  },
 ];
 
 export const mealOptions: SelectOption[] = [
-  { value: "breakfast", label: "الفطار" },
-  { value: "snack", label: "السناك" },
-  { value: "lunch", label: "الغداء" },
+  {
+    value: "breakfast",
+    get label() {
+      return t("الفطار");
+    },
+  },
+  {
+    value: "snack",
+    get label() {
+      return t("السناك");
+    },
+  },
+  {
+    value: "lunch",
+    get label() {
+      return t("الغداء");
+    },
+  },
 ];
 
 export const amountOptions: SelectOption[] = [
-  { value: "all", label: "أكل كل الوجبة" },
-  { value: "most", label: "أكل معظمها" },
-  { value: "some", label: "أكل قليلًا" },
-  { value: "none", label: "لم يأكل" },
+  {
+    value: "all",
+    get label() {
+      return t("أكل كل الوجبة");
+    },
+  },
+  {
+    value: "most",
+    get label() {
+      return t("أكل معظمها");
+    },
+  },
+  {
+    value: "some",
+    get label() {
+      return t("أكل قليلًا");
+    },
+  },
+  {
+    value: "none",
+    get label() {
+      return t("لم يأكل");
+    },
+  },
 ];
 
 export const diaperOptions: SelectOption[] = [
-  { value: "potty", label: "استخدم الحمام" },
-  { value: "wet", label: "حفاض مبلل" },
-  { value: "dirty", label: "حفاض متسخ" },
-  { value: "dry", label: "جاف" },
+  {
+    value: "potty",
+    get label() {
+      return t("استخدم الحمام");
+    },
+  },
+  {
+    value: "wet",
+    get label() {
+      return t("حفاض مبلل");
+    },
+  },
+  {
+    value: "dirty",
+    get label() {
+      return t("حفاض متسخ");
+    },
+  },
+  {
+    value: "dry",
+    get label() {
+      return t("جاف");
+    },
+  },
 ];
 
 export const moodOptions: SelectOption[] = [
-  { value: "happy", label: "سعيد ونشيط" },
-  { value: "calm", label: "هادئ" },
-  { value: "tired", label: "متعب" },
-  { value: "upset", label: "منزعج" },
+  {
+    value: "happy",
+    get label() {
+      return t("سعيد ونشيط");
+    },
+  },
+  {
+    value: "calm",
+    get label() {
+      return t("هادئ");
+    },
+  },
+  {
+    value: "tired",
+    get label() {
+      return t("متعب");
+    },
+  },
+  {
+    value: "upset",
+    get label() {
+      return t("منزعج");
+    },
+  },
 ];
 
 const find = (opts: SelectOption[], v: string) => opts.find((o) => o.value === v)?.label ?? v;
@@ -45,11 +146,11 @@ export function logText(l: DailyLog): string {
     case "meal":
       return `${find(mealOptions, l.value)}: ${find(amountOptions, l.extra)}`;
     case "nap":
-      return `نوم من ${fmtTime(l.time)} إلى ${fmtTime(l.extra)}`;
+      return t("نوم من {0} إلى {1}", fmtTime(l.time), fmtTime(l.extra));
     case "diaper":
       return find(diaperOptions, l.value);
     case "mood":
-      return `المزاج: ${find(moodOptions, l.value)}`;
+      return t("المزاج: {0}", find(moodOptions, l.value));
     case "note":
       return l.note;
   }

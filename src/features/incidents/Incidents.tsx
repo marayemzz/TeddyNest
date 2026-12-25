@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { Add, Printer, SearchNormal1, TickCircle } from "iconsax-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -54,15 +56,15 @@ export function IncidentsList() {
         <div className={l.filters}>
           <TextField
             frameClassName={l.w328}
-            placeholder="ابحث باسم الطفل أو رقم البلاغ"
+            placeholder={t("ابحث باسم الطفل أو رقم البلاغ")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             endIcon={<SearchNormal1 variant="Linear" color="currentColor" />}
-            aria-label="بحث"
+            aria-label={t("بحث")}
           />
           <Select
             options={[
-              { value: "all", label: "كل الحالات" },
+              { value: "all", label: t("كل الحالات") },
               ...Object.entries(incidentStateChip).map(([value, s]) => ({ value, label: s.label })),
             ]}
             value={filter}
@@ -73,7 +75,7 @@ export function IncidentsList() {
         {can("incidents", "add") && (
           <div className={l.group}>
             <ButtonLink href="/incidents/new" icon={<Add variant="Linear" color="currentColor" />}>
-              تسجيل حادثة
+              {t("تسجيل حادثة")}
             </ButtonLink>
           </div>
         )}
@@ -81,41 +83,41 @@ export function IncidentsList() {
 
       <StatisticRow>
         <StatisticCard
-          title="حوادث اليوم"
+          title={t("حوادث اليوم")}
           value={ar(all.filter((i) => i.date === today).length)}
           footer={fmtDate(today)}
         />
         <StatisticCard
-          title="بانتظار ولي الأمر"
+          title={t("بانتظار ولي الأمر")}
           value={ar(all.filter((i) => ["not_notified", "awaiting_ack"].includes(incidentState(i))).length)}
-          footer="إبلاغ أو توقيع"
+          footer={t("إبلاغ أو توقيع")}
         />
         <StatisticCard
-          title="خطيرة هذا الشهر"
+          title={t("خطيرة هذا الشهر")}
           value={ar(all.filter((i) => i.severity === "serious" && i.date.startsWith(month)).length)}
-          footer="تحتاج متابعة الإدارة"
+          footer={t("تحتاج متابعة الإدارة")}
         />
-        <StatisticCard title="مغلقة" value={ar(all.filter((i) => i.closed).length)} footer="من كل البلاغات" />
+        <StatisticCard title={t("مغلقة")} value={ar(all.filter((i) => i.closed).length)} footer={t("من كل البلاغات")} />
       </StatisticRow>
 
       <DataTable<Incident>
         rows={rows}
         rowKey={(i) => i.id}
-        empty="لا توجد بلاغات"
+        empty={t("لا توجد بلاغات")}
         columns={[
-          { key: "num", header: "رقم البلاغ", width: 120, render: (i) => i.number },
-          { key: "child", header: "الطفل", render: (i) => name(i.childId) },
-          { key: "at", header: "التاريخ", render: (i) => `${fmtDate(i.date)} – ${fmtTime(i.time)}` },
-          { key: "type", header: "النوع", render: (i) => typeLabel(i.type) },
+          { key: "num", header: t("رقم البلاغ"), width: 120, render: (i) => i.number },
+          { key: "child", header: t("الطفل"), render: (i) => name(i.childId) },
+          { key: "at", header: t("التاريخ"), render: (i) => `${fmtDate(i.date)} – ${fmtTime(i.time)}` },
+          { key: "type", header: t("النوع"), render: (i) => typeLabel(i.type) },
           {
             key: "sev",
-            header: "الدرجة",
+            header: t("الدرجة"),
             align: "center",
             render: (i) => <Status tone={severity[i.severity].tone}>{severity[i.severity].label}</Status>,
           },
           {
             key: "state",
-            header: "ولي الأمر",
+            header: t("ولي الأمر"),
             align: "center",
             render: (i) => {
               const s = incidentStateChip[incidentState(i)];
@@ -124,7 +126,7 @@ export function IncidentsList() {
           },
           {
             key: "actions",
-            header: "الاجراءات",
+            header: t("الاجراءات"),
             align: "center",
             width: 110,
             render: (i) => <ItemActions viewHref={routes.incident(i.id)} />,
@@ -164,9 +166,9 @@ export function IncidentForm() {
   const [tried, setTried] = useState(false);
   const set = (patch: Partial<Incident>) => setI((x) => ({ ...x, ...patch }));
   const errors = {
-    child: !i.childId ? "اختر الطفل" : undefined,
-    description: !i.description.trim() ? "اكتب ما حدث" : undefined,
-    action: !i.actionTaken.trim() ? "اكتب الإجراء الذي تم" : undefined,
+    child: !i.childId ? t("اختر الطفل") : undefined,
+    description: !i.description.trim() ? t("اكتب ما حدث") : undefined,
+    action: !i.actionTaken.trim() ? t("اكتب الإجراء الذي تم") : undefined,
   };
 
   const save = () => {
@@ -192,53 +194,55 @@ export function IncidentForm() {
     >
       <PageBar
         backHref="/incidents"
-        start={<Breadcrumb items={[{ label: "الحوادث والإصابات", href: "/incidents" }, { label: "تسجيل حادثة" }]} />}
+        start={
+          <Breadcrumb items={[{ label: t("الحوادث والإصابات"), href: "/incidents" }, { label: t("تسجيل حادثة") }]} />
+        }
         actions={
           <>
             <Button variant="tertiary" onClick={() => router.back()}>
-              الغاء
+              {t("الغاء")}
             </Button>
-            <Button type="submit">حفظ البلاغ</Button>
+            <Button type="submit">{t("حفظ البلاغ")}</Button>
           </>
         }
       />
-      <Section title="بيانات الحادثة">
+      <Section title={t("بيانات الحادثة")}>
         <FieldRow>
           <Select
-            label="الطفل"
+            label={t("الطفل")}
             required
             options={kids.map((c) => ({ value: c.id, label: `${c.info.name} · ${roomName(c.info.classId)}` }))}
             value={i.childId}
             error={err("child")}
             onChange={(v) => set({ childId: v })}
           />
-          <DateField label="التاريخ" required value={i.date} onChange={(v) => set({ date: v })} />
-          <Select label="الوقت" required options={timeOptions} value={i.time} onChange={(v) => set({ time: v })} />
+          <DateField label={t("التاريخ")} required value={i.date} onChange={(v) => set({ date: v })} />
+          <Select label={t("الوقت")} required options={timeOptions} value={i.time} onChange={(v) => set({ time: v })} />
         </FieldRow>
         <FieldRow>
           <Select
-            label="النوع"
+            label={t("النوع")}
             required
             options={incidentTypes}
             value={i.type}
             onChange={(v) => set({ type: v as Incident["type"] })}
           />
           <Select
-            label="الدرجة"
+            label={t("الدرجة")}
             required
             options={severityOptions}
             value={i.severity}
             onChange={(v) => set({ severity: v as Incident["severity"] })}
           />
           <TextField
-            label="المكان"
-            placeholder="الفصل، الحديقة، الحمام…"
+            label={t("المكان")}
+            placeholder={t("الفصل، الحديقة، الحمام…")}
             value={i.location}
             onChange={(e) => set({ location: e.target.value })}
           />
         </FieldRow>
         <TextArea
-          label="ماذا حدث"
+          label={t("ماذا حدث")}
           required
           showCounter
           value={i.description}
@@ -246,7 +250,7 @@ export function IncidentForm() {
           onChange={(e) => set({ description: e.target.value })}
         />
         <TextArea
-          label="الإجراء الذي تم"
+          label={t("الإجراء الذي تم")}
           required
           showCounter
           value={i.actionTaken}
@@ -254,12 +258,12 @@ export function IncidentForm() {
           onChange={(e) => set({ actionTaken: e.target.value })}
         />
         <FieldRow columns={2}>
-          <TextField label="سجّله" value={i.reportedBy} disabled />
-          <TextField label="الشهود" value={i.witnesses} onChange={(e) => set({ witnesses: e.target.value })} />
+          <TextField label={t("سجّله")} value={i.reportedBy} disabled />
+          <TextField label={t("الشهود")} value={i.witnesses} onChange={(e) => set({ witnesses: e.target.value })} />
         </FieldRow>
         <ToggleList
-          label="إبلاغ ولي الأمر الآن"
-          description="يظهر البلاغ في حساب ولي الأمر ليطلع عليه ويوقع"
+          label={t("إبلاغ ولي الأمر الآن")}
+          description={t("يظهر البلاغ في حساب ولي الأمر ليطلع عليه ويوقع")}
           checked={notify}
           onChange={setNotify}
         />
@@ -276,7 +280,12 @@ export function IncidentView() {
   const inc = state.incidents.find((x) => x.id === id);
   const child = inc ? visibleChildren().find((c) => c.id === inc.childId) : undefined;
   if (!inc || !child) {
-    return <EmptyState title="البلاغ غير موجود" actions={<ButtonLink href="/incidents">العودة للحوادث</ButtonLink>} />;
+    return (
+      <EmptyState
+        title={t("البلاغ غير موجود")}
+        actions={<ButtonLink href="/incidents">{t("العودة للحوادث")}</ButtonLink>}
+      />
+    );
   }
   const st = incidentStateChip[incidentState(inc)];
   const isParent = session.role === "parent";
@@ -287,7 +296,7 @@ export function IncidentView() {
         backHref="/incidents"
         start={
           <>
-            <Breadcrumb items={[{ label: "الحوادث والإصابات", href: "/incidents" }, { label: inc.number }]} />
+            <Breadcrumb items={[{ label: t("الحوادث والإصابات"), href: "/incidents" }, { label: inc.number }]} />
             <Status tone={st.tone}>{st.label}</Status>
           </>
         }
@@ -298,19 +307,19 @@ export function IncidentView() {
               icon={<Printer variant="Linear" color="currentColor" />}
               onClick={() => window.print()}
             >
-              طباعة
+              {t("طباعة")}
             </Button>
             {!isParent && can("incidents", "edit") && !inc.parentNotifiedAt && !inc.closed && (
               <Button
                 variant="secondary"
                 onClick={() => dispatch({ type: "notifyIncident", id: inc.id, at: nowIso() })}
               >
-                إبلاغ ولي الأمر
+                {t("إبلاغ ولي الأمر")}
               </Button>
             )}
             {!isParent && can("incidents", "edit") && !inc.closed && (
               <Button variant="secondary" onClick={() => dispatch({ type: "closeIncident", id: inc.id })}>
-                إغلاق البلاغ
+                {t("إغلاق البلاغ")}
               </Button>
             )}
             {isParent && can("incidents", "approve") && inc.parentNotifiedAt && !inc.parentAckAt && (
@@ -318,42 +327,42 @@ export function IncidentView() {
                 icon={<TickCircle variant="Linear" color="currentColor" />}
                 onClick={() => dispatch({ type: "ackIncident", id: inc.id, at: nowIso(), by: displayName })}
               >
-                اطلعت على البلاغ
+                {t("اطلعت على البلاغ")}
               </Button>
             )}
           </>
         }
       />
-      <Section title={`بلاغ ${typeLabel(inc.type)}`}>
+      <Section title={t("بلاغ {0}", typeLabel(inc.type))}>
         <InfoGrid>
-          <InfoItem label="الطفل">
+          <InfoItem label={t("الطفل")}>
             <Link href={routes.child(child.id)}>{child.info.name}</Link>
           </InfoItem>
-          <InfoItem label="الفصل">{roomName(child.info.classId)}</InfoItem>
-          <InfoItem label="التاريخ والوقت">
+          <InfoItem label={t("الفصل")}>{roomName(child.info.classId)}</InfoItem>
+          <InfoItem label={t("التاريخ والوقت")}>
             {fmtDate(inc.date)} – {fmtTime(inc.time)}
           </InfoItem>
-          <InfoItem label="الدرجة">
+          <InfoItem label={t("الدرجة")}>
             <Status tone={severity[inc.severity].tone}>{severity[inc.severity].label}</Status>
           </InfoItem>
-          <InfoItem label="المكان">{inc.location || "—"}</InfoItem>
-          <InfoItem label="سجّله">{inc.reportedBy}</InfoItem>
-          <InfoItem label="الشهود">{inc.witnesses || "—"}</InfoItem>
+          <InfoItem label={t("المكان")}>{inc.location || "—"}</InfoItem>
+          <InfoItem label={t("سجّله")}>{inc.reportedBy}</InfoItem>
+          <InfoItem label={t("الشهود")}>{inc.witnesses || "—"}</InfoItem>
         </InfoGrid>
       </Section>
-      <Section title="التفاصيل">
+      <Section title={t("التفاصيل")}>
         <InfoGrid columns={1}>
-          <InfoItem label="ماذا حدث">{inc.description}</InfoItem>
-          <InfoItem label="الإجراء الذي تم">{inc.actionTaken}</InfoItem>
+          <InfoItem label={t("ماذا حدث")}>{inc.description}</InfoItem>
+          <InfoItem label={t("الإجراء الذي تم")}>{inc.actionTaken}</InfoItem>
         </InfoGrid>
       </Section>
-      <Section title="إبلاغ ولي الأمر">
+      <Section title={t("إبلاغ ولي الأمر")}>
         <InfoGrid>
-          <InfoItem label="تم الإبلاغ">
-            {inc.parentNotifiedAt ? fmtDateTime(inc.parentNotifiedAt) : "لم يتم بعد"}
+          <InfoItem label={t("تم الإبلاغ")}>
+            {inc.parentNotifiedAt ? fmtDateTime(inc.parentNotifiedAt) : t("لم يتم بعد")}
           </InfoItem>
-          <InfoItem label="اطلع ووقّع">
-            {inc.parentAckAt ? `${inc.parentAckBy} · ${fmtDateTime(inc.parentAckAt)}` : "لم يوقع بعد"}
+          <InfoItem label={t("اطلع ووقّع")}>
+            {inc.parentAckAt ? `${inc.parentAckBy} · ${fmtDateTime(inc.parentAckAt)}` : t("لم يوقع بعد")}
           </InfoItem>
         </InfoGrid>
       </Section>

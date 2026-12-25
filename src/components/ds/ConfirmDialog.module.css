@@ -7,7 +7,6 @@
   background: var(--basic-background);
   padding: 0;
   font-family: var(--font-ar);
-  direction: rtl;
 }
 
 .dialog::backdrop {
@@ -83,4 +82,12 @@
 
 .dialog[data-wide] {
   width: 640px;
+}
+
+@media (max-width: 600px) {
+  .dialog,
+  .dialog[data-wide] {
+    width: calc(100vw - 24px);
+    max-width: none;
+  }
 }

@@ -1,3 +1,5 @@
+import { ar } from "@/lib/format";
+import { isEn, t } from "@/lib/i18n";
 import styles from "./LineChart.module.css";
 
 /**
@@ -9,7 +11,7 @@ export function LineChart({
   labels,
   max = 100,
   ticks = [0, 20, 40, 60, 80, 100],
-  formatTick = (v: number) => `${v.toLocaleString("ar-EG")}٪`,
+  formatTick = (v: number) => t("{0}٪", ar(v)),
   ariaLabel,
 }: {
   points: number[];
@@ -23,7 +25,9 @@ export function LineChart({
   const h = 180;
   const n = points.length;
   // RTL: first month on the right.
-  const x = (i: number) => w - (i * w) / Math.max(1, n - 1);
+  // RTL: first month on the right; LTR: on the left.
+  const step = (i: number) => (i * w) / Math.max(1, n - 1);
+  const x = (i: number) => (isEn() ? step(i) : w - step(i));
   const y = (v: number) => h - (v / max) * h;
   const line = points.map((p, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(p).toFixed(1)}`).join(" ");
   const area = `${line} L${x(n - 1)},${h} L${x(0)},${h} Z`;

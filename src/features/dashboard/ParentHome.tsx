@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { ArrowLeft2, Messages2, Wallet2 } from "iconsax-react";
 import { ButtonLink } from "@/components/ds/Button";
 import { EmptyState } from "@/components/ds/EmptyState";
@@ -29,7 +31,10 @@ export function ParentHome() {
 
   if (kids.length === 0) {
     return (
-      <EmptyState title="لا يوجد أطفال مرتبطين بحسابك" description="تواصل مع إدارة الحضانة لربط رقم هاتفك بملف طفلك." />
+      <EmptyState
+        title={t("لا يوجد أطفال مرتبطين بحسابك")}
+        description={t("تواصل مع إدارة الحضانة لربط رقم هاتفك بملف طفلك.")}
+      />
     );
   }
 
@@ -46,30 +51,32 @@ export function ParentHome() {
     <>
       <div className={l.meta}>
         <p className={l.metaText}>
-          أهلًا {displayName}، هذا يوم {kids.length === 1 ? kids[0].info.name.split(" ")[0] : "أطفالك"} في الحضانة
+          {kids.length === 1
+            ? t("أهلًا {0}، هذا يوم {1} في الحضانة", displayName, kids[0].info.name.split(" ")[0])
+            : t("أهلًا {0}، هذا يوم أطفالك في الحضانة", displayName)}
         </p>
       </div>
 
       <StatisticRow>
         <StatisticCard
-          title="رسائل جديدة"
+          title={t("رسائل جديدة")}
           value={ar(unreadFor(state.messages, ids, "parent"))}
-          footer="من المعلمات والإدارة"
+          footer={t("من المعلمات والإدارة")}
         />
-        <StatisticCard title="إعلانات جديدة" value={ar(unreadNews)} footer="من الحضانة" />
-        <StatisticCard title="بلاغات بانتظار توقيعك" value={ar(toSign.length)} footer="حوادث وإصابات" />
-        <StatisticCard title="المبلغ المستحق" value={egp(due)} footer="كل الفواتير المفتوحة" />
+        <StatisticCard title={t("إعلانات جديدة")} value={ar(unreadNews)} footer={t("من الحضانة")} />
+        <StatisticCard title={t("بلاغات بانتظار توقيعك")} value={ar(toSign.length)} footer={t("حوادث وإصابات")} />
+        <StatisticCard title={t("المبلغ المستحق")} value={egp(due)} footer={t("كل الفواتير المفتوحة")} />
       </StatisticRow>
 
       {toSign.length > 0 && (
-        <Section title="بانتظار توقيعك">
+        <Section title={t("بانتظار توقيعك")}>
           <InfoGrid>
             {toSign.map((i) => (
               <InfoItem key={i.id} label={`${fmtDate(i.date)} – ${fmtTime(i.time)}`}>
                 <span className={l.group}>
                   {typeLabel(i.type)}: {i.description.slice(0, 60)}
                   <ButtonLink href={routes.incident(i.id)} variant="tertiary" size="medium">
-                    عرض وتوقيع
+                    {t("عرض وتوقيع")}
                   </ButtonLink>
                 </span>
               </InfoItem>
@@ -83,24 +90,24 @@ export function ParentHome() {
       ))}
 
       <Section
-        title="آخر الإعلانات"
+        title={t("آخر الإعلانات")}
         actions={
           <ButtonLink
             href="/messages/announcements"
             variant="tertiary"
-            icon={<ArrowLeft2 variant="Linear" color="currentColor" />}
+            icon={<ArrowLeft2 variant="Linear" color="currentColor" className="dirIcon" />}
             iconPosition="end"
           >
-            كل الإعلانات
+            {t("كل الإعلانات")}
           </ButtonLink>
         }
       >
         {news.length === 0 ? (
-          <p className={l.metaText}>لا توجد إعلانات</p>
+          <p className={l.metaText}>{t("لا توجد إعلانات")}</p>
         ) : (
           <InfoGrid columns={1}>
             {news.slice(0, 3).map((a) => (
-              <InfoItem key={a.id} label={`${fmtDateTime(a.at)}${a.readBy.includes(phone) ? "" : " · جديد"}`}>
+              <InfoItem key={a.id} label={t("{0}{1}", fmtDateTime(a.at), a.readBy.includes(phone) ? "" : t(" · جديد"))}>
                 <strong>{a.title}</strong> · {a.body}
               </InfoItem>
             ))}
@@ -125,17 +132,22 @@ function ChildDay({ child, today }: { child: Child; today: string }) {
     .sort((a, b) => a.period.localeCompare(b.period));
 
   const status = rec?.departure
-    ? { label: "انصرف", tone: "cancelled" as const }
+    ? { label: t("انصرف"), tone: "cancelled" as const }
     : rec?.arrival
-      ? { label: "في الحضانة الآن", tone: "success" as const }
+      ? { label: t("في الحضانة الآن"), tone: "success" as const }
       : rec
         ? attendanceStatus[rec.status]
-        : { label: "لم يصل بعد", tone: "default" as const };
+        : { label: t("لم يصل بعد"), tone: "default" as const };
 
   return (
     <Section
       title={child.info.name}
-      subheading={`فصل ${roomName(child.info.classId)} · ${ageLabel(child.info.birthDate)} · المعلمة: ${teacherOf(child.info.classId)}`}
+      subheading={t(
+        "فصل {0} · {1} · المعلمة: {2}",
+        roomName(child.info.classId),
+        ageLabel(child.info.birthDate),
+        teacherOf(child.info.classId),
+      )}
       actions={
         <>
           <ButtonLink
@@ -144,39 +156,39 @@ function ChildDay({ child, today }: { child: Child; today: string }) {
             size="medium"
             icon={<Messages2 variant="Linear" color="currentColor" />}
           >
-            مراسلة المعلمة
+            {t("مراسلة المعلمة")}
           </ButtonLink>
           <ButtonLink href={`/requests/new?type=absence&child=${child.id}`} variant="tertiary" size="medium">
-            طلب إذن غياب
+            {t("طلب إذن غياب")}
           </ButtonLink>
         </>
       }
     >
       <InfoGrid columns={4}>
-        <InfoItem label="الحالة اليوم">
+        <InfoItem label={t("الحالة اليوم")}>
           <Status tone={status.tone}>{status.label}</Status>
         </InfoItem>
-        <InfoItem label="الوصول">
-          {rec?.arrival ? `${fmtTime(rec.arrival)}${rec.arrivedBy ? ` مع ${rec.arrivedBy}` : ""}` : "—"}
+        <InfoItem label={t("الوصول")}>
+          {rec?.arrival ? t("{0}{1}", fmtTime(rec.arrival), rec.arrivedBy ? t(" مع {0}", rec.arrivedBy) : "") : "—"}
         </InfoItem>
-        <InfoItem label="الانصراف">
-          {rec?.departure ? `${fmtTime(rec.departure)} مع ${rec.pickedUpBy ?? "—"}` : "—"}
+        <InfoItem label={t("الانصراف")}>
+          {rec?.departure ? t("{0} مع {1}", fmtTime(rec.departure), rec.pickedUpBy ?? "—") : "—"}
         </InfoItem>
-        <InfoItem label="الأدوية اليوم">
+        <InfoItem label={t("الأدوية اليوم")}>
           {plans.length === 0
-            ? "لا يوجد"
+            ? t("لا يوجد")
             : plans
                 .map((p) => {
                   const given = doses.filter((d) => d.planId === p.id && d.status === "given").length;
-                  return `${p.name}: ${ar(given)} من ${ar(p.times.length)}`;
+                  return t("{0}: {1} من {2}", p.name, ar(given), ar(p.times.length));
                 })
-                .join("، ")}
+                .join(t("، "))}
         </InfoItem>
       </InfoGrid>
 
       <InfoGrid>
         {logs.length === 0 ? (
-          <InfoItem label="اليوميات">لم تسجل المعلمة يوميات اليوم بعد</InfoItem>
+          <InfoItem label={t("اليوميات")}>{t("لم تسجل المعلمة يوميات اليوم بعد")}</InfoItem>
         ) : (
           logs.map((x) => (
             <InfoItem key={x.id} label={fmtTime(x.time)}>
@@ -192,9 +204,9 @@ function ChildDay({ child, today }: { child: Child; today: string }) {
           {invoices.map((i) => {
             const s = invoiceStatusChip[invoiceStatus(i, today)];
             return (
-              <InfoItem key={i.id} label={`فاتورة ${periodLabel(i.period)}`}>
+              <InfoItem key={i.id} label={t("فاتورة {0}", periodLabel(i.period))}>
                 <span className={l.group}>
-                  {egp(invoiceBalance(i))} مستحق حتى {fmtDate(i.dueDate)}
+                  {egp(invoiceBalance(i))} {t("مستحق حتى")} {fmtDate(i.dueDate)}
                   <Status tone={s.tone}>{s.label}</Status>
                   <ButtonLink
                     href={routes.invoice(i.id)}
@@ -202,7 +214,7 @@ function ChildDay({ child, today }: { child: Child; today: string }) {
                     size="medium"
                     icon={<Wallet2 variant="Linear" color="currentColor" />}
                   >
-                    عرض
+                    {t("عرض")}
                   </ButtonLink>
                 </span>
               </InfoItem>

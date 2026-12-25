@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { DocumentText, Export, Moneys, SearchNormal1 } from "iconsax-react";
 import { useState } from "react";
 import { Button } from "@/components/ds/Button";
@@ -66,7 +68,16 @@ export function InvoicesList({ mode = "all" }: { mode?: "all" | "overdue" }) {
   const exportCsv = () =>
     downloadCsv(
       `invoices-${period}.csv`,
-      ["رقم الفاتورة", "الطفل", "الفترة", "الإجمالي", "المدفوع", "المتبقي", "الحالة", "تاريخ الاستحقاق"],
+      [
+        t("رقم الفاتورة"),
+        t("الطفل"),
+        t("الفترة"),
+        t("الإجمالي"),
+        t("المدفوع"),
+        t("المتبقي"),
+        t("الحالة"),
+        t("تاريخ الاستحقاق"),
+      ],
       rows.map((i) => [
         i.number,
         childName(i.childId),
@@ -85,15 +96,15 @@ export function InvoicesList({ mode = "all" }: { mode?: "all" | "overdue" }) {
         <div className={l.filters}>
           <TextField
             frameClassName={l.w328}
-            placeholder="ابحث باسم الطفل أو رقم الفاتورة"
+            placeholder={t("ابحث باسم الطفل أو رقم الفاتورة")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             endIcon={<SearchNormal1 variant="Linear" color="currentColor" />}
-            aria-label="بحث"
+            aria-label={t("بحث")}
           />
           <Select
             options={[
-              { value: "all", label: "كل الفترات" },
+              { value: "all", label: t("كل الفترات") },
               ...periods.map((p) => ({ value: p, label: periodLabel(p) })),
             ]}
             value={period}
@@ -102,7 +113,7 @@ export function InvoicesList({ mode = "all" }: { mode?: "all" | "overdue" }) {
           />
           <Select
             options={[
-              { value: "all", label: "كل الحالات" },
+              { value: "all", label: t("كل الحالات") },
               ...Object.entries(invoiceStatusChip).map(([value, s]) => ({ value, label: s.label })),
             ]}
             value={status}
@@ -112,11 +123,11 @@ export function InvoicesList({ mode = "all" }: { mode?: "all" | "overdue" }) {
         </div>
         <div className={l.group}>
           <Button variant="secondary" icon={<Export variant="Linear" color="currentColor" />} onClick={exportCsv}>
-            تصدير
+            {t("تصدير")}
           </Button>
           {can("billing", "add") && (
             <Button icon={<DocumentText variant="Linear" color="currentColor" />} onClick={() => setIssuing(true)}>
-              إصدار فواتير الشهر
+              {t("إصدار فواتير الشهر")}
             </Button>
           )}
         </div>
@@ -124,18 +135,22 @@ export function InvoicesList({ mode = "all" }: { mode?: "all" | "overdue" }) {
 
       <StatisticRow>
         <StatisticCard
-          title="إجمالي الفواتير"
+          title={t("إجمالي الفواتير")}
           value={egp(billed)}
-          footer={`${ar(inPeriod.length)} فاتورة${period === "all" ? "" : ` · ${periodLabel(period)}`}`}
+          footer={t("{0} فاتورة{1}", ar(inPeriod.length), period === "all" ? "" : ` · ${periodLabel(period)}`)}
         />
         <StatisticCard
-          title="المحصّل"
+          title={t("المحصّل")}
           value={egp(collected)}
-          footer={billed ? `${ar(Math.round((collected / billed) * 100))}٪ من الإجمالي` : "—"}
+          footer={billed ? t("{0}٪ من الإجمالي", ar(Math.round((collected / billed) * 100))) : "—"}
         />
-        <StatisticCard title="المتبقي" value={egp(Math.max(0, billed - collected))} footer="غير مدفوع أو جزئي" />
         <StatisticCard
-          title="فواتير متأخرة"
+          title={t("المتبقي")}
+          value={egp(Math.max(0, billed - collected))}
+          footer={t("غير مدفوع أو جزئي")}
+        />
+        <StatisticCard
+          title={t("فواتير متأخرة")}
           value={ar(overdue.length)}
           footer={egp(overdue.reduce((s, i) => s + invoiceBalance(i), 0))}
         />
@@ -144,17 +159,17 @@ export function InvoicesList({ mode = "all" }: { mode?: "all" | "overdue" }) {
       <DataTable<Invoice>
         rows={rows}
         rowKey={(i) => i.id}
-        empty={mode === "overdue" ? "لا توجد فواتير متأخرة" : "لا توجد فواتير مطابقة"}
+        empty={mode === "overdue" ? t("لا توجد فواتير متأخرة") : t("لا توجد فواتير مطابقة")}
         columns={[
-          { key: "num", header: "رقم الفاتورة", width: 170, render: (i) => i.number },
-          { key: "child", header: "الطفل", render: (i) => childName(i.childId) },
-          { key: "period", header: "الفترة", width: 130, render: (i) => i.periodLabel },
-          { key: "total", header: "الإجمالي", render: (i) => egp(invoiceTotal(i)) },
-          { key: "balance", header: "المتبقي", render: (i) => egp(invoiceBalance(i)) },
-          { key: "due", header: "الاستحقاق", width: 120, render: (i) => fmtDate(i.dueDate) },
+          { key: "num", header: t("رقم الفاتورة"), width: 170, render: (i) => i.number },
+          { key: "child", header: t("الطفل"), render: (i) => childName(i.childId) },
+          { key: "period", header: t("الفترة"), width: 130, render: (i) => i.periodLabel },
+          { key: "total", header: t("الإجمالي"), render: (i) => egp(invoiceTotal(i)) },
+          { key: "balance", header: t("المتبقي"), render: (i) => egp(invoiceBalance(i)) },
+          { key: "due", header: t("الاستحقاق"), width: 120, render: (i) => fmtDate(i.dueDate) },
           {
             key: "status",
-            header: "الحالة",
+            header: t("الحالة"),
             align: "center",
             render: (i) => {
               const s = invoiceStatusChip[invoiceStatus(i, today)];
@@ -163,7 +178,7 @@ export function InvoicesList({ mode = "all" }: { mode?: "all" | "overdue" }) {
           },
           {
             key: "actions",
-            header: "الاجراءات",
+            header: t("الاجراءات"),
             align: "center",
             width: 200,
             render: (i) => (
@@ -176,7 +191,7 @@ export function InvoicesList({ mode = "all" }: { mode?: "all" | "overdue" }) {
                     icon={<Moneys variant="Linear" color="currentColor" />}
                     onClick={() => setPaying(i)}
                   >
-                    تحصيل
+                    {t("تحصيل")}
                   </Button>
                 )}
               </span>
@@ -220,26 +235,30 @@ function IssueDialog({
   return (
     <FormDialog
       open={open}
-      title="إصدار فواتير الشهر"
-      confirmLabel={draft.length ? `إصدار ${ar(draft.length)} فاتورة` : "لا توجد فواتير جديدة"}
+      title={t("إصدار فواتير الشهر")}
+      confirmLabel={draft.length ? t("إصدار {0} فاتورة", ar(draft.length)) : t("لا توجد فواتير جديدة")}
       confirmDisabled={!draft.length}
       onClose={onClose}
       onConfirm={() => onIssue(draft, period)}
     >
       <Select
-        label="الشهر"
+        label={t("الشهر")}
         required
         options={options.map((p) => ({ value: p, label: periodLabel(p) }))}
         value={period}
         onChange={setPeriod}
       />
       <InfoGrid columns={2}>
-        <InfoItem label="عدد الفواتير">{ar(draft.length)} طفل نشط</InfoItem>
-        <InfoItem label="الإجمالي">{egp(total)}</InfoItem>
-        <InfoItem label="خصم الأخوة">{ar(discounts)} فاتورة</InfoItem>
-        <InfoItem label="تاريخ الاستحقاق">{draft[0] ? fmtDate(draft[0].dueDate) : "—"}</InfoItem>
+        <InfoItem label={t("عدد الفواتير")}>
+          {ar(draft.length)} {t("طفل نشط")}
+        </InfoItem>
+        <InfoItem label={t("الإجمالي")}>{egp(total)}</InfoItem>
+        <InfoItem label={t("خصم الأخوة")}>
+          {ar(discounts)} {t("فاتورة")}
+        </InfoItem>
+        <InfoItem label={t("تاريخ الاستحقاق")}>{draft[0] ? fmtDate(draft[0].dueDate) : "—"}</InfoItem>
       </InfoGrid>
-      <Status tone="info">الأطفال الذين لهم فاتورة لنفس الشهر لا تصدر لهم فاتورة جديدة</Status>
+      <Status tone="info">{t("الأطفال الذين لهم فاتورة لنفس الشهر لا تصدر لهم فاتورة جديدة")}</Status>
     </FormDialog>
   );
 }

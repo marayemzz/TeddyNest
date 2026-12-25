@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { Add, SearchNormal1, Send2, Trash } from "iconsax-react";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ds/Button";
@@ -58,7 +60,9 @@ export function Conversations() {
   }, [selectedId, unreadHere, reader, dispatch]);
 
   if (threads.length === 0) {
-    return <EmptyState title="لا توجد محادثات" description="تظهر هنا المحادثات مع أولياء أمور الأطفال المسجلين." />;
+    return (
+      <EmptyState title={t("لا توجد محادثات")} description={t("تظهر هنا المحادثات مع أولياء أمور الأطفال المسجلين.")} />
+    );
   }
 
   const send = () => {
@@ -85,42 +89,42 @@ export function Conversations() {
     <>
       {!isParent && (
         <StatisticRow>
-          <StatisticCard title="رسائل غير مقروءة" value={ar(totalUnread)} footer="من أولياء الأمور" />
+          <StatisticCard title={t("رسائل غير مقروءة")} value={ar(totalUnread)} footer={t("من أولياء الأمور")} />
           <StatisticCard
-            title="محادثات اليوم"
+            title={t("محادثات اليوم")}
             value={ar(threads.filter((t) => t.last?.at.startsWith(todayIso())).length)}
             footer={fmtDate(todayIso())}
           />
           <StatisticCard
-            title="أسر بدون رد"
+            title={t("أسر بدون رد")}
             value={ar(threads.filter((t) => t.last?.from === "parent").length)}
-            footer="آخر رسالة من ولي الأمر"
+            footer={t("آخر رسالة من ولي الأمر")}
           />
         </StatisticRow>
       )}
 
       <div className={styles.split}>
-        <Section className={styles.list} title={isParent ? "أطفالي" : "المحادثات"}>
+        <Section className={styles.list} title={isParent ? t("أطفالي") : t("المحادثات")}>
           {!isParent && (
             <TextField
-              placeholder="ابحث باسم الطفل"
+              placeholder={t("ابحث باسم الطفل")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               endIcon={<SearchNormal1 variant="Linear" color="currentColor" />}
-              aria-label="بحث"
+              aria-label={t("بحث")}
             />
           )}
           <div className={styles.items}>
-            {shown.map((t) => (
+            {shown.map((th) => (
               <ConversationItem
-                key={t.child.id}
-                title={t.child.info.name}
-                subtitle={isParent ? `فصل ${roomName(t.child.info.classId)}` : roomName(t.child.info.classId)}
-                preview={t.last ? t.last.text : "لا توجد رسائل بعد"}
-                time={t.last ? when(t.last.at) : ""}
-                unread={t.unread > 0 ? <Status tone="info">{ar(t.unread)}</Status> : undefined}
-                selected={t.child.id === selectedId}
-                onClick={() => setPicked(t.child.id)}
+                key={th.child.id}
+                title={th.child.info.name}
+                subtitle={isParent ? t("فصل {0}", roomName(th.child.info.classId)) : roomName(th.child.info.classId)}
+                preview={th.last ? th.last.text : t("لا توجد رسائل بعد")}
+                time={th.last ? when(th.last.at) : ""}
+                unread={th.unread > 0 ? <Status tone="info">{ar(th.unread)}</Status> : undefined}
+                selected={th.child.id === selectedId}
+                onClick={() => setPicked(th.child.id)}
               />
             ))}
           </div>
@@ -129,10 +133,10 @@ export function Conversations() {
         {selected && (
           <Section
             className={styles.thread}
-            title={isParent ? `فصل ${roomName(selected.info.classId)}` : selected.info.name}
+            title={isParent ? t("فصل {0}", roomName(selected.info.classId)) : selected.info.name}
             subheading={
               isParent
-                ? `المعلمة: ${teacherOf(selected.info.classId)}`
+                ? t("المعلمة: {0}", teacherOf(selected.info.classId))
                 : `${guardian?.name ?? "—"} (${guardian?.relation ?? ""}) · ${ar(guardian?.phone ?? "")}`
             }
           >
@@ -141,7 +145,7 @@ export function Conversations() {
                 can("messages", "add") ? (
                   <>
                     <TextField
-                      placeholder={isParent ? "اكتب رسالتك للمعلمة" : "اكتب رسالتك لولي الأمر"}
+                      placeholder={isParent ? t("اكتب رسالتك للمعلمة") : t("اكتب رسالتك لولي الأمر")}
                       value={draft}
                       onChange={(e) => setDraft(e.target.value)}
                       onKeyDown={(e) => {
@@ -150,21 +154,21 @@ export function Conversations() {
                           send();
                         }
                       }}
-                      aria-label="الرسالة"
+                      aria-label={t("الرسالة")}
                     />
                     <Button
                       onClick={send}
                       disabled={!draft.trim()}
                       icon={<Send2 variant="Linear" color="currentColor" />}
                     >
-                      إرسال
+                      {t("إرسال")}
                     </Button>
                   </>
                 ) : undefined
               }
             >
               {msgs.length === 0 ? (
-                <p className={styles.hint}>لا توجد رسائل بعد. ابدأ المحادثة من هنا.</p>
+                <p className={styles.hint}>{t("لا توجد رسائل بعد. ابدأ المحادثة من هنا.")}</p>
               ) : (
                 msgs.map((m) => (
                   <MessageBubble key={m.id} mine={m.from === reader} author={m.author} time={fmtDateTime(m.at)}>
@@ -205,7 +209,7 @@ export function Announcements() {
 
   if (isParent) {
     if (list.length === 0)
-      return <EmptyState title="لا توجد إعلانات" description="تظهر هنا إعلانات الحضانة وفصل طفلك." />;
+      return <EmptyState title={t("لا توجد إعلانات")} description={t("تظهر هنا إعلانات الحضانة وفصل طفلك.")} />;
     return (
       <div className={l.stack}>
         {list.map((a) => (
@@ -213,7 +217,7 @@ export function Announcements() {
             key={a.id}
             title={a.title}
             subheading={`${fmtDateTime(a.at)} · ${audienceLabel(a.audience, state)} · ${a.by}`}
-            actions={seen.has(a.id) ? <Status tone="info">جديد</Status> : undefined}
+            actions={seen.has(a.id) ? <Status tone="info">{t("جديد")}</Status> : undefined}
           >
             <p className={styles.body}>{a.body}</p>
           </Section>
@@ -229,7 +233,7 @@ export function Announcements() {
         {can("messages", "add") && (
           <div className={l.group}>
             <Button icon={<Add variant="Linear" color="currentColor" />} onClick={() => setOpen(true)}>
-              إعلان جديد
+              {t("إعلان جديد")}
             </Button>
           </div>
         )}
@@ -238,29 +242,29 @@ export function Announcements() {
       <DataTable<Announcement>
         rows={list}
         rowKey={(a) => a.id}
-        empty="لا توجد إعلانات بعد"
+        empty={t("لا توجد إعلانات بعد")}
         columns={[
-          { key: "title", header: "الإعلان", render: (a) => a.title },
-          { key: "aud", header: "موجه إلى", render: (a) => audienceLabel(a.audience, state) },
-          { key: "at", header: "التاريخ", render: (a) => fmtDateTime(a.at) },
-          { key: "by", header: "بواسطة", render: (a) => a.by },
+          { key: "title", header: t("الإعلان"), render: (a) => a.title },
+          { key: "aud", header: t("موجه إلى"), render: (a) => audienceLabel(a.audience, state) },
+          { key: "at", header: t("التاريخ"), render: (a) => fmtDateTime(a.at) },
+          { key: "by", header: t("بواسطة"), render: (a) => a.by },
           {
             key: "read",
-            header: "قرأه",
+            header: t("قرأه"),
             align: "center",
             render: (a) => {
               const families = audienceFamilies(a, state.children);
               const read = families.filter((p) => a.readBy.includes(p)).length;
               return (
                 <Status tone={read === families.length && read > 0 ? "success" : "pending"}>
-                  {`${ar(read)} من ${ar(families.length)} أسرة`}
+                  {t("{0} من {1} أسرة", ar(read), ar(families.length))}
                 </Status>
               );
             },
           },
           {
             key: "actions",
-            header: "الاجراءات",
+            header: t("الاجراءات"),
             align: "center",
             width: 110,
             render: (a) =>
@@ -268,8 +272,8 @@ export function Announcements() {
                 <Button
                   variant="tertiary"
                   iconOnly
-                  aria-label="حذف"
-                  title="حذف"
+                  aria-label={t("حذف")}
+                  title={t("حذف")}
                   icon={<Trash variant="Linear" color="currentColor" />}
                   onClick={() => setRemoving(a)}
                 />
@@ -296,9 +300,9 @@ export function Announcements() {
 
       <ConfirmDialog
         open={!!removing}
-        title="حذف الإعلان"
-        message={`هل تريد حذف إعلان «${removing?.title ?? ""}»؟ لن يظهر لأولياء الأمور بعد ذلك.`}
-        confirmLabel="حذف"
+        title={t("حذف الإعلان")}
+        message={t("هل تريد حذف إعلان «{0}»؟ لن يظهر لأولياء الأمور بعد ذلك.", removing?.title ?? "")}
+        confirmLabel={t("حذف")}
         onConfirm={() => {
           if (removing) dispatch({ type: "removeAnnouncement", id: removing.id });
           setRemoving(null);
@@ -334,17 +338,17 @@ function NewAnnouncement({
     ...(roomsOnly
       ? []
       : [
-          { value: "all", label: "كل أولياء الأمور" },
-          { value: "branch", label: "فرع" },
+          { value: "all", label: t("كل أولياء الأمور") },
+          { value: "branch", label: t("فرع") },
         ]),
-    { value: "room", label: "فصل" },
+    { value: "room", label: t("فصل") },
   ];
   const targetOptions =
     kind === "branch" ? branchOptions : (roomsOnly ? rooms : state.rooms).map((r) => ({ value: r.id, label: r.name }));
   const errors = {
-    title: !title.trim() ? "اكتب عنوان الإعلان" : undefined,
-    body: !body.trim() ? "اكتب نص الإعلان" : undefined,
-    target: kind !== "all" && !target ? (kind === "branch" ? "اختر الفرع" : "اختر الفصل") : undefined,
+    title: !title.trim() ? t("اكتب عنوان الإعلان") : undefined,
+    body: !body.trim() ? t("اكتب نص الإعلان") : undefined,
+    target: kind !== "all" && !target ? (kind === "branch" ? t("اختر الفرع") : t("اختر الفصل")) : undefined,
   };
   const err = (k: keyof typeof errors) => (tried ? errors[k] : undefined);
 
@@ -358,8 +362,8 @@ function NewAnnouncement({
   return (
     <FormDialog
       open={open}
-      title="إعلان جديد"
-      confirmLabel="نشر الإعلان"
+      title={t("إعلان جديد")}
+      confirmLabel={t("نشر الإعلان")}
       wide
       onClose={() => {
         reset();
@@ -375,7 +379,7 @@ function NewAnnouncement({
       }}
     >
       <TextField
-        label="العنوان"
+        label={t("العنوان")}
         required
         value={title}
         onChange={(e) => setTitle(e.target.value)}
@@ -383,7 +387,7 @@ function NewAnnouncement({
       />
       <FieldRow columns={2}>
         <Select
-          label="موجه إلى"
+          label={t("موجه إلى")}
           required
           options={kindOptions}
           value={kind}
@@ -394,7 +398,7 @@ function NewAnnouncement({
         />
         {kind !== "all" && (
           <Select
-            label={kind === "branch" ? "الفرع" : "الفصل"}
+            label={kind === "branch" ? t("الفرع") : t("الفصل")}
             required
             options={targetOptions}
             value={target}
@@ -404,7 +408,7 @@ function NewAnnouncement({
         )}
       </FieldRow>
       <TextArea
-        label="نص الإعلان"
+        label={t("نص الإعلان")}
         required
         showCounter
         value={body}

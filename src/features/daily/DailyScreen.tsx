@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { TickCircle, Trash } from "iconsax-react";
 import { useState } from "react";
 import { Button } from "@/components/ds/Button";
@@ -22,11 +24,35 @@ import styles from "./Daily.module.css";
 type Draft = { value: string; note: string };
 
 const valueOptions: Record<LogKind, { label: string; options?: typeof amountOptions }> = {
-  meal: { label: "الكمية", options: amountOptions },
-  nap: { label: "استيقظ الساعة", options: timeOptions },
-  diaper: { label: "النوع", options: diaperOptions },
-  mood: { label: "المزاج", options: moodOptions },
-  note: { label: "الملاحظة" },
+  meal: {
+    get label() {
+      return t("الكمية");
+    },
+    options: amountOptions,
+  },
+  nap: {
+    get label() {
+      return t("استيقظ الساعة");
+    },
+    options: timeOptions,
+  },
+  diaper: {
+    get label() {
+      return t("النوع");
+    },
+    options: diaperOptions,
+  },
+  mood: {
+    get label() {
+      return t("المزاج");
+    },
+    options: moodOptions,
+  },
+  note: {
+    get label() {
+      return t("الملاحظة");
+    },
+  },
 };
 
 /**
@@ -103,7 +129,7 @@ export function DailyScreen() {
       <div className={l.toolbar}>
         <div className={l.filters}>
           <Select
-            options={visibleRooms.map((r) => ({ value: r.id, label: `فصل ${r.name}` }))}
+            options={visibleRooms.map((r) => ({ value: r.id, label: t("فصل {0}", r.name) }))}
             value={room}
             onChange={(v) => {
               setRoom(v);
@@ -116,29 +142,37 @@ export function DailyScreen() {
       </div>
 
       <StatisticRow>
-        <StatisticCard title="وجبات مسجلة" value={ar(count("meal"))} footer={`لـ ${ar(kids.length)} أطفال`} />
-        <StatisticCard title="فترات نوم" value={ar(count("nap"))} footer="القيلولة" />
-        <StatisticCard title="الحمام والحفاض" value={ar(count("diaper"))} footer="مرات التسجيل" />
-        <StatisticCard title="ملاحظات للأهل" value={ar(count("note") + count("mood"))} footer="المزاج والملاحظات" />
+        <StatisticCard title={t("وجبات مسجلة")} value={ar(count("meal"))} footer={t("لـ {0} أطفال", ar(kids.length))} />
+        <StatisticCard title={t("فترات نوم")} value={ar(count("nap"))} footer={t("القيلولة")} />
+        <StatisticCard title={t("الحمام والحفاض")} value={ar(count("diaper"))} footer={t("مرات التسجيل")} />
+        <StatisticCard
+          title={t("ملاحظات للأهل")}
+          value={ar(count("note") + count("mood"))}
+          footer={t("المزاج والملاحظات")}
+        />
       </StatisticRow>
 
       {canAdd && (
         <Section
-          title="تسجيل جماعي"
-          subheading="اختر النوع والوقت، طبّق قيمة واحدة على الكل، ثم عدّل الاستثناءات"
+          title={t("تسجيل جماعي")}
+          subheading={t("اختر النوع والوقت، طبّق قيمة واحدة على الكل، ثم عدّل الاستثناءات")}
           actions={
             <Button
               icon={<TickCircle variant="Linear" color="currentColor" />}
               disabled={!pending.length}
               onClick={save}
             >
-              {pending.length ? `حفظ ${ar(pending.length)} سجل` : saved ? `تم حفظ ${ar(saved)} سجل` : "حفظ"}
+              {pending.length
+                ? t("حفظ {0} سجل", ar(pending.length))
+                : saved
+                  ? t("تم حفظ {0} سجل", ar(saved))
+                  : t("حفظ")}
             </Button>
           }
         >
           <div className={l.filters}>
             <Select
-              label="النوع"
+              label={t("النوع")}
               options={logKinds}
               value={kind}
               onChange={(v) => {
@@ -148,10 +182,10 @@ export function DailyScreen() {
               className={styles.wide}
             />
             {kind === "meal" && (
-              <Select label="الوجبة" options={mealOptions} value={meal} onChange={setMeal} className={l.w150} />
+              <Select label={t("الوجبة")} options={mealOptions} value={meal} onChange={setMeal} className={l.w150} />
             )}
             <Select
-              label={kind === "nap" ? "نام الساعة" : "الوقت"}
+              label={kind === "nap" ? t("نام الساعة") : t("الوقت")}
               options={timeOptions}
               value={time}
               onChange={setTime}
@@ -159,8 +193,8 @@ export function DailyScreen() {
             />
             {opts.options && (
               <Select
-                label="تطبيق على الكل"
-                placeholder="اختر"
+                label={t("تطبيق على الكل")}
+                placeholder={t("اختر")}
                 options={opts.options}
                 value=""
                 onChange={applyAll}
@@ -171,17 +205,19 @@ export function DailyScreen() {
           <DataTable<Child>
             rows={kids}
             rowKey={(c) => c.id}
-            empty="لا يوجد أطفال في هذا الفصل"
+            empty={t("لا يوجد أطفال في هذا الفصل")}
             columns={[
               {
                 key: "name",
-                header: "اسم الطفل",
+                header: t("اسم الطفل"),
                 render: (c) => (
                   <span className={styles.inline}>
                     {c.info.name}
-                    {!here(c) && <Status tone="cancelled">لم يصل</Status>}
+                    {!here(c) && <Status tone="cancelled">{t("لم يصل")}</Status>}
                     {kind === "meal" && c.health.allergies && (
-                      <Status tone="warning">حساسية: {c.health.allergies}</Status>
+                      <Status tone="warning">
+                        {t("حساسية:")} {c.health.allergies}
+                      </Status>
                     )}
                   </span>
                 ),
@@ -206,10 +242,10 @@ export function DailyScreen() {
                 : []),
               {
                 key: "note",
-                header: kind === "note" ? "الملاحظة للأهل" : "ملاحظة (اختياري)",
+                header: kind === "note" ? t("الملاحظة للأهل") : t("ملاحظة (اختياري)"),
                 render: (c) => (
                   <TextField
-                    aria-label={`ملاحظة ${c.info.name}`}
+                    aria-label={t("ملاحظة {0}", c.info.name)}
                     disabled={!here(c)}
                     value={draft[c.id]?.note ?? ""}
                     onChange={(e) => setRow(c.id, { note: e.target.value })}
@@ -221,21 +257,21 @@ export function DailyScreen() {
         </Section>
       )}
 
-      <Section title="سجل اليوم" subheading="يظهر لولي الأمر في ملف طفله">
+      <Section title={t("سجل اليوم")} subheading={t("يظهر لولي الأمر في ملف طفله")}>
         <DataTable<DailyLog>
           rows={logs}
           rowKey={(x) => x.id}
-          empty="لا توجد سجلات لهذا اليوم"
+          empty={t("لا توجد سجلات لهذا اليوم")}
           columns={[
-            { key: "time", header: "الوقت", width: 110, render: (x) => fmtTime(x.time) },
-            { key: "child", header: "الطفل", render: (x) => childName(x.childId) },
-            { key: "kind", header: "النوع", width: 150, render: (x) => kindLabel(x.kind) },
+            { key: "time", header: t("الوقت"), width: 110, render: (x) => fmtTime(x.time) },
+            { key: "child", header: t("الطفل"), render: (x) => childName(x.childId) },
+            { key: "kind", header: t("النوع"), width: 150, render: (x) => kindLabel(x.kind) },
             {
               key: "text",
-              header: "التفاصيل",
+              header: t("التفاصيل"),
               render: (x) => (x.kind !== "note" && x.note ? `${logText(x)} · ${x.note}` : logText(x)),
             },
-            { key: "by", header: "بواسطة", render: (x) => x.by },
+            { key: "by", header: t("بواسطة"), render: (x) => x.by },
             ...(canEdit
               ? [
                   {
@@ -247,7 +283,7 @@ export function DailyScreen() {
                       <Button
                         variant="tertiary"
                         iconOnly
-                        aria-label="حذف"
+                        aria-label={t("حذف")}
                         icon={<Trash variant="Linear" color="currentColor" />}
                         onClick={() => dispatch({ type: "removeLog", id: x.id })}
                       />

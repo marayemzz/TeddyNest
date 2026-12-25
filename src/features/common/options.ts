@@ -1,14 +1,35 @@
+import { t } from "@/lib/i18n";
 import { fmtTime } from "@/lib/format";
 import type { SelectOption } from "@/components/ds/Select";
 
 export const yearOptions: SelectOption[] = [
-  { value: "2026", label: "٢٠٢٦/٢٠٢٧" },
-  { value: "2025", label: "٢٠٢٥/٢٠٢٦" },
+  {
+    value: "2026",
+    get label() {
+      return t("٢٠٢٦/٢٠٢٧");
+    },
+  },
+  {
+    value: "2025",
+    get label() {
+      return t("٢٠٢٥/٢٠٢٦");
+    },
+  },
 ];
 
 export const genderOptions: SelectOption[] = [
-  { value: "female", label: "أنثى" },
-  { value: "male", label: "ذكر" },
+  {
+    value: "female",
+    get label() {
+      return t("أنثى");
+    },
+  },
+  {
+    value: "male",
+    get label() {
+      return t("ذكر");
+    },
+  },
 ];
 
 export const relationOptions: SelectOption[] = [
@@ -21,36 +42,75 @@ export const relationOptions: SelectOption[] = [
   "الخال",
   "الخالة",
   "السائق",
-].map((r) => ({ value: r, label: r }));
+].map((r) => ({
+  value: r,
+  get label() {
+    return t(r);
+  },
+}));
 
 export const bloodOptions: SelectOption[] = ["O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-", "غير معروف"].map(
   (b) => ({
     value: b,
-    label: b,
+    get label() {
+      return t(b);
+    },
   }),
 );
 
-export const visitSlotOptions: SelectOption[] = ["09:00", "10:00", "11:00", "12:00"].map((t) => {
-  const h = Number(t.slice(0, 2));
-  return { value: t, label: `${h.toLocaleString("ar-EG")}:٠٠ ${h < 12 ? "ص" : "م"}` };
-});
+export const visitSlotOptions: SelectOption[] = ["09:00", "10:00", "11:00", "12:00"].map((slot) => ({
+  value: slot,
+  get label() {
+    return fmtTime(slot);
+  },
+}));
 
 export const childStatus = {
-  active: { label: "نشط", tone: "success" },
-  on_hold: { label: "موقوف مؤقتًا", tone: "warning" },
-  withdrawn: { label: "منسحب", tone: "cancelled" },
-  graduated: { label: "متخرج", tone: "info" },
+  active: {
+    get label() {
+      return t("نشط");
+    },
+    tone: "success",
+  },
+  on_hold: {
+    get label() {
+      return t("موقوف مؤقتًا");
+    },
+    tone: "warning",
+  },
+  withdrawn: {
+    get label() {
+      return t("منسحب");
+    },
+    tone: "cancelled",
+  },
+  graduated: {
+    get label() {
+      return t("متخرج");
+    },
+    tone: "info",
+  },
 } as const;
 
 export const childStatusOptions: SelectOption[] = (Object.keys(childStatus) as (keyof typeof childStatus)[]).map(
-  (k) => ({ value: k, label: childStatus[k].label }),
+  (k) => ({
+    value: k,
+    get label() {
+      return childStatus[k].label;
+    },
+  }),
 );
 
 /** Every 5 minutes from 06:00 to 20:00, shown as Arabic times. */
 export const timeOptions: SelectOption[] = Array.from({ length: (20 - 6) * 12 + 1 }, (_, i) => {
   const m = 6 * 60 + i * 5;
   const v = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-  return { value: v, label: fmtTime(v) };
+  return {
+    value: v,
+    get label() {
+      return fmtTime(v);
+    },
+  };
 });
 
 /** Current time rounded down to 5 minutes, e.g. "08:35". */

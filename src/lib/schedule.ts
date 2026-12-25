@@ -1,8 +1,9 @@
+import { t } from "./i18n";
 import type { State } from "./store";
 import type { ClassRoom, Shift } from "./types";
 
 /** Weekday names; index = Date.getDay() (0 = Sunday). */
-export const weekdayNames = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+const weekdayKeys = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
 /** The order of the Egyptian nursery week, Saturday first. */
 export const weekOrder = [6, 0, 1, 2, 3, 4, 5];
@@ -55,3 +56,6 @@ export function daySlots(open: string, close: string): string[] {
 
 /** Staff needed for a number of children at the program ratio. */
 export const staffNeeded = (children: number, ratio: number) => (ratio ? Math.ceil(children / ratio) : 0);
+
+/** Weekday name in the current language. */
+export const weekdayName = (day: number) => t(weekdayKeys[day]);

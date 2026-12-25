@@ -55,3 +55,13 @@
   letter-spacing: -0.0524px;
   color: var(--grey-500);
 }
+
+@media (max-width: 900px) {
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .card {
+    flex: 1 1 calc(50% - 5px);
+  }
+}

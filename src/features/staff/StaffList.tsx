@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { Add, SearchNormal1 } from "iconsax-react";
 import { useState } from "react";
 import { ButtonLink } from "@/components/ds/Button";
@@ -52,14 +54,14 @@ export function StaffList() {
         <div className={l.filters}>
           <TextField
             frameClassName={l.w328}
-            placeholder="ابحث بالاسم أو رقم الهاتف"
+            placeholder={t("ابحث بالاسم أو رقم الهاتف")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             endIcon={<SearchNormal1 variant="Linear" color="currentColor" />}
-            aria-label="بحث"
+            aria-label={t("بحث")}
           />
           <Select
-            options={[{ value: "all", label: "كل الأدوار" }, ...staffRoleOptions]}
+            options={[{ value: "all", label: t("كل الأدوار") }, ...staffRoleOptions]}
             value={role}
             onChange={setRole}
             className={l.w150}
@@ -69,7 +71,7 @@ export function StaffList() {
         {can("staff", "add") && (
           <div className={l.group}>
             <ButtonLink href="/staff/new" icon={<Add variant="Linear" color="currentColor" />}>
-              إضافة موظف
+              {t("إضافة موظف")}
             </ButtonLink>
           </div>
         )}
@@ -77,50 +79,52 @@ export function StaffList() {
 
       <StatisticRow>
         <StatisticCard
-          title="الموظفين النشطين"
+          title={t("الموظفين النشطين")}
           value={ar(active.length)}
-          footer={`في ${ar(state.branches.length)} فروع`}
+          footer={t("في {0} فروع", ar(state.branches.length))}
         />
         <StatisticCard
-          title="معلمات ومساعدات"
+          title={t("معلمات ومساعدات")}
           value={ar(classroomStaff.length)}
-          footer={`لـ ${ar(state.rooms.length)} فصول`}
+          footer={t("لـ {0} فصول", ar(state.rooms.length))}
         />
         <StatisticCard
-          title="فصول بدون معلمة"
+          title={t("فصول بدون معلمة")}
           value={ar(ratioRows.filter((x) => x.staff.length === 0).length)}
-          footer="اربط معلمة بكل فصل"
+          footer={t("اربط معلمة بكل فصل")}
         />
         <StatisticCard
-          title="فصول تحت النسبة الآن"
+          title={t("فصول تحت النسبة الآن")}
           value={ar(short.length)}
-          footer={short.length ? short.map((x) => x.r.name).join("، ") : "كل الفصول ضمن النسبة"}
+          footer={short.length ? short.map((x) => x.r.name).join(t("، ")) : t("كل الفصول ضمن النسبة")}
         />
       </StatisticRow>
 
       <DataTable<Staff>
         rows={rows}
         rowKey={(s) => s.id}
-        empty="لا يوجد موظفين مطابقين"
+        empty={t("لا يوجد موظفين مطابقين")}
         columns={[
-          { key: "name", header: "الاسم", render: (s) => s.name },
-          { key: "role", header: "الدور", render: (s) => roleLabel(s.role) },
-          { key: "branch", header: "الفرع", render: (s) => branchName(s.branchId) },
+          { key: "name", header: t("الاسم"), render: (s) => s.name },
+          { key: "role", header: t("الدور"), render: (s) => roleLabel(s.role) },
+          { key: "branch", header: t("الفرع"), render: (s) => branchName(s.branchId) },
           {
             key: "rooms",
-            header: "الفصول",
-            render: (s) => (s.roomIds.length ? s.roomIds.map(roomName).join("، ") : "—"),
+            header: t("الفصول"),
+            render: (s) => (s.roomIds.length ? s.roomIds.map(roomName).join(t("، ")) : "—"),
           },
-          { key: "phone", header: "رقم الهاتف", render: (s) => ar(s.phone) },
+          { key: "phone", header: t("رقم الهاتف"), render: (s) => ar(s.phone) },
           {
             key: "status",
-            header: "الحالة",
+            header: t("الحالة"),
             align: "center",
-            render: (s) => <Status tone={s.active ? "success" : "cancelled"}>{s.active ? "نشط" : "غير نشط"}</Status>,
+            render: (s) => (
+              <Status tone={s.active ? "success" : "cancelled"}>{s.active ? t("نشط") : t("غير نشط")}</Status>
+            ),
           },
           {
             key: "actions",
-            header: "الاجراءات",
+            header: t("الاجراءات"),
             align: "center",
             width: 120,
             render: (s) => <ItemActions editHref={can("staff", "edit") ? routes.editStaff(s.id) : undefined} />,
@@ -128,25 +132,30 @@ export function StaffList() {
         ]}
       />
 
-      <Section title="نسبة المعلمات للأطفال اليوم" subheading="الحضور الحالي مقارنة بالنسبة المحددة لكل برنامج">
+      <Section
+        title={t("نسبة المعلمات للأطفال اليوم")}
+        subheading={t("الحضور الحالي مقارنة بالنسبة المحددة لكل برنامج")}
+      >
         <DataTable<(typeof ratioRows)[number]>
           rows={ratioRows}
           rowKey={(x) => x.r.id}
           columns={[
-            { key: "room", header: "الفصل", render: (x) => roomLabelOf(x.r) },
-            { key: "staff", header: "المعلمات", render: (x) => x.staff.map((s) => s.name).join("، ") || "—" },
-            { key: "enrolled", header: "المسجلين", align: "center", render: (x) => ar(x.enrolled) },
-            { key: "present", header: "في الحضانة الآن", align: "center", render: (x) => ar(x.present) },
-            { key: "ratio", header: "النسبة المسموحة", align: "center", render: (x) => `١:${ar(x.ratio)}` },
+            { key: "room", header: t("الفصل"), render: (x) => roomLabelOf(x.r) },
+            { key: "staff", header: t("المعلمات"), render: (x) => x.staff.map((s) => s.name).join(t("، ")) || "—" },
+            { key: "enrolled", header: t("المسجلين"), align: "center", render: (x) => ar(x.enrolled) },
+            { key: "present", header: t("في الحضانة الآن"), align: "center", render: (x) => ar(x.present) },
+            { key: "ratio", header: t("النسبة المسموحة"), align: "center", render: (x) => t("١:{0}", ar(x.ratio)) },
             {
               key: "state",
-              header: "الحالة",
+              header: t("الحالة"),
               align: "center",
               render: (x) =>
                 x.staff.length < x.needed ? (
-                  <Status tone="danger">ناقص {ar(x.needed - x.staff.length)}</Status>
+                  <Status tone="danger">
+                    {t("ناقص")} {ar(x.needed - x.staff.length)}
+                  </Status>
                 ) : (
-                  <Status tone="success">ضمن النسبة</Status>
+                  <Status tone="success">{t("ضمن النسبة")}</Status>
                 ),
             },
           ]}

@@ -1,8 +1,11 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { ArrowDown2, HambergerMenu, NotificationBing } from "iconsax-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLocale } from "./LocaleProvider";
 import { navFor } from "./nav";
 import styles from "./Topbar.module.css";
 import { asset } from "@/lib/routes";
@@ -18,6 +21,7 @@ import type { RoleKey, Session } from "@/lib/types";
 export function Topbar({ expanded, onToggleMenu }: { expanded: boolean; onToggleMenu: () => void }) {
   const { state, dispatch } = useStore();
   const { displayName, session } = useAccess();
+  const { locale, changeLocale } = useLocale();
   const router = useRouter();
 
   // Demo role switch until real logins exist: picks the first person with that role.
@@ -51,12 +55,12 @@ export function Topbar({ expanded, onToggleMenu }: { expanded: boolean; onToggle
           type="button"
           className={styles.menu}
           onClick={onToggleMenu}
-          aria-label={expanded ? "طي القائمة" : "فتح القائمة"}
+          aria-label={expanded ? t("طي القائمة") : t("فتح القائمة")}
           aria-expanded={expanded}
         >
           <HambergerMenu variant="Linear" color="currentColor" size={24} />
         </button>
-        <Link href="/" aria-label="TeddyNest – الرئيسية">
+        <Link href="/" aria-label={t("TeddyNest – الرئيسية")}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={asset("/brand/teddynest-logo.svg")}
@@ -68,13 +72,22 @@ export function Topbar({ expanded, onToggleMenu }: { expanded: boolean; onToggle
         </Link>
       </div>
       <div className={styles.end}>
-        <button type="button" className={styles.bell} aria-label="الإشعارات">
+        <button
+          type="button"
+          className={styles.lang}
+          onClick={() => changeLocale(locale === "en" ? "ar" : "en")}
+          aria-label={locale === "en" ? "التبديل إلى العربية" : "Switch to English"}
+          lang={locale === "en" ? "ar" : "en"}
+        >
+          {locale === "en" ? "ع" : "EN"}
+        </button>
+        <button type="button" className={styles.bell} aria-label={t("الإشعارات")}>
           <NotificationBing variant="Linear" color="currentColor" size={20} />
           <span className={styles.dot} />
         </button>
         <DropdownMenu
-          label="تبديل الدور"
-          heading="عرض التطبيق كـ (نسخة تجريبية بدون تسجيل دخول)"
+          label={t("تبديل الدور")}
+          heading={t("عرض التطبيق كـ (نسخة تجريبية بدون تسجيل دخول)")}
           items={roles.map((r) => ({
             value: r.key,
             label: r.label,

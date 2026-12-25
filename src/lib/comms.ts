@@ -1,11 +1,12 @@
+import { t } from "@/lib/i18n";
 import type { State } from "./store";
 import type { Announcement, AnnouncementAudience, Child, Message } from "./types";
 
 /** Who an announcement goes to, in words. */
 export function audienceLabel(a: AnnouncementAudience, state: Pick<State, "branches" | "rooms">): string {
-  if (a.kind === "all") return "كل أولياء الأمور";
-  if (a.kind === "branch") return `فرع ${state.branches.find((b) => b.id === a.id)?.name ?? "—"}`;
-  return `فصل ${state.rooms.find((r) => r.id === a.id)?.name ?? "—"}`;
+  if (a.kind === "all") return t("كل أولياء الأمور");
+  if (a.kind === "branch") return t("فرع {0}", state.branches.find((b) => b.id === a.id)?.name ?? "—");
+  return t("فصل {0}", state.rooms.find((r) => r.id === a.id)?.name ?? "—");
 }
 
 /** Does the announcement reach this child's family? */

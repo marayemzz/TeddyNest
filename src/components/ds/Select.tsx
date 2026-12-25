@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { ArrowDown2 } from "iconsax-react";
 import {
   useEffect,
@@ -40,7 +42,7 @@ export function Select({
   label,
   required,
   error,
-  placeholder = "اختر",
+  placeholder = t("اختر"),
   options,
   value,
   onChange,

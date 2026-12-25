@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { ArrowRotateLeft, LoginCurve, LogoutCurve, SearchNormal1 } from "iconsax-react";
 import { useState } from "react";
 import { AlertItem } from "@/components/ds/AlertItem";
@@ -24,10 +26,30 @@ import styles from "./CheckIn.module.css";
 type Phase = "waiting" | "in" | "out" | "excused";
 
 const phaseChip: Record<Phase, { label: string; tone: "default" | "success" | "cancelled" | "info" }> = {
-  waiting: { label: "لم يصل", tone: "default" },
-  in: { label: "في الحضانة", tone: "success" },
-  out: { label: "انصرف", tone: "cancelled" },
-  excused: { label: "غائب بإذن", tone: "info" },
+  waiting: {
+    get label() {
+      return t("لم يصل");
+    },
+    tone: "default",
+  },
+  in: {
+    get label() {
+      return t("في الحضانة");
+    },
+    tone: "success",
+  },
+  out: {
+    get label() {
+      return t("انصرف");
+    },
+    tone: "cancelled",
+  },
+  excused: {
+    get label() {
+      return t("غائب بإذن");
+    },
+    tone: "info",
+  },
 };
 
 const OTHER = "__other";
@@ -83,8 +105,8 @@ export function CheckInScreen() {
 
   if (!visibleRooms.length) {
     return (
-      <Section title="الوصول والانصراف">
-        <p className={l.metaText}>لا توجد فصول مرتبطة بحسابك. اطلب من مدير الفرع ربطك بفصل من صفحة الموظفين.</p>
+      <Section title={t("الوصول والانصراف")}>
+        <p className={l.metaText}>{t("لا توجد فصول مرتبطة بحسابك. اطلب من مدير الفرع ربطك بفصل من صفحة الموظفين.")}</p>
       </Section>
     );
   }
@@ -94,35 +116,39 @@ export function CheckInScreen() {
       <div className={l.toolbar}>
         <div className={l.filters}>
           <Select
-            options={visibleRooms.map((r) => ({ value: r.id, label: `فصل ${r.name}` }))}
+            options={visibleRooms.map((r) => ({ value: r.id, label: t("فصل {0}", r.name) }))}
             value={room}
             onChange={setRoom}
             className={styles.roomField}
           />
           <TextField
             frameClassName={l.w328}
-            placeholder="ابحث باسم الطفل"
+            placeholder={t("ابحث باسم الطفل")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             endIcon={<SearchNormal1 variant="Linear" color="currentColor" />}
-            aria-label="بحث"
+            aria-label={t("بحث")}
           />
         </div>
         <p className={l.metaText}>
-          اليوم {fmtDate(today)} · الوصول بعد {fmtTime(state.institution.lateAfter)} يُسجل تأخير · الانصراف حتى{" "}
-          {fmtTime(state.institution.closeTime)}
+          {t("اليوم")} {fmtDate(today)} {t("· الوصول بعد")} {fmtTime(state.institution.lateAfter)}{" "}
+          {t("يُسجل تأخير · الانصراف حتى")} {fmtTime(state.institution.closeTime)}
         </p>
       </div>
 
       <StatisticRow>
-        <StatisticCard title="في الحضانة الآن" value={ar(count("in"))} footer={`من ${ar(kids.length)} أطفال`} />
-        <StatisticCard title="لم يصل بعد" value={ar(count("waiting"))} footer="بدون إذن غياب" />
-        <StatisticCard title="انصرف" value={ar(count("out"))} footer="تم التحقق من المستلم" />
-        <StatisticCard title="غائب بإذن" value={ar(count("excused"))} footer="إذن مرض أو غياب معتمد" />
+        <StatisticCard
+          title={t("في الحضانة الآن")}
+          value={ar(count("in"))}
+          footer={t("من {0} أطفال", ar(kids.length))}
+        />
+        <StatisticCard title={t("لم يصل بعد")} value={ar(count("waiting"))} footer={t("بدون إذن غياب")} />
+        <StatisticCard title={t("انصرف")} value={ar(count("out"))} footer={t("تم التحقق من المستلم")} />
+        <StatisticCard title={t("غائب بإذن")} value={ar(count("excused"))} footer={t("إذن مرض أو غياب معتمد")} />
       </StatisticRow>
 
       {alerts.length > 0 && (
-        <Section title="تنبيهات السلامة">
+        <Section title={t("تنبيهات السلامة")}>
           <div className={styles.alerts}>
             {alerts.map((a) => (
               <AlertItem key={a.id} title={a.title} href={a.href} time={fmtTime(a.at.slice(11, 16))} />
@@ -134,22 +160,30 @@ export function CheckInScreen() {
       <DataTable<Child>
         rows={kids}
         rowKey={(c) => c.id}
-        empty="لا يوجد أطفال في هذا الفصل"
+        empty={t("لا يوجد أطفال في هذا الفصل")}
         columns={[
           {
             key: "name",
-            header: "اسم الطفل",
+            header: t("اسم الطفل"),
             render: (c) => (
               <span className={styles.nameCell}>
                 {c.info.name}
-                {c.health.allergies && <Status tone="warning">حساسية: {c.health.allergies}</Status>}
-                {earlyPickup(c) && <Status tone="info">استلام مبكر {fmtTime(earlyPickup(c)!.time)}</Status>}
+                {c.health.allergies && (
+                  <Status tone="warning">
+                    {t("حساسية:")} {c.health.allergies}
+                  </Status>
+                )}
+                {earlyPickup(c) && (
+                  <Status tone="info">
+                    {t("استلام مبكر")} {fmtTime(earlyPickup(c)!.time)}
+                  </Status>
+                )}
               </span>
             ),
           },
           {
             key: "phase",
-            header: "الحالة",
+            header: t("الحالة"),
             align: "center",
             width: 130,
             render: (c) => {
@@ -159,35 +193,39 @@ export function CheckInScreen() {
           },
           {
             key: "in",
-            header: "الوصول",
+            header: t("الوصول"),
             render: (c) => {
               const r = day[c.id];
               if (!r?.arrival) return "—";
               return (
                 <span className={styles.nameCell}>
                   {fmtTime(r.arrival)} · {r.arrivedBy ?? "—"}
-                  {r.status === "late" && <Status tone="warning">متأخر</Status>}
+                  {r.status === "late" && <Status tone="warning">{t("متأخر")}</Status>}
                 </span>
               );
             },
           },
           {
             key: "out",
-            header: "الانصراف",
+            header: t("الانصراف"),
             render: (c) => {
               const r = day[c.id];
               if (!r?.departure) return "—";
               return (
                 <span className={styles.nameCell}>
                   {fmtTime(r.departure)} · {r.pickedUpBy}
-                  {r.override && <Status tone="danger">استثناء: {r.override.by}</Status>}
+                  {r.override && (
+                    <Status tone="danger">
+                      {t("استثناء:")} {r.override.by}
+                    </Status>
+                  )}
                 </span>
               );
             },
           },
           {
             key: "actions",
-            header: "الاجراءات",
+            header: t("الاجراءات"),
             align: "center",
             width: 190,
             render: (c) => {
@@ -200,7 +238,7 @@ export function CheckInScreen() {
                     icon={<LogoutCurve variant="Linear" color="currentColor" />}
                     onClick={() => setCheckingOut(c)}
                   >
-                    تسجيل انصراف
+                    {t("تسجيل انصراف")}
                   </Button>
                 );
               if (p === "out")
@@ -211,7 +249,7 @@ export function CheckInScreen() {
                     icon={<ArrowRotateLeft variant="Linear" color="currentColor" />}
                     onClick={() => dispatch({ type: "undoCheckOut", date: today, childId: c.id })}
                   >
-                    تراجع عن الانصراف
+                    {t("تراجع عن الانصراف")}
                   </Button>
                 );
               return (
@@ -221,7 +259,7 @@ export function CheckInScreen() {
                   icon={<LoginCurve variant="Linear" color="currentColor" />}
                   onClick={() => setCheckingIn(c)}
                 >
-                  تسجيل وصول
+                  {t("تسجيل وصول")}
                 </Button>
               );
             },
@@ -290,22 +328,26 @@ function CheckInDialog({
   return (
     <FormDialog
       open={!!child}
-      title={child ? `تسجيل وصول ${child.info.name}` : ""}
-      confirmLabel="تسجيل الوصول"
+      title={child ? t("تسجيل وصول {0}", child.info.name) : ""}
+      confirmLabel={t("تسجيل الوصول")}
       onClose={onClose}
       onConfirm={() => chosen && onSave(time, personLabel(chosen))}
       confirmDisabled={!chosen}
     >
-      <Select label="وقت الوصول" required options={timeOptions} value={time} onChange={setTime} />
+      <Select label={t("وقت الوصول")} required options={timeOptions} value={time} onChange={setTime} />
       <Select
-        label="أحضره"
+        label={t("أحضره")}
         required
         options={people.map((p) => ({ value: p.id, label: personLabel(p) }))}
         value={chosen?.id ?? ""}
         onChange={setBy}
       />
-      {time > lateAfter && <Status tone="warning">سيُسجل وصول متأخر (بعد {fmtTime(lateAfter)})</Status>}
-      {excused && <Status tone="info">يوجد إذن غياب لهذا اليوم، وسيُلغى بتسجيل الوصول</Status>}
+      {time > lateAfter && (
+        <Status tone="warning">
+          {t("سيُسجل وصول متأخر (بعد")} {fmtTime(lateAfter)})
+        </Status>
+      )}
+      {excused && <Status tone="info">{t("يوجد إذن غياب لهذا اليوم، وسيُلغى بتسجيل الوصول")}</Status>}
     </FormDialog>
   );
 }
@@ -341,12 +383,12 @@ function CheckOutDialog({
   const approver = canApprove ? me : manager;
 
   const errors = {
-    who: !who ? "اختر الشخص الذي يستلم الطفل" : undefined,
-    name: isOther && !other.name.trim() ? "هذا الحقل مطلوب" : undefined,
-    nationalId: isOther && other.nationalId.trim().length !== 14 ? "الرقم القومي ١٤ رقمًا" : undefined,
-    manager: isOther && !approver ? "يتطلب اعتماد مدير الفرع" : undefined,
-    reason: isOther && !reason.trim() ? "اكتب سبب الاستثناء" : undefined,
-    time: record?.arrival && time < record.arrival ? "وقت الانصراف قبل وقت الوصول" : undefined,
+    who: !who ? t("اختر الشخص الذي يستلم الطفل") : undefined,
+    name: isOther && !other.name.trim() ? t("هذا الحقل مطلوب") : undefined,
+    nationalId: isOther && other.nationalId.trim().length !== 14 ? t("الرقم القومي ١٤ رقمًا") : undefined,
+    manager: isOther && !approver ? t("يتطلب اعتماد مدير الفرع") : undefined,
+    reason: isOther && !reason.trim() ? t("اكتب سبب الاستثناء") : undefined,
+    time: record?.arrival && time < record.arrival ? t("وقت الانصراف قبل وقت الوصول") : undefined,
   };
   const valid = !Object.values(errors).some(Boolean);
 
@@ -354,7 +396,7 @@ function CheckOutDialog({
     setTried(true);
     if (!valid) return;
     if (isOther) {
-      onSave(time, `${other.relation || "شخص آخر"} – ${other.name}`, {
+      onSave(time, t("{0} – {1}", other.relation || t("شخص آخر"), other.name), {
         by: approver,
         reason,
         personId: other.nationalId,
@@ -370,19 +412,26 @@ function CheckOutDialog({
     <FormDialog
       open={!!child}
       wide
-      title={child ? `تسجيل انصراف ${child.info.name}` : ""}
-      confirmLabel={isOther ? "اعتماد الاستثناء والانصراف" : "تأكيد الاستلام"}
+      title={child ? t("تسجيل انصراف {0}", child.info.name) : ""}
+      confirmLabel={isOther ? t("اعتماد الاستثناء والانصراف") : t("تأكيد الاستلام")}
       onClose={onClose}
       onConfirm={confirm}
     >
-      <Select label="وقت الانصراف" required options={timeOptions} value={time} onChange={setTime} error={err("time")} />
       <Select
-        label="المستلِم"
+        label={t("وقت الانصراف")}
         required
-        placeholder="اختر من الأشخاص المصرح لهم"
+        options={timeOptions}
+        value={time}
+        onChange={setTime}
+        error={err("time")}
+      />
+      <Select
+        label={t("المستلِم")}
+        required
+        placeholder={t("اختر من الأشخاص المصرح لهم")}
         options={[
           ...people.map((p) => ({ value: p.id, label: personLabel(p) })),
-          { value: OTHER, label: "شخص غير مدرج في القائمة (يتطلب اعتماد)" },
+          { value: OTHER, label: t("شخص غير مدرج في القائمة (يتطلب اعتماد)") },
         ]}
         value={who}
         onChange={setWho}
@@ -390,37 +439,37 @@ function CheckOutDialog({
       />
       {blocked.length > 0 && (
         <Status tone="danger">
-          غير مسموح بالاستلام: {blocked.map((g) => personLabel(g)).join("، ")}
+          {t("غير مسموح بالاستلام:")} {blocked.map((g) => personLabel(g)).join(t("، "))}
           {child?.custodyNotes ? ` – ${child.custodyNotes}` : ""}
         </Status>
       )}
       {person && (
         <InfoGrid columns={2}>
-          <InfoItem label="رقم الهاتف">{person.phone || "—"}</InfoItem>
-          <InfoItem label="الرقم القومي (طابقه مع البطاقة)">
-            {person.nationalId ? ar(person.nationalId) : "غير مسجل – اطلب البطاقة وسجلها في ملف الطفل"}
+          <InfoItem label={t("رقم الهاتف")}>{person.phone || "—"}</InfoItem>
+          <InfoItem label={t("الرقم القومي (طابقه مع البطاقة)")}>
+            {person.nationalId ? ar(person.nationalId) : t("غير مسجل – اطلب البطاقة وسجلها في ملف الطفل")}
           </InfoItem>
         </InfoGrid>
       )}
       {isOther && (
         <>
-          <Status tone="warning">هذا الشخص غير مسجل في ملف الطفل. اتصل بولي الأمر قبل التسليم.</Status>
+          <Status tone="warning">{t("هذا الشخص غير مسجل في ملف الطفل. اتصل بولي الأمر قبل التسليم.")}</Status>
           <div className={styles.twoCols}>
             <TextField
-              label="اسم المستلِم"
+              label={t("اسم المستلِم")}
               required
               value={other.name}
               error={err("name")}
               onChange={(e) => setOther((o) => ({ ...o, name: e.target.value }))}
             />
             <Select
-              label="صلة القرابة"
+              label={t("صلة القرابة")}
               options={relationOptions}
               value={other.relation}
               onChange={(v) => setOther((o) => ({ ...o, relation: v }))}
             />
             <TextField
-              label="الرقم القومي"
+              label={t("الرقم القومي")}
               required
               dir="ltr"
               maxLength={14}
@@ -429,10 +478,10 @@ function CheckOutDialog({
               onChange={(e) => setOther((o) => ({ ...o, nationalId: e.target.value.replace(/\D/g, "") }))}
             />
             {canApprove ? (
-              <TextField label="يعتمده" value={me} disabled />
+              <TextField label={t("يعتمده")} value={me} disabled />
             ) : (
               <Select
-                label="مدير الفرع المعتمد"
+                label={t("مدير الفرع المعتمد")}
                 required
                 options={managers.map((m) => ({ value: m, label: m }))}
                 value={manager}
@@ -442,7 +491,7 @@ function CheckOutDialog({
             )}
           </div>
           <TextArea
-            label="سبب الاستثناء"
+            label={t("سبب الاستثناء")}
             required
             value={reason}
             error={err("reason")}
