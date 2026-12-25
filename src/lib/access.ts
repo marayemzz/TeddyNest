@@ -15,7 +15,7 @@ export const roles: { key: RoleKey; label: string; description: string }[] = [
   { key: "teacher", label: "معلمة", description: "الحضور والانصراف لفصولها فقط" },
   { key: "assistant", label: "مساعدة معلمة", description: "تسجيل الوصول والانصراف لفصولها" },
   { key: "nurse", label: "الممرضة", description: "الملف الصحي واعتماد أذونات المرض" },
-  { key: "accountant", label: "المحاسب", description: "الرسوم والفواتير (المرحلة الثانية)" },
+  { key: "accountant", label: "المحاسب", description: "الرسوم والفواتير والتحصيل" },
   { key: "parent", label: "ولي الأمر", description: "أطفاله فقط وطلباته" },
 ];
 
@@ -36,6 +36,8 @@ export const areas: { key: Area; label: string }[] = [
   { key: "incidents", label: "الحوادث والإصابات" },
   { key: "medication", label: "الأدوية" },
   { key: "billing", label: "الرسوم والفواتير" },
+  { key: "messages", label: "التواصل مع الأهل" },
+  { key: "reports", label: "التقارير" },
   { key: "staff", label: "الموظفين" },
   { key: "settings", label: "الإعدادات" },
 ];
@@ -60,6 +62,8 @@ export function areaOf(pathname: string): Area | undefined {
   if (p.startsWith("/incidents")) return "incidents";
   if (p.startsWith("/medication")) return "medication";
   if (p.startsWith("/billing")) return "billing";
+  if (p.startsWith("/messages")) return "messages";
+  if (p.startsWith("/reports")) return "reports";
   if (p.startsWith("/staff")) return "staff";
   if (p.startsWith("/settings")) return "settings";
   return undefined;

@@ -2,6 +2,7 @@ import { ar, fmtTime } from "./format";
 import { lookupsFor } from "./access";
 import type { State } from "./store";
 import { egp, invoiceBalance, invoiceStatus } from "./billing";
+import { onDuty, weekdayOf } from "./schedule";
 import type { Alert, Area, Child, ClassRoom } from "./types";
 
 const covers = (from: string, to: string | undefined, day: string) => day >= from && day <= (to || from);
@@ -76,13 +77,17 @@ export function computeAlerts(
     }
     const p = program(room.programId);
     const present = inRoom.filter((c) => day[c.id]?.arrival && !day[c.id]?.departure).length;
-    const staffCount = roomStaff(room.id).filter((s) => s.role === "teacher" || s.role === "assistant").length;
+    // With a shift plan for the room that day, count who is on shift now; otherwise the room's assigned staff.
+    const planned = state.shifts.some((s) => s.roomId === room.id && s.weekday === weekdayOf(today));
+    const staffCount = planned
+      ? onDuty(state, room.id, today, now).length
+      : roomStaff(room.id).filter((s) => s.role === "teacher" || s.role === "assistant").length;
     if (p && present > staffCount * p.ratio) {
       out.push({
         id: `ratio-${room.id}`,
         title: `فصل ${room.name}: ${ar(present)} أطفال مع ${ar(staffCount)} من المعلمات، والنسبة المسموحة ${ar(p.ratio)} لكل معلمة`,
         at: at(now),
-        href: "/staff",
+        href: "/staff/schedule",
       });
     }
   }

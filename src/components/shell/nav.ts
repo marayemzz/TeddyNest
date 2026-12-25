@@ -3,6 +3,8 @@ import {
   CalendarTick,
   Element3,
   Heart,
+  Messages2,
+  ChartSquare,
   Wallet2,
   MessageText,
   People,
@@ -13,7 +15,7 @@ import {
 } from "iconsax-react";
 
 /** Sidebar items, in the order of "TN Sidebar Navigation" (7028:100031). */
-import type { Area } from "@/lib/types";
+import type { Area, RoleKey } from "@/lib/types";
 
 export type NavLeaf = { label: string; href: string; area: Area };
 export type NavItem = { key: string; label: string; icon: Icon; href?: string; area?: Area; children?: NavLeaf[] };
@@ -71,7 +73,25 @@ export const nav: NavItem[] = [
       { label: "بنود الرسوم", href: "/billing/fees", area: "billing" },
     ],
   },
-  { key: "staff", label: "الموظفين والصلاحيات", icon: People, href: "/staff", area: "staff" },
+  {
+    key: "messages",
+    label: "التواصل مع الأهل",
+    icon: Messages2,
+    children: [
+      { label: "المحادثات", href: "/messages", area: "messages" },
+      { label: "الإعلانات", href: "/messages/announcements", area: "messages" },
+    ],
+  },
+  {
+    key: "staff",
+    label: "الموظفين",
+    icon: People,
+    children: [
+      { label: "الموظفين والصلاحيات", href: "/staff", area: "staff" },
+      { label: "جدول الورديات", href: "/staff/schedule", area: "staff" },
+    ],
+  },
+  { key: "reports", label: "التقارير", icon: ChartSquare, href: "/reports", area: "reports" },
   { key: "activities", label: "الأنشطة والجداول", icon: Calendar, href: "/activities", area: "dashboard" },
   {
     key: "settings",
@@ -88,18 +108,24 @@ export const nav: NavItem[] = [
 ];
 
 /** Exact match for pages that have sibling pages under them (e.g. /settings and /settings/rooms). */
-const exact = new Set(["/", "/settings", "/billing"]);
+const exact = new Set(["/", "/settings", "/billing", "/messages", "/staff"]);
 
 export function isActive(pathname: string, href: string) {
   let p = pathname.replace(/\/$/, "") || "/";
   // Invoice and receipt pages belong to the invoices list.
   if (p.startsWith("/billing/invoice") || p.startsWith("/billing/receipt")) p = "/billing";
+  // Staff add and edit pages belong to the staff list.
+  if (p === "/staff/new" || p === "/staff/edit") p = "/staff";
   return exact.has(href) ? p === href : p === href || p.startsWith(`${href}/`);
 }
 
-/** Nav items the current role may open. */
-export function navFor(can: (a: Area) => boolean): NavItem[] {
-  return nav
+/** Nav items the current role may open. Parents get the portal home and no staff-only pages. */
+export function navFor(can: (a: Area) => boolean, role?: RoleKey): NavItem[] {
+  const items =
+    role === "parent"
+      ? nav.filter((i) => i.key !== "activities").map((i) => (i.key === "dashboard" ? { ...i, label: "الرئيسية" } : i))
+      : nav;
+  return items
     .map((item) => (item.children ? { ...item, children: item.children.filter((c) => can(c.area)) } : item))
     .filter((item) => (item.children ? item.children.length > 0 : !item.area || can(item.area)));
 }

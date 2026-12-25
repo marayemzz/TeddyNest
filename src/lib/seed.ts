@@ -1,5 +1,8 @@
 import type {
   AcademicCalendar,
+  Announcement,
+  Message,
+  Shift,
   BillingSettings,
   DailyLog,
   FeeItem,
@@ -123,6 +126,8 @@ export const defaultPermissions: PermissionMatrix = {
     incidents: [...all],
     medication: [...all],
     billing: [...all],
+    messages: [...all],
+    reports: [...all],
   },
   branch_manager: {
     dashboard: ["view"],
@@ -137,6 +142,8 @@ export const defaultPermissions: PermissionMatrix = {
     incidents: [...all],
     medication: [...all],
     billing: [...all],
+    messages: [...all],
+    reports: ["view"],
   },
   admissions: {
     dashboard: ["view"],
@@ -151,6 +158,8 @@ export const defaultPermissions: PermissionMatrix = {
     incidents: [],
     medication: [],
     billing: ["view"],
+    messages: ["view", "add"],
+    reports: ["view"],
   },
   teacher: {
     dashboard: ["view"],
@@ -165,6 +174,8 @@ export const defaultPermissions: PermissionMatrix = {
     incidents: ["view", "add"],
     medication: ["view", "add"],
     billing: [],
+    messages: ["view", "add"],
+    reports: [],
   },
   assistant: {
     dashboard: [],
@@ -179,6 +190,8 @@ export const defaultPermissions: PermissionMatrix = {
     incidents: ["view", "add"],
     medication: ["view"],
     billing: [],
+    messages: ["view"],
+    reports: [],
   },
   nurse: {
     dashboard: [],
@@ -193,6 +206,8 @@ export const defaultPermissions: PermissionMatrix = {
     incidents: [...all],
     medication: [...all],
     billing: [],
+    messages: ["view", "add"],
+    reports: [],
   },
   accountant: {
     dashboard: ["view"],
@@ -207,9 +222,11 @@ export const defaultPermissions: PermissionMatrix = {
     incidents: [],
     medication: [],
     billing: [...all],
+    messages: ["view", "add"],
+    reports: ["view"],
   },
   parent: {
-    dashboard: [],
+    dashboard: ["view"],
     admissions: [],
     children: ["view"],
     checkin: [],
@@ -221,6 +238,8 @@ export const defaultPermissions: PermissionMatrix = {
     incidents: ["view", "approve"],
     medication: ["view"],
     billing: ["view"],
+    messages: ["view", "add"],
+    reports: [],
   },
 };
 
@@ -411,6 +430,19 @@ const appSeeds: AppSeed[] = [
     "2026-12-05",
     "2026-12-09",
   ],
+  [
+    140,
+    "لارا سامح مجدي",
+    "Lara Sameh Magdy",
+    "female",
+    "2023-07-09",
+    "butterflies",
+    "سامح مجدي",
+    "waitlist",
+    "2026-11-28",
+    "",
+  ],
+  [139, "علي نادر صلاح", "Ali Nader Salah", "male", "2024-03-02", "birds", "نادر صلاح", "waitlist", "2026-11-20", ""],
 ];
 
 export const seedApplications: Application[] = appSeeds.map(
@@ -454,7 +486,38 @@ export function seedAttendance(today: string): AttendanceBook {
     [ids[6]]: { status: "present", arrival: "08:10", arrivedBy: "الأم – سعاد حامد" },
     [ids[7]]: { status: "present", arrival: "07:50", arrivedBy: "الأم – ريم فتحي" },
   };
-  return { [today]: sample };
+  return { ...pastAttendance(today), [today]: sample };
+}
+
+/** About three months of school days (Friday off) before today, so reports have history. */
+function pastAttendance(today: string): AttendanceBook {
+  const book: AttendanceBook = {};
+  const d = new Date(`${today}T12:00:00`);
+  for (let k = 1; k <= 90; k++) {
+    d.setDate(d.getDate() - 1);
+    if (d.getDay() === 5) continue;
+    const date = d.toISOString().slice(0, 10);
+    const day: AttendanceBook[string] = {};
+    seedChildren.forEach((c, i) => {
+      const r = (k * 37 + i * 101 + d.getDate() * 13) % 100;
+      if (r < 6) day[c.id] = { status: "absent" };
+      else if (r < 10) day[c.id] = { status: "excused", note: "إذن غياب" };
+      else {
+        const late = r > 92;
+        const arrival = late ? "08:45" : `07:${String(40 + (r % 20)).padStart(2, "0")}`;
+        const g = c.guardians[r % 2] ?? c.guardians[0];
+        day[c.id] = {
+          status: late ? "late" : "present",
+          arrival,
+          arrivedBy: `${g.relation} – ${g.name}`,
+          departure: `14:${String(30 + (r % 25)).padStart(2, "0")}`,
+          pickedUpBy: `${g.relation} – ${g.name}`,
+        };
+      }
+    });
+    book[date] = day;
+  }
+  return book;
 }
 
 const rq = (
@@ -522,6 +585,55 @@ export const seedFeeItems: FeeItem[] = [
 
 /** December invoices for the sample children: some paid, some partly paid, some open. */
 export function seedInvoices(): Invoice[] {
+  return [...seedDecember(), ...seedPastInvoices()];
+}
+
+/** September to November: issued on the 1st and paid in full, so reports show a trend. */
+function seedPastInvoices(): Invoice[] {
+  const periods: [period: string, name: string, base: number][] = [
+    ["2026-09", "سبتمبر", 201],
+    ["2026-10", "أكتوبر", 301],
+    ["2026-11", "نوفمبر", 401],
+  ];
+  const methods = ["cash", "instapay", "fawry", "transfer", "card"] as const;
+  return periods.flatMap(([period, name, base]) =>
+    seedChildren.map((c, i) => {
+      const n = base + i;
+      const lines = [
+        { label: `المصروفات الشهرية – ${name}`, amount: 3800 },
+        { label: `الوجبات – ${name}`, amount: 650 },
+        ...(i % 3 === 0 ? [{ label: `الباص – ${name}`, amount: 900 }] : []),
+      ];
+      const total = lines.reduce((s, l) => s + l.amount, 0);
+      const method = methods[(i + base) % methods.length];
+      return {
+        id: `inv-${n}`,
+        number: `INV-2026-${String(n).padStart(4, "0")}`,
+        childId: c.id,
+        period,
+        periodLabel: `${name} ٢٠٢٦`,
+        issuedAt: `${period}-01`,
+        dueDate: `${period}-05`,
+        lines,
+        payments: [
+          {
+            id: `pay-${n}`,
+            receiptNo: `RC-2026-${String(n).padStart(4, "0")}`,
+            at: `${period}-0${(i % 5) + 2}T10:30:00`,
+            amount: total,
+            method,
+            reference: method === "fawry" ? `FWR-${88000000 + n}` : method === "instapay" ? `IPN-${50000 + n}` : "",
+            by: "أ. كريم فهمي",
+          },
+        ],
+        cancelled: false,
+        note: "",
+      };
+    }),
+  );
+}
+
+function seedDecember(): Invoice[] {
   return seedChildren.map((c, i) => {
     const n = 501 + i;
     const lines = [
@@ -668,4 +780,115 @@ export function seedMedication(today: string): { plans: MedicationPlan[]; doses:
       },
     ],
   };
+}
+
+/* ---------- Phase 3: communication and scheduling ---------- */
+
+const dayShift = (today: string, days: number) => {
+  const d = new Date(`${today}T12:00:00`);
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+};
+
+export function seedAnnouncements(today: string): Announcement[] {
+  return [
+    {
+      id: "ann-3",
+      title: "حفلة نهاية الفصل الدراسي الأول",
+      body: "ندعوكم لحضور حفل نهاية الفصل يوم الخميس القادم الساعة ١١ صباحًا في قاعة فرع المعادي. يرجى إرسال ملابس الحفل مع الطفل يوم الأربعاء.",
+      audience: { kind: "all" },
+      at: `${dayShift(today, -1)}T13:20:00`,
+      by: "Sarah Ahmed",
+      readBy: [],
+    },
+    {
+      id: "ann-2",
+      title: "رحلة فصل الفراشات إلى حديقة الأزهر",
+      body: "رحلة الفراشات يوم الأحد. يرجى توقيع الموافقة وإرسال وجبة خفيفة وزجاجة مياه.",
+      audience: { kind: "room", id: "butterflies" },
+      at: `${dayShift(today, -3)}T10:05:00`,
+      by: "أ. هبة سعيد",
+      readBy: ["01022233344", "01044455566"],
+    },
+    {
+      id: "ann-1",
+      title: "تحديث مواعيد الأتوبيس – فرع مدينة نصر",
+      body: "بداية من الأسبوع القادم يتحرك الأتوبيس ٧:١٥ صباحًا بدلًا من ٧:٣٠.",
+      audience: { kind: "branch", id: "nasr" },
+      at: `${dayShift(today, -6)}T09:00:00`,
+      by: "أ. ريهام منصور",
+      readBy: [],
+    },
+  ];
+}
+
+export function seedMessages(today: string): Message[] {
+  const y = dayShift(today, -1);
+  return [
+    {
+      id: "msg-1",
+      childId: "ch-123",
+      from: "parent",
+      author: "محمد علي حسن",
+      text: "صباح الخير، يوسف كان عنده كحة خفيفة امبارح، ياريت تتابعوا معاه النهارده.",
+      at: `${y}T07:55:00`,
+      read: true,
+    },
+    {
+      id: "msg-2",
+      childId: "ch-123",
+      from: "staff",
+      author: "أ. هبة سعيد",
+      text: "صباح النور، أكيد هنتابع وهنبلغ حضرتك لو في أي جديد. أكل كويس في الفطار.",
+      at: `${y}T08:40:00`,
+      read: true,
+    },
+    {
+      id: "msg-3",
+      childId: "ch-123",
+      from: "parent",
+      author: "محمد علي حسن",
+      text: "شكرًا جدًا. هل في نشاط رسم بكره؟ عايز أبعت له المريلة.",
+      at: `${today}T07:30:00`,
+      read: false,
+    },
+    {
+      id: "msg-4",
+      childId: "ch-122",
+      from: "staff",
+      author: "أ. هبة سعيد",
+      text: "مريم نامت ساعة ونص النهارده وكانت مبسوطة جدًا في نشاط الصلصال.",
+      at: `${y}T14:10:00`,
+      read: true,
+    },
+    {
+      id: "msg-5",
+      childId: "ch-120",
+      from: "parent",
+      author: "عمرو نبيل شاكر",
+      text: "سلمى هتتأخر بكره نص ساعة عندها ميعاد دكتور.",
+      at: `${today}T06:50:00`,
+      read: false,
+    },
+  ];
+}
+
+/** Saturday to Thursday (weekday 6, 0–4): Friday is the weekly day off. */
+export const workDays = [6, 0, 1, 2, 3, 4];
+
+export function seedShifts(): Shift[] {
+  const plan: [staffId: string, start: string, end: string, roomId: string][] = [
+    ["st-4", "07:30", "15:30", "birds"],
+    ["st-5", "07:30", "15:30", "butterflies"],
+    ["st-6", "07:30", "15:30", "stars"],
+    ["st-7", "07:30", "15:30", "moons"],
+    ["st-8", "07:30", "15:30", "bees"],
+    ["st-9", "07:30", "15:30", "roses"],
+    ["st-10", "10:00", "17:00", "butterflies"],
+  ];
+  const shifts = plan.flatMap(([staffId, start, end, roomId]) =>
+    workDays.map((weekday) => ({ id: `sh-${staffId}-${weekday}`, staffId, weekday, start, end, roomId })),
+  );
+  // Thursday: the butterflies teacher starts late, so the room is short until the assistant arrives.
+  return shifts.map((s) => (s.id === "sh-st-5-4" ? { ...s, start: "09:00" } : s));
 }

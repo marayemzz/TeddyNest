@@ -19,9 +19,16 @@ import {
   seedRequests,
   seedRooms,
   seedStaff,
+  seedAnnouncements,
+  seedMessages,
+  seedShifts,
 } from "./seed";
 import type {
   AcademicCalendar,
+  Announcement,
+  Message,
+  SeatOffer,
+  Shift,
   Application,
   ApplicationStatus,
   AttendanceBook,
@@ -72,6 +79,9 @@ export type State = {
   incidents: Incident[];
   medPlans: MedicationPlan[];
   medDoses: MedicationDose[];
+  announcements: Announcement[];
+  messages: Message[];
+  shifts: Shift[];
 };
 
 type Collections = {
@@ -82,6 +92,7 @@ type Collections = {
   feeItems: FeeItem;
   incidents: Incident;
   medPlans: MedicationPlan;
+  shifts: Shift;
 };
 type Upsert = { [K in keyof Collections]: { type: "upsert"; collection: K; item: Collections[K] } }[keyof Collections];
 
@@ -130,7 +141,14 @@ type Action =
   | { type: "notifyIncident"; id: string; at: string }
   | { type: "ackIncident"; id: string; at: string; by: string }
   | { type: "closeIncident"; id: string }
-  | { type: "recordDose"; dose: MedicationDose };
+  | { type: "recordDose"; dose: MedicationDose }
+  | { type: "addAnnouncement"; announcement: Announcement }
+  | { type: "removeAnnouncement"; id: string }
+  | { type: "readAnnouncements"; ids: string[]; phone: string }
+  | { type: "sendMessage"; message: Message }
+  | { type: "readThread"; childId: string; reader: Message["from"] }
+  | { type: "sendOffer"; id: string; offer: SeatOffer; note: string }
+  | { type: "setOfferStatus"; id: string; status: SeatOffer["status"]; note: string };
 
 const STORAGE_KEY = "teddynest:v1";
 
@@ -155,6 +173,9 @@ function initialState(): State {
     incidents: seedIncidents(today),
     medPlans: med.plans,
     medDoses: med.doses,
+    announcements: seedAnnouncements(today),
+    messages: seedMessages(today),
+    shifts: seedShifts(),
     institution: seedInstitution,
     branches: seedBranches,
     programs: seedPrograms,
@@ -201,6 +222,9 @@ export function blankState(): State {
     incidents: [],
     medPlans: [],
     medDoses: [],
+    announcements: [],
+    messages: [],
+    shifts: [],
   };
 }
 
@@ -215,6 +239,10 @@ function migrate(saved: Partial<State>): State {
       { ...areas, ...(saved.permissions?.[role as keyof PermissionMatrix] ?? {}) },
     ]),
   ) as PermissionMatrix;
+  // Before the parent portal, parents had no home page: give them the new default once.
+  if (saved.permissions?.parent && !saved.permissions.parent.messages) {
+    merged.permissions.parent.dashboard = defaultPermissions.parent.dashboard;
+  }
   merged.children = merged.children.map((c) => ({
     ...c,
     status: c.status ?? "active",
@@ -447,6 +475,50 @@ function reducer(state: State, action: Action): State {
       return { ...state, incidents: state.incidents.map((i) => (i.id === action.id ? { ...i, closed: true } : i)) };
     case "recordDose":
       return { ...state, medDoses: [...state.medDoses, action.dose] };
+    case "addAnnouncement":
+      return { ...state, announcements: [action.announcement, ...state.announcements] };
+    case "removeAnnouncement":
+      return { ...state, announcements: state.announcements.filter((a) => a.id !== action.id) };
+    case "readAnnouncements":
+      return {
+        ...state,
+        announcements: state.announcements.map((a) =>
+          action.ids.includes(a.id) && !a.readBy.includes(action.phone)
+            ? { ...a, readBy: [...a.readBy, action.phone] }
+            : a,
+        ),
+      };
+    case "sendMessage":
+      return { ...state, messages: [...state.messages, action.message] };
+    case "readThread":
+      return {
+        ...state,
+        messages: state.messages.map((m) =>
+          m.childId === action.childId && m.from !== action.reader && !m.read ? { ...m, read: true } : m,
+        ),
+      };
+    case "sendOffer":
+      return {
+        ...state,
+        applications: state.applications.map((a) =>
+          a.id === action.id
+            ? { ...a, offer: action.offer, history: [...a.history, { at: nowIso(), text: action.note }] }
+            : a,
+        ),
+      };
+    case "setOfferStatus":
+      return {
+        ...state,
+        applications: state.applications.map((a) =>
+          a.id === action.id && a.offer
+            ? {
+                ...a,
+                offer: { ...a.offer, status: action.status },
+                history: [...a.history, { at: nowIso(), text: action.note }],
+              }
+            : a,
+        ),
+      };
     case "transferChild":
       return {
         ...state,
