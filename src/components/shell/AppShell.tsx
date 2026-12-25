@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { ButtonLink } from "@/components/ds/Button";
@@ -20,6 +22,8 @@ const KEY = "teddynest:sidebar-expanded";
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const [expanded, setExpanded] = useState(true);
+  // Phones and small tablets: the sidebar is a drawer over the page.
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const { hydrated, state } = useStore();
   const { can, session } = useAccess();
   const pathname = usePathname();
@@ -43,26 +47,47 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (saved !== null) setExpanded(saved === "1");
   }, []);
 
-  const toggle = () =>
+  // Close the drawer when the page changes.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- follow route changes
+    setDrawerOpen(false);
+  }, [pathname]);
+
+  const toggle = () => {
+    if (window.matchMedia("(max-width: 900px)").matches) {
+      setDrawerOpen((v) => !v);
+      return;
+    }
     setExpanded((v) => {
       localStorage.setItem(KEY, v ? "0" : "1");
       return !v;
     });
+  };
 
   return (
-    <div className={styles.root}>
+    <div className={styles.root} data-drawer={drawerOpen || undefined}>
       <Sidebar expanded={expanded} />
+      <button
+        type="button"
+        className={styles.scrim}
+        aria-label={t("إغلاق القائمة")}
+        tabIndex={drawerOpen ? 0 : -1}
+        onClick={() => setDrawerOpen(false)}
+      />
       <div className={styles.card}>
-        <Topbar expanded={expanded} onToggleMenu={toggle} />
+        <Topbar expanded={expanded || drawerOpen} onToggleMenu={toggle} />
         <main className={styles.body} id="main">
           {/* Pages read browser-saved data and today's date, so they render after mount. */}
           {!hydrated || needsSetup ? null : allowed ? (
             children
           ) : (
             <EmptyState
-              title="ليس لديك صلاحية لفتح هذه الصفحة"
-              description={`دورك الحالي: ${roleLabel(session.role)}. غيّر الدور من قائمة المستخدم أو اطلب الصلاحية من مدير الحضانة.`}
-              actions={<ButtonLink href={home}>الذهاب لصفحتي الرئيسية</ButtonLink>}
+              title={t("ليس لديك صلاحية لفتح هذه الصفحة")}
+              description={t(
+                "دورك الحالي: {0}. غيّر الدور من قائمة المستخدم أو اطلب الصلاحية من مدير الحضانة.",
+                roleLabel(session.role),
+              )}
+              actions={<ButtonLink href={home}>{t("الذهاب لصفحتي الرئيسية")}</ButtonLink>}
             />
           )}
         </main>

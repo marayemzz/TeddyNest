@@ -146,3 +146,11 @@
   width: 0;
   flex: 0 0 0;
 }
+
+/* In the phone drawer the menu always shows its labels. */
+@media (max-width: 900px) {
+  .sidebar,
+  .sidebar[data-expanded="false"] {
+    width: min(300px, 85vw);
+  }
+}

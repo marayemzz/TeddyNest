@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { useMemo } from "react";
 import { ar } from "./format";
 import { useStore, type State } from "./store";
@@ -9,44 +11,203 @@ import type { SelectOption } from "@/components/ds/Select";
 /* ---------- Roles ---------- */
 
 export const roles: { key: RoleKey; label: string; description: string }[] = [
-  { key: "owner", label: "المالك / المدير العام", description: "كل الصلاحيات في كل الفروع" },
-  { key: "branch_manager", label: "مدير الفرع", description: "إدارة فرع واحد واعتماد الاستثناءات" },
-  { key: "admissions", label: "مسؤول القبول", description: "طلبات الالتحاق والزيارات والمقابلات" },
-  { key: "teacher", label: "معلمة", description: "الحضور والانصراف لفصولها فقط" },
-  { key: "assistant", label: "مساعدة معلمة", description: "تسجيل الوصول والانصراف لفصولها" },
-  { key: "nurse", label: "الممرضة", description: "الملف الصحي واعتماد أذونات المرض" },
-  { key: "accountant", label: "المحاسب", description: "الرسوم والفواتير والتحصيل" },
-  { key: "parent", label: "ولي الأمر", description: "أطفاله فقط وطلباته" },
+  {
+    key: "owner",
+    get label() {
+      return t("المالك / المدير العام");
+    },
+    get description() {
+      return t("كل الصلاحيات في كل الفروع");
+    },
+  },
+  {
+    key: "branch_manager",
+    get label() {
+      return t("مدير الفرع");
+    },
+    get description() {
+      return t("إدارة فرع واحد واعتماد الاستثناءات");
+    },
+  },
+  {
+    key: "admissions",
+    get label() {
+      return t("مسؤول القبول");
+    },
+    get description() {
+      return t("طلبات الالتحاق والزيارات والمقابلات");
+    },
+  },
+  {
+    key: "teacher",
+    get label() {
+      return t("معلمة");
+    },
+    get description() {
+      return t("الحضور والانصراف لفصولها فقط");
+    },
+  },
+  {
+    key: "assistant",
+    get label() {
+      return t("مساعدة معلمة");
+    },
+    get description() {
+      return t("تسجيل الوصول والانصراف لفصولها");
+    },
+  },
+  {
+    key: "nurse",
+    get label() {
+      return t("الممرضة");
+    },
+    get description() {
+      return t("الملف الصحي واعتماد أذونات المرض");
+    },
+  },
+  {
+    key: "accountant",
+    get label() {
+      return t("المحاسب");
+    },
+    get description() {
+      return t("الرسوم والفواتير والتحصيل");
+    },
+  },
+  {
+    key: "parent",
+    get label() {
+      return t("ولي الأمر");
+    },
+    get description() {
+      return t("أطفاله فقط وطلباته");
+    },
+  },
 ];
 
 export const roleLabel = (k: RoleKey) => roles.find((r) => r.key === k)?.label ?? k;
 
 export const staffRoleOptions: SelectOption[] = roles
   .filter((r) => r.key !== "parent")
-  .map((r) => ({ value: r.key, label: r.label }));
+  .map((r) => ({
+    value: r.key,
+    get label() {
+      return r.label;
+    },
+  }));
 
 export const areas: { key: Area; label: string }[] = [
-  { key: "dashboard", label: "لوحة التحكم" },
-  { key: "admissions", label: "القبول والتسجيل" },
-  { key: "children", label: "الأطفال" },
-  { key: "checkin", label: "الوصول والانصراف" },
-  { key: "attendance", label: "كشف الحضور" },
-  { key: "requests", label: "الطلبات" },
-  { key: "daily", label: "اليوميات" },
-  { key: "incidents", label: "الحوادث والإصابات" },
-  { key: "medication", label: "الأدوية" },
-  { key: "billing", label: "الرسوم والفواتير" },
-  { key: "messages", label: "التواصل مع الأهل" },
-  { key: "reports", label: "التقارير" },
-  { key: "staff", label: "الموظفين" },
-  { key: "settings", label: "الإعدادات" },
+  {
+    key: "dashboard",
+    get label() {
+      return t("لوحة التحكم");
+    },
+  },
+  {
+    key: "admissions",
+    get label() {
+      return t("القبول والتسجيل");
+    },
+  },
+  {
+    key: "children",
+    get label() {
+      return t("الأطفال");
+    },
+  },
+  {
+    key: "checkin",
+    get label() {
+      return t("الوصول والانصراف");
+    },
+  },
+  {
+    key: "attendance",
+    get label() {
+      return t("كشف الحضور");
+    },
+  },
+  {
+    key: "requests",
+    get label() {
+      return t("الطلبات");
+    },
+  },
+  {
+    key: "daily",
+    get label() {
+      return t("اليوميات");
+    },
+  },
+  {
+    key: "incidents",
+    get label() {
+      return t("الحوادث والإصابات");
+    },
+  },
+  {
+    key: "medication",
+    get label() {
+      return t("الأدوية");
+    },
+  },
+  {
+    key: "billing",
+    get label() {
+      return t("الرسوم والفواتير");
+    },
+  },
+  {
+    key: "messages",
+    get label() {
+      return t("التواصل مع الأهل");
+    },
+  },
+  {
+    key: "reports",
+    get label() {
+      return t("التقارير");
+    },
+  },
+  {
+    key: "staff",
+    get label() {
+      return t("الموظفين");
+    },
+  },
+  {
+    key: "settings",
+    get label() {
+      return t("الإعدادات");
+    },
+  },
 ];
 
 export const permissions: { key: Permission; label: string }[] = [
-  { key: "view", label: "عرض" },
-  { key: "add", label: "إضافة" },
-  { key: "edit", label: "تعديل" },
-  { key: "approve", label: "اعتماد" },
+  {
+    key: "view",
+    get label() {
+      return t("عرض");
+    },
+  },
+  {
+    key: "add",
+    get label() {
+      return t("إضافة");
+    },
+  },
+  {
+    key: "edit",
+    get label() {
+      return t("تعديل");
+    },
+  },
+  {
+    key: "approve",
+    get label() {
+      return t("اعتماد");
+    },
+  },
 ];
 
 /** Which area a route belongs to, for the permission check in the shell. */
@@ -107,8 +268,9 @@ export function accessFor(state: State) {
 /* ---------- Lookups for rooms, programs and branches ---------- */
 
 export function ageRangeLabel(p: Pick<Program, "ageFromMonths" | "ageToMonths">): string {
-  const part = (m: number) => (m % 12 === 0 ? ar(m / 12) : `${ar(m)} شهر`);
-  const unit = p.ageFromMonths % 12 === 0 && p.ageToMonths % 12 === 0 ? (p.ageToMonths <= 24 ? " سنة" : " سنوات") : "";
+  const part = (m: number) => (m % 12 === 0 ? ar(m / 12) : t("{0} شهر", ar(m)));
+  const unit =
+    p.ageFromMonths % 12 === 0 && p.ageToMonths % 12 === 0 ? (p.ageToMonths <= 24 ? t(" سنة") : t(" سنوات")) : "";
   return `${part(p.ageFromMonths)}–${part(p.ageToMonths)}${unit}`;
 }
 
@@ -138,15 +300,15 @@ export function lookupsFor(state: State) {
     roomStaff(id)
       .filter((s) => s.role === "teacher")
       .map((s) => s.name)
-      .join("، ") || "—";
+      .join(t("، ")) || "—";
 
   const roomOptions: SelectOption[] = rooms.map((r) => ({ value: r.id, label: roomLabel(r.id) }));
   const roomFilterOptions: SelectOption[] = [
-    { value: "all", label: "الكل" },
+    { value: "all", label: t("الكل") },
     ...rooms.map((r) => ({ value: r.id, label: r.name })),
   ];
   const branchOptions: SelectOption[] = branches.map((b) => ({ value: b.id, label: b.name }));
-  const branchFilterOptions: SelectOption[] = [{ value: "all", label: "الكل" }, ...branchOptions];
+  const branchFilterOptions: SelectOption[] = [{ value: "all", label: t("الكل") }, ...branchOptions];
   const programOptions: SelectOption[] = programs.map((p) => ({
     value: p.id,
     label: `${p.name} (${ageRangeLabel(p)})`,

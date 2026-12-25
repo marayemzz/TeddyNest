@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { Export } from "iconsax-react";
 import { useState } from "react";
 import { Button } from "@/components/ds/Button";
@@ -12,7 +14,7 @@ import { Status } from "@/components/ds/Status";
 import l from "@/components/ds/layout.module.css";
 import { useLookups } from "@/lib/access";
 import { egp, invoicePaid, invoiceTotal, methodLabel, paymentMethods, periodLabel } from "@/lib/billing";
-import { ar, months } from "@/lib/format";
+import { ar, monthName } from "@/lib/format";
 import { todayIso, useStore } from "@/lib/store";
 import type { ClassRoom, IncidentType } from "@/lib/types";
 import { downloadCsv } from "../common/csv";
@@ -128,10 +130,10 @@ export function Reports() {
     };
   });
 
-  const monthName = periodLabel(month);
+  const monthTitle = periodLabel(month);
   const exportButton = (onClick: () => void) => (
     <Button variant="secondary" size="medium" icon={<Export variant="Linear" color="currentColor" />} onClick={onClick}>
-      تصدير
+      {t("تصدير")}
     </Button>
   );
 
@@ -140,42 +142,56 @@ export function Reports() {
       <div className={l.toolbar}>
         <div className={l.filters}>
           <Select
-            label="الشهر"
+            label={t("الشهر")}
             options={[...periods].reverse().map((p) => ({ value: p, label: periodLabel(p) }))}
             value={month}
             onChange={setMonth}
             className={l.w150}
           />
-          <Select label="الفرع" options={branchFilterOptions} value={branch} onChange={setBranch} className={l.w150} />
+          <Select
+            label={t("الفرع")}
+            options={branchFilterOptions}
+            value={branch}
+            onChange={setBranch}
+            className={l.w150}
+          />
         </div>
       </div>
 
       <StatisticRow>
         <StatisticCard
-          title="معدل الحضور"
-          value={`${ar(pct(attTotals.present, attTotals.marked))}٪`}
-          footer={`${ar(monthDays.length)} يوم دراسي في ${monthName}`}
+          title={t("معدل الحضور")}
+          value={t("{0}٪", ar(pct(attTotals.present, attTotals.marked)))}
+          footer={t("{0} يوم دراسي في {1}", ar(monthDays.length), monthTitle)}
         />
         <StatisticCard
-          title="نسبة التحصيل"
-          value={`${ar(thisRevenue.rate)}٪`}
-          footer={`${egp(thisRevenue.paid)} من ${egp(thisRevenue.billed)}`}
+          title={t("نسبة التحصيل")}
+          value={t("{0}٪", ar(thisRevenue.rate))}
+          footer={t("{0} من {1}", egp(thisRevenue.paid), egp(thisRevenue.billed))}
         />
         <StatisticCard
-          title="نسبة الإشغال"
-          value={`${ar(pct(enrolled, seats))}٪`}
-          footer={`${ar(enrolled)} طفل في ${ar(seats)} مقعد`}
+          title={t("نسبة الإشغال")}
+          value={t("{0}٪", ar(pct(enrolled, seats)))}
+          footer={t("{0} طفل في {1} مقعد", ar(enrolled), ar(seats))}
         />
-        <StatisticCard title="الحوادث" value={ar(incidents.length)} footer={monthName} />
+        <StatisticCard title={t("الحوادث")} value={ar(incidents.length)} footer={monthTitle} />
       </StatisticRow>
 
       <Section
-        title="الحضور حسب الفصل"
-        subheading={monthName}
+        title={t("الحضور حسب الفصل")}
+        subheading={monthTitle}
         actions={exportButton(() =>
           downloadCsv(
             `attendance-${month}.csv`,
-            ["الفصل", "الأطفال", "أيام حضور", "تأخير", "غياب بدون إذن", "غياب بإذن", "معدل الحضور"],
+            [
+              t("الفصل"),
+              t("الأطفال"),
+              t("أيام حضور"),
+              t("تأخير"),
+              t("غياب بدون إذن"),
+              t("غياب بإذن"),
+              t("معدل الحضور"),
+            ],
             attendance.map((a) => [a.r.name, a.kids, a.present, a.late, a.absent, a.excused, `${a.rate}%`]),
           ),
         )}
@@ -184,21 +200,21 @@ export function Reports() {
           rows={attendance}
           rowKey={(a) => a.r.id}
           columns={[
-            { key: "room", header: "الفصل", render: (a) => a.r.name },
-            { key: "kids", header: "الأطفال", render: (a) => ar(a.kids) },
-            { key: "present", header: "أيام حضور", render: (a) => ar(a.present) },
-            { key: "late", header: "تأخير", render: (a) => ar(a.late) },
-            { key: "absent", header: "غياب بدون إذن", render: (a) => ar(a.absent) },
-            { key: "excused", header: "غياب بإذن", render: (a) => ar(a.excused) },
+            { key: "room", header: t("الفصل"), render: (a) => a.r.name },
+            { key: "kids", header: t("الأطفال"), render: (a) => ar(a.kids) },
+            { key: "present", header: t("أيام حضور"), render: (a) => ar(a.present) },
+            { key: "late", header: t("تأخير"), render: (a) => ar(a.late) },
+            { key: "absent", header: t("غياب بدون إذن"), render: (a) => ar(a.absent) },
+            { key: "excused", header: t("غياب بإذن"), render: (a) => ar(a.excused) },
             {
               key: "rate",
-              header: "معدل الحضور",
+              header: t("معدل الحضور"),
               align: "center",
               render: (a) =>
                 a.kids ? (
-                  <Status
-                    tone={a.rate >= 90 ? "success" : a.rate >= 80 ? "warning" : "danger"}
-                  >{`${ar(a.rate)}٪`}</Status>
+                  <Status tone={a.rate >= 90 ? "success" : a.rate >= 80 ? "warning" : "danger"}>
+                    {t("{0}٪", ar(a.rate))}
+                  </Status>
                 ) : (
                   "—"
                 ),
@@ -208,34 +224,34 @@ export function Reports() {
       </Section>
 
       <div className={l.row}>
-        <Section className={dash.card} title="نسبة التحصيل الشهرية" subheading="المحصل من فواتير كل شهر">
+        <Section className={dash.card} title={t("نسبة التحصيل الشهرية")} subheading={t("المحصل من فواتير كل شهر")}>
           <LineChart
             points={billedMonths.map((x) => x.rate)}
-            labels={billedMonths.map((x) => months[Number(x.p.slice(5)) - 1])}
-            ariaLabel="نسبة التحصيل الشهرية"
+            labels={billedMonths.map((x) => monthName(Number(x.p.slice(5)) - 1))}
+            ariaLabel={t("نسبة التحصيل الشهرية")}
           />
         </Section>
-        <Section className={dash.card} title="المدفوعات حسب طريقة الدفع" subheading={monthName}>
+        <Section className={dash.card} title={t("المدفوعات حسب طريقة الدفع")} subheading={monthTitle}>
           <DataTable<(typeof byMethod)[number]>
             rows={byMethod}
             rowKey={(x) => x.m}
-            empty="لا توجد مدفوعات هذا الشهر"
+            empty={t("لا توجد مدفوعات هذا الشهر")}
             columns={[
-              { key: "m", header: "الطريقة", render: (x) => methodLabel(x.m) },
-              { key: "c", header: "عدد الإيصالات", render: (x) => ar(x.count) },
-              { key: "a", header: "المبلغ", render: (x) => egp(x.amount) },
+              { key: "m", header: t("الطريقة"), render: (x) => methodLabel(x.m) },
+              { key: "c", header: t("عدد الإيصالات"), render: (x) => ar(x.count) },
+              { key: "a", header: t("المبلغ"), render: (x) => egp(x.amount) },
             ]}
           />
         </Section>
       </div>
 
       <Section
-        title="الفواتير والتحصيل"
-        subheading="منذ أول فاتورة في آخر ستة أشهر"
+        title={t("الفواتير والتحصيل")}
+        subheading={t("منذ أول فاتورة في آخر ستة أشهر")}
         actions={exportButton(() =>
           downloadCsv(
             "fees-collection.csv",
-            ["الشهر", "عدد الفواتير", "المطلوب", "المحصل", "المتبقي", "نسبة التحصيل"],
+            [t("الشهر"), t("عدد الفواتير"), t("المطلوب"), t("المحصل"), t("المتبقي"), t("نسبة التحصيل")],
             billedMonths.map((x) => [periodLabel(x.p), x.count, x.billed, x.paid, x.open, `${x.rate}%`]),
           ),
         )}
@@ -244,20 +260,20 @@ export function Reports() {
           rows={[...billedMonths].reverse()}
           rowKey={(x) => x.p}
           columns={[
-            { key: "p", header: "الشهر", render: (x) => periodLabel(x.p) },
-            { key: "n", header: "عدد الفواتير", render: (x) => ar(x.count) },
-            { key: "b", header: "المطلوب", render: (x) => egp(x.billed) },
-            { key: "paid", header: "المحصل", render: (x) => egp(x.paid) },
-            { key: "o", header: "المتبقي", render: (x) => egp(x.open) },
+            { key: "p", header: t("الشهر"), render: (x) => periodLabel(x.p) },
+            { key: "n", header: t("عدد الفواتير"), render: (x) => ar(x.count) },
+            { key: "b", header: t("المطلوب"), render: (x) => egp(x.billed) },
+            { key: "paid", header: t("المحصل"), render: (x) => egp(x.paid) },
+            { key: "o", header: t("المتبقي"), render: (x) => egp(x.open) },
             {
               key: "r",
-              header: "نسبة التحصيل",
+              header: t("نسبة التحصيل"),
               align: "center",
               render: (x) =>
                 x.count ? (
-                  <Status
-                    tone={x.rate === 100 ? "success" : x.rate >= 70 ? "warning" : "danger"}
-                  >{`${ar(x.rate)}٪`}</Status>
+                  <Status tone={x.rate === 100 ? "success" : x.rate >= 70 ? "warning" : "danger"}>
+                    {t("{0}٪", ar(x.rate))}
+                  </Status>
                 ) : (
                   "—"
                 ),
@@ -267,12 +283,12 @@ export function Reports() {
       </Section>
 
       <Section
-        title="الإشغال وقائمة الانتظار"
-        subheading="اليوم"
+        title={t("الإشغال وقائمة الانتظار")}
+        subheading={t("اليوم")}
         actions={exportButton(() =>
           downloadCsv(
             "occupancy.csv",
-            ["الفصل", "البرنامج", "السعة", "المسجلين", "نسبة الإشغال", "قائمة الانتظار"],
+            [t("الفصل"), t("البرنامج"), t("السعة"), t("المسجلين"), t("نسبة الإشغال"), t("قائمة الانتظار")],
             occupancy.map((o) => [o.r.name, o.program, o.r.capacity, o.enrolled, `${o.rate}%`, o.waiting]),
           ),
         )}
@@ -281,32 +297,32 @@ export function Reports() {
           rows={occupancy}
           rowKey={(o) => o.r.id}
           columns={[
-            { key: "room", header: "الفصل", render: (o) => o.r.name },
-            { key: "prog", header: "البرنامج", render: (o) => o.program },
-            { key: "cap", header: "السعة", render: (o) => ar(o.r.capacity) },
-            { key: "enr", header: "المسجلين", render: (o) => ar(o.enrolled) },
+            { key: "room", header: t("الفصل"), render: (o) => o.r.name },
+            { key: "prog", header: t("البرنامج"), render: (o) => o.program },
+            { key: "cap", header: t("السعة"), render: (o) => ar(o.r.capacity) },
+            { key: "enr", header: t("المسجلين"), render: (o) => ar(o.enrolled) },
             {
               key: "rate",
-              header: "نسبة الإشغال",
+              header: t("نسبة الإشغال"),
               align: "center",
               render: (o) => (
-                <Status
-                  tone={o.rate > 100 ? "danger" : o.rate >= 80 ? "success" : "pending"}
-                >{`${ar(o.rate)}٪`}</Status>
+                <Status tone={o.rate > 100 ? "danger" : o.rate >= 80 ? "success" : "pending"}>
+                  {t("{0}٪", ar(o.rate))}
+                </Status>
               ),
             },
-            { key: "wait", header: "قائمة الانتظار", render: (o) => ar(o.waiting) },
+            { key: "wait", header: t("قائمة الانتظار"), render: (o) => ar(o.waiting) },
           ]}
         />
       </Section>
 
       <Section
-        title="الحوادث حسب النوع"
-        subheading={monthName}
+        title={t("الحوادث حسب النوع")}
+        subheading={monthTitle}
         actions={exportButton(() =>
           downloadCsv(
             `incidents-${month}.csv`,
-            ["النوع", "الإجمالي", severity.minor.label, severity.moderate.label, severity.serious.label],
+            [t("النوع"), t("الإجمالي"), severity.minor.label, severity.moderate.label, severity.serious.label],
             byType.map((x) => [x.label, x.total, x.minor, x.moderate, x.serious]),
           ),
         )}
@@ -315,8 +331,8 @@ export function Reports() {
           rows={byType}
           rowKey={(x) => x.t}
           columns={[
-            { key: "t", header: "النوع", render: (x) => x.label },
-            { key: "n", header: "الإجمالي", render: (x) => ar(x.total) },
+            { key: "t", header: t("النوع"), render: (x) => x.label },
+            { key: "n", header: t("الإجمالي"), render: (x) => ar(x.total) },
             { key: "minor", header: severity.minor.label, render: (x) => ar(x.minor) },
             { key: "mod", header: severity.moderate.label, render: (x) => ar(x.moderate) },
             {

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { ReactNode } from "react";
 import { ArrowRight2 } from "iconsax-react";
 import Link from "next/link";
@@ -22,8 +23,8 @@ export function PageBar({
     <div className={styles.bar} data-surface={surface || undefined}>
       <div className={styles.start}>
         {backHref && (
-          <Link href={backHref} className={styles.back} aria-label="رجوع">
-            <ArrowRight2 variant="Linear" color="currentColor" />
+          <Link href={backHref} className={styles.back} aria-label={t("رجوع")}>
+            <ArrowRight2 variant="Linear" color="currentColor" className="dirIcon" />
           </Link>
         )}
         {start}

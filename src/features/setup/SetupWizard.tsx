@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { Add, ArrowLeft2, ArrowRight2, TickCircle, Trash } from "iconsax-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -31,13 +33,48 @@ import formStyles from "../admissions/ApplicationForm.module.css";
 import styles from "../settings/Settings.module.css";
 
 const steps = [
-  { key: "institution", label: "الحضانة والترخيص" },
-  { key: "branches", label: "الفروع" },
-  { key: "programs", label: "البرامج العمرية" },
-  { key: "rooms", label: "الفصول والسعة" },
-  { key: "calendar", label: "التقويم الدراسي" },
-  { key: "staff", label: "الموظفين" },
-  { key: "review", label: "المراجعة والتفعيل" },
+  {
+    key: "institution",
+    get label() {
+      return t("الحضانة والترخيص");
+    },
+  },
+  {
+    key: "branches",
+    get label() {
+      return t("الفروع");
+    },
+  },
+  {
+    key: "programs",
+    get label() {
+      return t("البرامج العمرية");
+    },
+  },
+  {
+    key: "rooms",
+    get label() {
+      return t("الفصول والسعة");
+    },
+  },
+  {
+    key: "calendar",
+    get label() {
+      return t("التقويم الدراسي");
+    },
+  },
+  {
+    key: "staff",
+    get label() {
+      return t("الموظفين");
+    },
+  },
+  {
+    key: "review",
+    get label() {
+      return t("المراجعة والتفعيل");
+    },
+  },
 ] as const;
 
 /**
@@ -72,7 +109,7 @@ export function SetupWizard() {
       case "calendar":
         return calendarErrors(data.calendar);
       case "staff":
-        return data.staff.some((s) => !s.name.trim()) ? "اكتب اسم كل موظف" : undefined;
+        return data.staff.some((s) => !s.name.trim()) ? t("اكتب اسم كل موظف") : undefined;
     }
   };
 
@@ -113,40 +150,49 @@ export function SetupWizard() {
   };
 
   const key = steps[step].key;
-  const usedBranch = (id: string) => (data.rooms.some((r) => r.branchId === id) ? "مرتبط بفصول" : undefined);
-  const usedProgram = (id: string) => (data.rooms.some((r) => r.programId === id) ? "مرتبط بفصول" : undefined);
-  const usedRoom = (id: string) => (state.children.some((c) => c.info.classId === id) ? "به أطفال مسجلين" : undefined);
+  const usedBranch = (id: string) => (data.rooms.some((r) => r.branchId === id) ? t("مرتبط بفصول") : undefined);
+  const usedProgram = (id: string) => (data.rooms.some((r) => r.programId === id) ? t("مرتبط بفصول") : undefined);
+  const usedRoom = (id: string) =>
+    state.children.some((c) => c.info.classId === id) ? t("به أطفال مسجلين") : undefined;
   const reachable = (i: number) => i <= step || !steps.slice(0, i).some((_, j) => stepError(j));
 
   return (
     <div className={formStyles.form}>
       <PageBar
-        start={<H3 subheading={`الخطوة ${ar(step + 1)} من ${ar(steps.length)}`}>إعداد الحضانة: {steps[step].label}</H3>}
+        start={
+          <H3 subheading={t("الخطوة {0} من {1}", ar(step + 1), ar(steps.length))}>
+            {t("إعداد الحضانة:")} {steps[step].label}
+          </H3>
+        }
         actions={
           <>
             {step > 0 && (
               <Button
                 variant="tertiary"
-                icon={<ArrowRight2 variant="Linear" color="currentColor" />}
+                icon={<ArrowRight2 variant="Linear" color="currentColor" className="dirIcon" />}
                 onClick={() => setStep((s) => s - 1)}
               >
-                السابق
+                {t("السابق")}
               </Button>
             )}
             {key === "review" ? (
               <Button icon={<TickCircle variant="Linear" color="currentColor" />} onClick={finish}>
-                تفعيل الحضانة
+                {t("تفعيل الحضانة")}
               </Button>
             ) : (
-              <Button icon={<ArrowLeft2 variant="Linear" color="currentColor" />} iconPosition="end" onClick={next}>
-                التالي
+              <Button
+                icon={<ArrowLeft2 variant="Linear" color="currentColor" className="dirIcon" />}
+                iconPosition="end"
+                onClick={next}
+              >
+                {t("التالي")}
               </Button>
             )}
           </>
         }
       />
 
-      <ol className={styles.steps} aria-label="خطوات الإعداد">
+      <ol className={styles.steps} aria-label={t("خطوات الإعداد")}>
         {steps.map((s, i) => (
           <li key={s.key}>
             <button
@@ -215,8 +261,8 @@ function StaffStep({
     onChange(data.staff.map((s) => (s.id === id ? { ...s, ...patch } : s)));
   return (
     <Section
-      title="الموظفين"
-      subheading="أضف المديرين والمعلمات الآن، وباقي الفريق لاحقًا من صفحة الموظفين"
+      title={t("الموظفين")}
+      subheading={t("أضف المديرين والمعلمات الآن، وباقي الفريق لاحقًا من صفحة الموظفين")}
       actions={
         <Button
           variant="secondary"
@@ -240,7 +286,7 @@ function StaffStep({
             ])
           }
         >
-          إضافة موظف
+          {t("إضافة موظف")}
         </Button>
       }
     >
@@ -251,34 +297,34 @@ function StaffStep({
           <div key={s.id} className={styles.line}>
             <FieldRow columns={4}>
               <TextField
-                label="الاسم"
+                label={t("الاسم")}
                 required
                 value={s.name}
-                error={showErrors && !s.name.trim() ? "هذا الحقل مطلوب" : undefined}
+                error={showErrors && !s.name.trim() ? t("هذا الحقل مطلوب") : undefined}
                 onChange={(e) => set(s.id, { name: e.target.value })}
               />
               <Select
-                label="الدور"
+                label={t("الدور")}
                 options={staffRoleOptions}
                 value={s.role}
                 onChange={(v) => set(s.id, { role: v as Staff["role"] })}
               />
               <Select
-                label="الفرع"
+                label={t("الفرع")}
                 options={data.branches.map((b) => ({ value: b.id, label: b.name }))}
                 value={s.branchId}
                 onChange={(v) => set(s.id, { branchId: v, roomIds: [] })}
               />
               {inClass ? (
                 <Select
-                  label="الفصل الأساسي"
-                  options={rooms.map((r) => ({ value: r.id, label: r.name || "فصل" }))}
+                  label={t("الفصل الأساسي")}
+                  options={rooms.map((r) => ({ value: r.id, label: r.name || t("فصل") }))}
                   value={s.roomIds[0] ?? ""}
                   onChange={(v) => set(s.id, { roomIds: [v, ...s.roomIds.slice(1).filter((x) => x !== v)] })}
                 />
               ) : (
                 <TextField
-                  label="رقم الهاتف"
+                  label={t("رقم الهاتف")}
                   dir="ltr"
                   maxLength={11}
                   value={s.phone}
@@ -290,7 +336,7 @@ function StaffStep({
               <Button
                 variant="error"
                 iconOnly
-                aria-label="حذف"
+                aria-label={t("حذف")}
                 disabled={s.role === "owner"}
                 icon={<Trash variant="Linear" color="currentColor" />}
                 onClick={() => onChange(data.staff.filter((x) => x.id !== s.id))}
@@ -308,31 +354,35 @@ function Review({ data }: { data: SetupData }) {
   const capacity = data.rooms.reduce((n, r) => n + r.capacity, 0);
   return (
     <>
-      <Section title="الحضانة">
+      <Section title={t("الحضانة")}>
         <InfoGrid>
-          <InfoItem label="الاسم">{i.name}</InfoItem>
-          <InfoItem label="نوع المؤسسة">{institutionTypeOptions.find((o) => o.value === i.type)?.label}</InfoItem>
-          <InfoItem label="رقم الترخيص">{i.licenseNo}</InfoItem>
-          <InfoItem label="انتهاء الترخيص">{fmtDate(i.licenseExpiry)}</InfoItem>
-          <InfoItem label="مواعيد اليوم">
-            {fmtTime(i.openTime)} – {fmtTime(i.closeTime)} · تأخير بعد {fmtTime(i.lateAfter)}
+          <InfoItem label={t("الاسم")}>{i.name}</InfoItem>
+          <InfoItem label={t("نوع المؤسسة")}>{institutionTypeOptions.find((o) => o.value === i.type)?.label}</InfoItem>
+          <InfoItem label={t("رقم الترخيص")}>{i.licenseNo}</InfoItem>
+          <InfoItem label={t("انتهاء الترخيص")}>{fmtDate(i.licenseExpiry)}</InfoItem>
+          <InfoItem label={t("مواعيد اليوم")}>
+            {fmtTime(i.openTime)} – {fmtTime(i.closeTime)} {t("· تأخير بعد")} {fmtTime(i.lateAfter)}
           </InfoItem>
-          <InfoItem label="العام الدراسي">
+          <InfoItem label={t("العام الدراسي")}>
             {data.calendar.label} ({fmtDate(data.calendar.start)} – {fmtDate(data.calendar.end)})
           </InfoItem>
         </InfoGrid>
       </Section>
-      <Section title="الهيكل">
+      <Section title={t("الهيكل")}>
         <InfoGrid>
-          <InfoItem label="الفروع">{data.branches.map((b) => b.name).join("، ")}</InfoItem>
-          <InfoItem label="البرامج">
-            {data.programs.map((p) => `${p.name} (${ageRangeLabel(p)}، ١:${ar(p.ratio)})`).join("، ")}
+          <InfoItem label={t("الفروع")}>{data.branches.map((b) => b.name).join(t("، "))}</InfoItem>
+          <InfoItem label={t("البرامج")}>
+            {data.programs.map((p) => t("{0} ({1}، ١:{2})", p.name, ageRangeLabel(p), ar(p.ratio))).join(t("، "))}
           </InfoItem>
-          <InfoItem label="الفصول">
-            {ar(data.rooms.length)} فصول بسعة {ar(capacity)} طفل
+          <InfoItem label={t("الفصول")}>
+            {ar(data.rooms.length)} {t("فصول بسعة")} {ar(capacity)} {t("طفل")}
           </InfoItem>
-          <InfoItem label="الموظفين">{ar(data.staff.length)} موظف</InfoItem>
-          <InfoItem label="الإجازات">{ar(data.calendar.holidays.length)} إجازة رسمية</InfoItem>
+          <InfoItem label={t("الموظفين")}>
+            {ar(data.staff.length)} {t("موظف")}
+          </InfoItem>
+          <InfoItem label={t("الإجازات")}>
+            {ar(data.calendar.holidays.length)} {t("إجازة رسمية")}
+          </InfoItem>
         </InfoGrid>
       </Section>
     </>

@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { Edit2 } from "iconsax-react";
 import { useState } from "react";
 import { Button } from "@/components/ds/Button";
@@ -21,7 +23,7 @@ import {
   onDuty,
   shiftHours,
   staffNeeded,
-  weekdayNames,
+  weekdayName,
   weekdayOf,
   weekOrder,
 } from "@/lib/schedule";
@@ -49,7 +51,7 @@ export function Schedule() {
   const days = weekOrder.filter((d) => d !== 5);
 
   if (state.staff.length === 0) {
-    return <EmptyState title="لا يوجد موظفين" description="أضف الموظفين أولًا ثم وزع الورديات." />;
+    return <EmptyState title={t("لا يوجد موظفين")} description={t("أضف الموظفين أولًا ثم وزع الورديات.")} />;
   }
 
   const { openTime, closeTime } = state.institution;
@@ -73,47 +75,61 @@ export function Schedule() {
     <>
       <div className={l.toolbar}>
         <div className={l.filters}>
-          <Select label="الفرع" options={branchFilterOptions} value={branch} onChange={setBranch} className={l.w150} />
+          <Select
+            label={t("الفرع")}
+            options={branchFilterOptions}
+            value={branch}
+            onChange={setBranch}
+            className={l.w150}
+          />
         </div>
       </div>
 
       <StatisticRow>
         <StatisticCard
-          title="موظفين بورديات"
+          title={t("موظفين بورديات")}
           value={ar(people.filter((p) => shiftsOf(p.id).length).length)}
-          footer={`من ${ar(people.length)} موظف`}
+          footer={t("من {0} موظف", ar(people.length))}
         />
-        <StatisticCard title="ساعات العمل الأسبوعية" value={ar(Math.round(weekHours))} footer="مجموع الورديات" />
-        <StatisticCard title={`فصول بها نقص (${fmtTime(time)})`} value={ar(shortNow.length)} footer={fmtDate(date)} />
         <StatisticCard
-          title="فصول بها نقص خلال اليوم"
+          title={t("ساعات العمل الأسبوعية")}
+          value={ar(Math.round(weekHours))}
+          footer={t("مجموع الورديات")}
+        />
+        <StatisticCard
+          title={t("فصول بها نقص ({0})", fmtTime(time))}
+          value={ar(shortNow.length)}
+          footer={fmtDate(date)}
+        />
+        <StatisticCard
+          title={t("فصول بها نقص خلال اليوم")}
           value={ar(shortAny.length)}
-          footer={weekdayNames[weekdayOf(date)]}
+          footer={weekdayName(weekdayOf(date))}
         />
       </StatisticRow>
 
-      <Section title="جدول الورديات الأسبوعي" subheading="الجمعة إجازة أسبوعية">
+      <Section title={t("جدول الورديات الأسبوعي")} subheading={t("الجمعة إجازة أسبوعية")}>
         <DataTable<Staff>
           rows={people}
           rowKey={(p) => p.id}
-          empty="لا يوجد موظفين في هذا الفرع"
+          empty={t("لا يوجد موظفين في هذا الفرع")}
           columns={[
             {
               key: "name",
-              header: "الموظف",
+              header: t("الموظف"),
               width: 180,
               render: (p) => (
                 <span>
                   {p.name}
                   <br />
                   {roleLabel(p.role)}
-                  {p.roomIds.length ? ` · ${p.roomIds.map(roomName).join("، ")}` : ""}
+                  {p.roomIds.length ? t(" · {0}", p.roomIds.map(roomName).join(t("، "))) : ""}
                 </span>
               ),
             },
             ...days.map((d) => ({
               key: `d${d}`,
-              header: weekdayNames[d],
+              header: weekdayName(d),
               render: (p: Staff) => {
                 const s = shiftsOf(p.id).find((x) => x.weekday === d);
                 if (!s) return "—";
@@ -130,14 +146,14 @@ export function Schedule() {
             })),
             {
               key: "hours",
-              header: "ساعات",
+              header: t("ساعات"),
               width: 70,
               align: "center" as const,
               render: (p: Staff) => ar(Math.round(shiftsOf(p.id).reduce((m, s) => m + shiftHours(s), 0))),
             },
             {
               key: "act",
-              header: "الاجراءات",
+              header: t("الاجراءات"),
               width: 80,
               align: "center" as const,
               render: (p: Staff) =>
@@ -145,8 +161,8 @@ export function Schedule() {
                   <Button
                     variant="tertiary"
                     iconOnly
-                    aria-label={`تعديل ورديات ${p.name}`}
-                    title="تعديل الورديات"
+                    aria-label={t("تعديل ورديات {0}", p.name)}
+                    title={t("تعديل الورديات")}
                     icon={<Edit2 variant="Linear" color="currentColor" />}
                     onClick={() => setEditing(p)}
                   />
@@ -159,12 +175,12 @@ export function Schedule() {
       </Section>
 
       <Section
-        title="فحص نسبة المعلمات للأطفال"
-        subheading="اليوم: الأطفال الموجودين فعليًا. الأيام القادمة: كل الأطفال النشطين بدون إذن غياب."
+        title={t("فحص نسبة المعلمات للأطفال")}
+        subheading={t("اليوم: الأطفال الموجودين فعليًا. الأيام القادمة: كل الأطفال النشطين بدون إذن غياب.")}
         actions={
           <>
-            <DateField label="التاريخ" value={date} onChange={setDate} className={l.w150} />
-            <Select label="الوقت" options={timeOptions} value={time} onChange={setTime} className={l.w150} />
+            <DateField label={t("التاريخ")} value={date} onChange={setDate} className={l.w150} />
+            <Select label={t("الوقت")} options={timeOptions} value={time} onChange={setTime} className={l.w150} />
           </>
         }
       >
@@ -172,33 +188,33 @@ export function Schedule() {
           rows={checks}
           rowKey={(c) => c.r.id}
           columns={[
-            { key: "room", header: "الفصل", render: (c) => c.r.name },
-            { key: "ratio", header: "النسبة", render: (c) => `١:${ar(c.ratio)}` },
-            { key: "kids", header: "الأطفال", render: (c) => ar(c.kids) },
+            { key: "room", header: t("الفصل"), render: (c) => c.r.name },
+            { key: "ratio", header: t("النسبة"), render: (c) => t("١:{0}", ar(c.ratio)) },
+            { key: "kids", header: t("الأطفال"), render: (c) => ar(c.kids) },
             {
               key: "duty",
-              header: "في الوردية",
+              header: t("في الوردية"),
               render: (c) =>
                 c.duty.length
-                  ? c.duty.map((s) => state.staff.find((x) => x.id === s.staffId)?.name ?? "—").join("، ")
-                  : "لا أحد",
+                  ? c.duty.map((s) => state.staff.find((x) => x.id === s.staffId)?.name ?? "—").join(t("، "))
+                  : t("لا أحد"),
             },
-            { key: "need", header: "المطلوب", align: "center", render: (c) => ar(c.needed) },
+            { key: "need", header: t("المطلوب"), align: "center", render: (c) => ar(c.needed) },
             {
               key: "state",
-              header: "الحالة",
+              header: t("الحالة"),
               align: "center",
               render: (c) =>
                 c.duty.length >= c.needed ? (
-                  <Status tone="success">مكتمل</Status>
+                  <Status tone="success">{t("مكتمل")}</Status>
                 ) : (
-                  <Status tone="danger">{`ينقص ${ar(c.needed - c.duty.length)}`}</Status>
+                  <Status tone="danger">{t("ينقص {0}", ar(c.needed - c.duty.length))}</Status>
                 ),
             },
             {
               key: "slots",
-              header: "أوقات النقص خلال اليوم",
-              render: (c) => (c.shortSlots.length ? ranges(c.shortSlots) : "لا يوجد"),
+              header: t("أوقات النقص خلال اليوم"),
+              render: (c) => (c.shortSlots.length ? ranges(c.shortSlots) : t("لا يوجد")),
             },
           ]}
         />
@@ -232,7 +248,7 @@ function ranges(slots: string[]): string {
     if (last && last[1] === t) last[1] = add30(t);
     else out.push([t, add30(t)]);
   }
-  return out.map(([a, b]) => `${fmtTime(a)} – ${fmtTime(b)}`).join("، ");
+  return out.map(([a, b]) => `${fmtTime(a)} – ${fmtTime(b)}`).join(t("، "));
 }
 
 type DayPlan = { on: boolean; start: string; end: string; roomId: string };
@@ -274,8 +290,8 @@ function ShiftEditor({
     <FormDialog
       open
       wide
-      title={`ورديات ${person.name}`}
-      confirmLabel="حفظ الورديات"
+      title={t("ورديات {0}", person.name)}
+      confirmLabel={t("حفظ الورديات")}
       confirmDisabled={bad.length > 0}
       onClose={onClose}
       onConfirm={() =>
@@ -296,8 +312,8 @@ function ShiftEditor({
       {days.map((d) => (
         <div key={d} className={l.row}>
           <div className={sched.day}>
-            <Toggle checked={plan[d].on} onChange={(on) => set(d, { on })} label={`يعمل يوم ${weekdayNames[d]}`} />
-            <span className={l.metaText}>{weekdayNames[d]}</span>
+            <Toggle checked={plan[d].on} onChange={(on) => set(d, { on })} label={t("يعمل يوم {0}", weekdayName(d))} />
+            <span className={l.metaText}>{weekdayName(d)}</span>
           </div>
           {plan[d].on && (
             <FieldRow columns={needsRoom ? 3 : 2}>
@@ -305,7 +321,7 @@ function ShiftEditor({
                 options={timeOptions}
                 value={plan[d].start}
                 onChange={(start) => set(d, { start })}
-                error={bad.includes(d) ? "وقت النهاية قبل البداية" : undefined}
+                error={bad.includes(d) ? t("وقت النهاية قبل البداية") : undefined}
               />
               <Select options={timeOptions} value={plan[d].end} onChange={(end) => set(d, { end })} />
               {needsRoom && (

@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { Breadcrumb } from "@/components/ds/Breadcrumb";
@@ -33,9 +35,9 @@ export function ApplicationReview() {
   if (!app) {
     return (
       <EmptyState
-        title="الطلب غير موجود"
-        description="ربما تم حذف هذا الطلب أو أن الرابط غير صحيح."
-        actions={<ButtonLink href="/admissions/applications">العودة لطلبات الالتحاق</ButtonLink>}
+        title={t("الطلب غير موجود")}
+        description={t("ربما تم حذف هذا الطلب أو أن الرابط غير صحيح.")}
+        actions={<ButtonLink href="/admissions/applications">{t("العودة لطلبات الالتحاق")}</ButtonLink>}
       />
     );
   }
@@ -54,7 +56,7 @@ export function ApplicationReview() {
   };
 
   const reject = () => {
-    dispatch({ type: "setApplicationStatus", id: app.id, status: "rejected", note: "تم رفض الطلب" });
+    dispatch({ type: "setApplicationStatus", id: app.id, status: "rejected", note: t("تم رفض الطلب") });
     setPending(null);
   };
 
@@ -66,8 +68,8 @@ export function ApplicationReview() {
           <>
             <Breadcrumb
               items={[
-                { label: "القبول والتسجيل", href: "/admissions/applications" },
-                { label: "طلبات الالتحاق", href: "/admissions/applications" },
+                { label: t("القبول والتسجيل"), href: "/admissions/applications" },
+                { label: t("طلبات الالتحاق"), href: "/admissions/applications" },
                 { label: app.child.name },
               ]}
             />
@@ -77,7 +79,7 @@ export function ApplicationReview() {
         actions={
           closed ? (
             app.childId ? (
-              <ButtonLink href={routes.child(app.childId)}>عرض ملف الطفل</ButtonLink>
+              <ButtonLink href={routes.child(app.childId)}>{t("عرض ملف الطفل")}</ButtonLink>
             ) : null
           ) : (
             <>
@@ -89,11 +91,11 @@ export function ApplicationReview() {
                     type: "setApplicationStatus",
                     id: app.id,
                     status: "missing_docs",
-                    note: `تم طلب مستند ناقص: ${missing.map((d) => d.label).join("، ")}`,
+                    note: t("تم طلب مستند ناقص: {0}", missing.map((d) => d.label).join(t("، "))),
                   })
                 }
               >
-                طلب مستندات
+                {t("طلب مستندات")}
               </Button>
               <Button
                 variant="secondary"
@@ -103,70 +105,70 @@ export function ApplicationReview() {
                     type: "setApplicationStatus",
                     id: app.id,
                     status: "waitlist",
-                    note: "تم نقل الطلب إلى قائمة الانتظار",
+                    note: t("تم نقل الطلب إلى قائمة الانتظار"),
                   })
                 }
               >
-                قائمة الانتظار
+                {t("قائمة الانتظار")}
               </Button>
-              <Button onClick={() => setPending("accept")}>قبول الطلب</Button>
+              <Button onClick={() => setPending("accept")}>{t("قبول الطلب")}</Button>
               <Button variant="error" onClick={() => setPending("reject")}>
-                رفض الطلب
+                {t("رفض الطلب")}
               </Button>
             </>
           )
         }
       />
 
-      <Section title="بيانات الطفل">
+      <Section title={t("بيانات الطفل")}>
         <InfoGrid>
-          <InfoItem label="اسم الطفل">{app.child.name}</InfoItem>
-          <InfoItem label="الاسم باللاتيني">{app.child.nameEn || "—"}</InfoItem>
-          <InfoItem label="تاريخ الميلاد">
+          <InfoItem label={t("اسم الطفل")}>{app.child.name}</InfoItem>
+          <InfoItem label={t("الاسم باللاتيني")}>{app.child.nameEn || "—"}</InfoItem>
+          <InfoItem label={t("تاريخ الميلاد")}>
             {fmtDate(app.child.birthDate)} ({ageLabel(app.child.birthDate)})
           </InfoItem>
-          <InfoItem label="النوع">{genderLabel[app.child.gender]}</InfoItem>
-          <InfoItem label="الجنسية">{app.child.nationality || "—"}</InfoItem>
-          <InfoItem label="الفصل المطلوب">{classLabel(app.child.classId)}</InfoItem>
+          <InfoItem label={t("النوع")}>{genderLabel[app.child.gender]}</InfoItem>
+          <InfoItem label={t("الجنسية")}>{app.child.nationality || "—"}</InfoItem>
+          <InfoItem label={t("الفصل المطلوب")}>{classLabel(app.child.classId)}</InfoItem>
         </InfoGrid>
       </Section>
 
-      <Section title="بيانات ولي الأمر">
+      <Section title={t("بيانات ولي الأمر")}>
         <InfoGrid>
-          <InfoItem label="اسم ولي الأمر">{app.guardian.name}</InfoItem>
-          <InfoItem label="صلة القرابة">{app.guardian.relation}</InfoItem>
-          <InfoItem label="رقم الهاتف">{app.guardian.phone}</InfoItem>
-          <InfoItem label="البريد الإلكتروني">{app.guardian.email || "—"}</InfoItem>
-          <InfoItem label="الرقم القومي">{app.guardian.nationalId || "—"}</InfoItem>
-          <InfoItem label="العنوان">{app.guardian.address || "—"}</InfoItem>
+          <InfoItem label={t("اسم ولي الأمر")}>{app.guardian.name}</InfoItem>
+          <InfoItem label={t("صلة القرابة")}>{app.guardian.relation}</InfoItem>
+          <InfoItem label={t("رقم الهاتف")}>{app.guardian.phone}</InfoItem>
+          <InfoItem label={t("البريد الإلكتروني")}>{app.guardian.email || "—"}</InfoItem>
+          <InfoItem label={t("الرقم القومي")}>{app.guardian.nationalId || "—"}</InfoItem>
+          <InfoItem label={t("العنوان")}>{app.guardian.address || "—"}</InfoItem>
         </InfoGrid>
       </Section>
 
-      <Section title="الصحة والحساسية">
+      <Section title={t("الصحة والحساسية")}>
         <InfoGrid>
-          <InfoItem label="فصيلة الدم">{app.health.bloodType || "—"}</InfoItem>
-          <InfoItem label="الحساسية">{app.health.allergies || "لا يوجد"}</InfoItem>
-          <InfoItem label="الأدوية المنتظمة">{app.health.medications || "لا يوجد"}</InfoItem>
+          <InfoItem label={t("فصيلة الدم")}>{app.health.bloodType || "—"}</InfoItem>
+          <InfoItem label={t("الحساسية")}>{app.health.allergies || t("لا يوجد")}</InfoItem>
+          <InfoItem label={t("الأدوية المنتظمة")}>{app.health.medications || t("لا يوجد")}</InfoItem>
         </InfoGrid>
       </Section>
 
       {app.visit.requested && (
-        <Section title="زيارة الحضانة">
+        <Section title={t("زيارة الحضانة")}>
           <InfoGrid>
-            <InfoItem label="تاريخ الزيارة">{fmtDate(app.visit.date)}</InfoItem>
-            <InfoItem label="موعد الزيارة">{fmtTime(app.visit.time)}</InfoItem>
-            <InfoItem label="ملاحظات للإدارة">{app.visit.notes || "—"}</InfoItem>
+            <InfoItem label={t("تاريخ الزيارة")}>{fmtDate(app.visit.date)}</InfoItem>
+            <InfoItem label={t("موعد الزيارة")}>{fmtTime(app.visit.time)}</InfoItem>
+            <InfoItem label={t("ملاحظات للإدارة")}>{app.visit.notes || "—"}</InfoItem>
           </InfoGrid>
         </Section>
       )}
 
-      <Section title="المستندات المرفقة">
+      <Section title={t("المستندات المرفقة")}>
         {app.documents.map((d) => (
           <DocumentRow key={d.key} app={app} docKey={d.key} />
         ))}
       </Section>
 
-      <Section title="سجل الطلب">
+      <Section title={t("سجل الطلب")}>
         {app.history.map((h, i) => (
           <InfoItem key={i} label={fmtDateTime(h.at)}>
             {h.text}
@@ -176,17 +178,17 @@ export function ApplicationReview() {
 
       <ConfirmDialog
         open={pending === "accept"}
-        title="قبول الطلب؟"
-        message={`هل تريد قبول طلب التحاق ${app.child.name}؟ سيتم إنشاء ملف الطفل وحساب ولي الأمر.`}
-        confirmLabel="قبول الطلب"
+        title={t("قبول الطلب؟")}
+        message={t("هل تريد قبول طلب التحاق {0}؟ سيتم إنشاء ملف الطفل وحساب ولي الأمر.", app.child.name)}
+        confirmLabel={t("قبول الطلب")}
         onConfirm={accept}
         onClose={() => setPending(null)}
       />
       <ConfirmDialog
         open={pending === "reject"}
-        title="رفض الطلب؟"
-        message={`هل تريد رفض طلب التحاق ${app.child.name}؟`}
-        confirmLabel="رفض الطلب"
+        title={t("رفض الطلب؟")}
+        message={t("هل تريد رفض طلب التحاق {0}؟", app.child.name)}
+        confirmLabel={t("رفض الطلب")}
         onConfirm={reject}
         onClose={() => setPending(null)}
       />
@@ -202,16 +204,16 @@ function DocumentRow({ app, docKey }: { app: Application; docKey: string }) {
     dispatch({
       type: "updateApplication",
       application: { ...app, documents: app.documents.map((d) => (d.key === docKey ? { ...d, file: file.name } : d)) },
-      note: `تم رفع ${doc.label}`,
+      note: t("تم رفع {0}", doc.label),
     });
   return (
     <div className={l.docRow}>
-      <InfoItem label={doc.label}>{doc.file ?? "لم يتم الرفع بعد"}</InfoItem>
+      <InfoItem label={doc.label}>{doc.file ?? t("لم يتم الرفع بعد")}</InfoItem>
       <div className={l.group}>
         {!doc.file && (
           <>
             <Button variant="tertiary" size="medium" onClick={() => input.current?.click()}>
-              رفع الملف
+              {t("رفع الملف")}
             </Button>
             <input
               ref={input}
@@ -222,7 +224,7 @@ function DocumentRow({ app, docKey }: { app: Application; docKey: string }) {
             />
           </>
         )}
-        <Status tone={doc.file ? "success" : "warning"}>{doc.file ? "تم الرفع" : "ناقص"}</Status>
+        <Status tone={doc.file ? "success" : "warning"}>{doc.file ? t("تم الرفع") : t("ناقص")}</Status>
       </div>
     </div>
   );

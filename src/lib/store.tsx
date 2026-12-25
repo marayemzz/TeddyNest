@@ -1,5 +1,8 @@
 "use client";
 
+import { isEn, t } from "@/lib/i18n";
+import { localizeSeed } from "./seedEn";
+
 import { createContext, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from "react";
 import {
   defaultPermissions,
@@ -162,7 +165,7 @@ export function nowIso(): string {
   return `${todayIso()}T${new Date().toTimeString().slice(0, 8)}`;
 }
 
-function initialState(): State {
+function seedState(): State {
   const today = todayIso();
   const med = seedMedication(today);
   return {
@@ -189,6 +192,12 @@ function initialState(): State {
     attendance: seedAttendance(todayIso()),
     requests: seedRequests,
   };
+}
+
+/** The demo nursery, in English when the UI is in English. */
+function initialState(): State {
+  const s = seedState();
+  return isEn() ? localizeSeed(s) : s;
 }
 
 /** An empty nursery: no data and the setup wizard still to run. */
@@ -248,7 +257,7 @@ function migrate(saved: Partial<State>): State {
     status: c.status ?? "active",
     custodyNotes: c.custodyNotes ?? "",
     lifecycle: c.lifecycle ?? [
-      { at: `${c.enrolledAt}T09:00:00`, status: "active", reason: "التحاق بالحضانة", by: "—" },
+      { at: `${c.enrolledAt}T09:00:00`, status: "active", reason: t("التحاق بالحضانة"), by: "—" },
     ],
     transfers: c.transfers ?? [],
     guardians: c.guardians.map((g, i) => ({ ...g, primary: g.primary ?? i === 0 })),
@@ -313,7 +322,7 @@ function reducer(state: State, action: Action): State {
                 ...a,
                 status: "accepted",
                 childId: action.child.id,
-                history: [...a.history, { at: nowIso(), text: "تم قبول الطلب وإنشاء ملف الطفل وحساب ولي الأمر" }],
+                history: [...a.history, { at: nowIso(), text: t("تم قبول الطلب وإنشاء ملف الطفل وحساب ولي الأمر") }],
               }
             : a,
         ),
@@ -342,7 +351,7 @@ function reducer(state: State, action: Action): State {
               ...(attendance[date] ?? {}),
               [req.childId]: {
                 status: "excused",
-                note: `${req.type === "sick" ? "إذن مرض" : "إذن غياب"}: ${req.reason}`,
+                note: t("{0}: {1}", req.type === "sick" ? t("إذن مرض") : t("إذن غياب"), req.reason),
                 requestId: req.id,
               },
             },
@@ -551,6 +560,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) dispatch({ type: "hydrate", state: migrate(JSON.parse(raw) as Partial<State>) });
+      // First visit in English: start the demo with English data.
+      else if (isEn()) dispatch({ type: "reset", state: initialState() });
     } catch {
       // Ignore broken storage and keep the sample data.
     }
@@ -608,7 +619,7 @@ export function childFromApplication(app: Application, existing: Child[], branch
     applicationId: app.id,
     status: "active",
     custodyNotes: "",
-    lifecycle: [{ at: nowIso(), status: "active", reason: "قبول طلب الالتحاق", by: "—" }],
+    lifecycle: [{ at: nowIso(), status: "active", reason: t("قبول طلب الالتحاق"), by: "—" }],
     transfers: [],
   };
 }

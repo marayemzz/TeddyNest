@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { useAccess } from "@/lib/access";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -16,7 +18,12 @@ import type { RequestType } from "@/lib/types";
 import { visitSlotOptions } from "../common/options";
 import formStyles from "../admissions/ApplicationForm.module.css";
 
-const typeOptions = (Object.keys(requestType) as RequestType[]).map((k) => ({ value: k, label: requestType[k] }));
+const typeOptions = (Object.keys(requestType) as RequestType[]).map((k) => ({
+  value: k,
+  get label() {
+    return requestType[k];
+  },
+}));
 
 const listHref: Record<RequestType, string> = {
   sick: "/requests/absence",
@@ -25,7 +32,21 @@ const listHref: Record<RequestType, string> = {
   complaint: "/requests/complaints",
 };
 
-const pickupTimes = [...visitSlotOptions, { value: "13:00", label: "١:٠٠ م" }, { value: "14:00", label: "٢:٠٠ م" }];
+const pickupTimes = [
+  ...visitSlotOptions,
+  {
+    value: "13:00",
+    get label() {
+      return t("١:٠٠ م");
+    },
+  },
+  {
+    value: "14:00",
+    get label() {
+      return t("٢:٠٠ م");
+    },
+  },
+];
 
 /** One requests system: absence / sick leave, early pickup, complaints. Built from the form pattern. */
 export function RequestForm() {
@@ -47,10 +68,10 @@ export function RequestForm() {
 
   const save = () => {
     const e: Record<string, string> = {};
-    if (!childId) e.child = "هذا الحقل مطلوب";
-    if (!from) e.from = "هذا الحقل مطلوب";
-    if (to && to < from) e.to = "يجب أن يكون بعد تاريخ البداية";
-    if (!reason.trim()) e.reason = "هذا الحقل مطلوب";
+    if (!childId) e.child = t("هذا الحقل مطلوب");
+    if (!from) e.from = t("هذا الحقل مطلوب");
+    if (to && to < from) e.to = t("يجب أن يكون بعد تاريخ البداية");
+    if (!reason.trim()) e.reason = t("هذا الحقل مطلوب");
     setErrors(e);
     if (Object.keys(e).length) return;
     const number = nextNumber(
@@ -86,27 +107,27 @@ export function RequestForm() {
     >
       <PageBar
         backHref={listHref[type]}
-        start={<Breadcrumb items={[{ label: "الطلبات", href: listHref[type] }, { label: "طلب جديد" }]} />}
+        start={<Breadcrumb items={[{ label: t("الطلبات"), href: listHref[type] }, { label: t("طلب جديد") }]} />}
         actions={
           <>
             <Button variant="tertiary" onClick={() => router.back()}>
-              الغاء
+              {t("الغاء")}
             </Button>
-            <Button type="submit">حفظ</Button>
+            <Button type="submit">{t("حفظ")}</Button>
           </>
         }
       />
-      <Section title="بيانات الطلب">
+      <Section title={t("بيانات الطلب")}>
         <FieldRow>
           <Select
-            label="نوع الطلب"
+            label={t("نوع الطلب")}
             required
             options={typeOptions}
             value={type}
             onChange={(v) => setType(v as RequestType)}
           />
           <Select
-            label="الطفل"
+            label={t("الطفل")}
             required
             options={childOptions}
             value={childId}
@@ -114,7 +135,7 @@ export function RequestForm() {
             onChange={setChildId}
           />
           <DateField
-            label={type === "early_pickup" || type === "complaint" ? "التاريخ" : "من تاريخ"}
+            label={type === "early_pickup" || type === "complaint" ? t("التاريخ") : t("من تاريخ")}
             required
             value={from}
             error={errors.from}
@@ -123,16 +144,16 @@ export function RequestForm() {
         </FieldRow>
         {(type === "sick" || type === "absence") && (
           <FieldRow>
-            <DateField label="إلى تاريخ" value={to} min={from} error={errors.to} onChange={setTo} />
+            <DateField label={t("إلى تاريخ")} value={to} min={from} error={errors.to} onChange={setTo} />
           </FieldRow>
         )}
         {type === "early_pickup" && (
           <FieldRow>
-            <Select label="موعد الاستلام" required options={pickupTimes} value={time} onChange={setTime} />
+            <Select label={t("موعد الاستلام")} required options={pickupTimes} value={time} onChange={setTime} />
           </FieldRow>
         )}
         <TextArea
-          label={type === "complaint" ? "تفاصيل الشكوى" : "السبب"}
+          label={type === "complaint" ? t("تفاصيل الشكوى") : t("السبب")}
           required
           showCounter
           value={reason}

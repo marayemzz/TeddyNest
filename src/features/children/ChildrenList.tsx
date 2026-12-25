@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { Add, SearchNormal1 } from "iconsax-react";
 import { useState } from "react";
 import { ButtonLink } from "@/components/ds/Button";
@@ -51,15 +53,15 @@ export function ChildrenList() {
         <div className={l.filters}>
           <TextField
             frameClassName={l.w328}
-            placeholder="ابحث باسم الطفل أو رقم الملف"
+            placeholder={t("ابحث باسم الطفل أو رقم الملف")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             endIcon={<SearchNormal1 variant="Linear" color="currentColor" />}
-            aria-label="بحث"
+            aria-label={t("بحث")}
           />
           <Select options={classFilterOptions} value={klass} onChange={setKlass} className={l.w150} />
           <Select
-            options={[{ value: "all", label: "كل الحالات" }, ...childStatusOptions]}
+            options={[{ value: "all", label: t("كل الحالات") }, ...childStatusOptions]}
             value={status}
             onChange={setStatus}
             className={l.w150}
@@ -68,7 +70,7 @@ export function ChildrenList() {
         <div className={l.group}>
           {can("admissions", "add") && (
             <ButtonLink href="/admissions/applications/new" icon={<Add variant="Linear" color="currentColor" />}>
-              طلب التحاق جديد
+              {t("طلب التحاق جديد")}
             </ButtonLink>
           )}
         </div>
@@ -77,24 +79,24 @@ export function ChildrenList() {
       {!isParent && (
         <StatisticRow>
           <StatisticCard
-            title="الأطفال المسجلين"
+            title={t("الأطفال المسجلين")}
             value={ar(enrolled.length)}
-            footer={`في ${ar(classes.length)} فصول`}
+            footer={t("في {0} فصول", ar(classes.length))}
           />
           <StatisticCard
-            title="المقاعد المتاحة"
+            title={t("المقاعد المتاحة")}
             value={ar(Math.max(0, capacity - counts.reduce((n, x) => n + x.n, 0)))}
-            footer={`من ${ar(capacity)} مقعد`}
+            footer={t("من {0} مقعد", ar(capacity))}
           />
           <StatisticCard
-            title="فصول مكتملة"
+            title={t("فصول مكتملة")}
             value={ar(full.length)}
-            footer={full.length ? full.map(({ k }) => k.name).join("، ") : "لا يوجد"}
+            footer={full.length ? full.map(({ k }) => k.name).join(t("، ")) : t("لا يوجد")}
           />
           <StatisticCard
-            title="أطفال لديهم حساسية"
+            title={t("أطفال لديهم حساسية")}
             value={ar(enrolled.filter((c) => c.health.allergies).length)}
-            footer="راجع الملف قبل الوجبات"
+            footer={t("راجع الملف قبل الوجبات")}
           />
         </StatisticRow>
       )}
@@ -102,38 +104,38 @@ export function ChildrenList() {
       <DataTable<Child>
         rows={rows}
         rowKey={(c) => c.id}
-        empty="لا توجد نتائج مطابقة للبحث"
+        empty={t("لا توجد نتائج مطابقة للبحث")}
         columns={[
-          { key: "file", header: "رقم الملف", width: 140, render: (c) => c.fileNo },
-          { key: "name", header: "اسم الطفل", render: (c) => c.info.name },
-          { key: "age", header: "العمر", width: 110, render: (c) => ageLabel(c.info.birthDate) },
-          { key: "class", header: "الفصل", width: 120, render: (c) => className(c.info.classId) },
+          { key: "file", header: t("رقم الملف"), width: 140, render: (c) => c.fileNo },
+          { key: "name", header: t("اسم الطفل"), render: (c) => c.info.name },
+          { key: "age", header: t("العمر"), width: 110, render: (c) => ageLabel(c.info.birthDate) },
+          { key: "class", header: t("الفصل"), width: 120, render: (c) => className(c.info.classId) },
           {
             key: "guardian",
-            header: "ولي الأمر",
+            header: t("ولي الأمر"),
             render: (c) => (c.guardians.find((g) => g.primary) ?? c.guardians[0])?.name ?? "—",
           },
           {
             key: "status",
-            header: "الحالة",
+            header: t("الحالة"),
             align: "center",
             width: 130,
             render: (c) => <Status tone={childStatus[c.status].tone}>{childStatus[c.status].label}</Status>,
           },
           {
             key: "allergy",
-            header: "الحساسية",
+            header: t("الحساسية"),
             align: "center",
             render: (c) =>
               c.health.allergies ? (
                 <Status tone="warning">{c.health.allergies}</Status>
               ) : (
-                <Status tone="cancelled">لا يوجد</Status>
+                <Status tone="cancelled">{t("لا يوجد")}</Status>
               ),
           },
           {
             key: "actions",
-            header: "الاجراءات",
+            header: t("الاجراءات"),
             align: "center",
             width: 140,
             render: (c) => <ItemActions viewHref={routes.child(c.id)} />,

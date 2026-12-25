@@ -1,5 +1,6 @@
 "use client";
 
+import { ar } from "@/lib/format";
 import { useId, type ComponentProps, type ReactNode } from "react";
 import styles from "./TextField.module.css";
 
@@ -39,7 +40,7 @@ export function FieldFrame({ label, required, error, helper, counter, children, 
           <span className={styles.helper}>{error ?? helper}</span>
           {counter && (
             <span className={styles.counter} dir="ltr">
-              {counter.value.toLocaleString("ar-EG")} / {counter.max.toLocaleString("ar-EG")}
+              {ar(counter.value)} / {ar(counter.max)}
             </span>
           )}
         </div>

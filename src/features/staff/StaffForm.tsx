@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Breadcrumb } from "@/components/ds/Breadcrumb";
@@ -38,7 +40,12 @@ export function StaffFormPage({ mode }: { mode: "new" | "edit" }) {
   }
   const s = state.staff.find((x) => x.id === id);
   if (!s) {
-    return <EmptyState title="الموظف غير موجود" actions={<ButtonLink href="/staff">العودة للموظفين</ButtonLink>} />;
+    return (
+      <EmptyState
+        title={t("الموظف غير موجود")}
+        actions={<ButtonLink href="/staff">{t("العودة للموظفين")}</ButtonLink>}
+      />
+    );
   }
   return <StaffForm key={s.id} initial={s} />;
 }
@@ -52,9 +59,9 @@ function StaffForm({ initial, isNew }: { initial: Staff; isNew?: boolean }) {
   const set = (patch: Partial<Staff>) => setS((x) => ({ ...x, ...patch }));
 
   const errors = {
-    name: !s.name.trim() ? "هذا الحقل مطلوب" : undefined,
-    phone: !/^01\d{9}$/.test(s.phone) ? "رقم موبايل من ١١ رقمًا يبدأ بـ ٠١" : undefined,
-    branch: !s.branchId ? "اختر الفرع" : undefined,
+    name: !s.name.trim() ? t("هذا الحقل مطلوب") : undefined,
+    phone: !/^01\d{9}$/.test(s.phone) ? t("رقم موبايل من ١١ رقمًا يبدأ بـ ٠١") : undefined,
+    branch: !s.branchId ? t("اختر الفرع") : undefined,
   };
   const err = (k: keyof typeof errors) => (tried ? errors[k] : undefined);
   const inClass = s.role === "teacher" || s.role === "assistant";
@@ -79,22 +86,24 @@ function StaffForm({ initial, isNew }: { initial: Staff; isNew?: boolean }) {
       <PageBar
         backHref="/staff"
         start={
-          <Breadcrumb items={[{ label: "الموظفين", href: "/staff" }, { label: isNew ? "إضافة موظف" : initial.name }]} />
+          <Breadcrumb
+            items={[{ label: t("الموظفين"), href: "/staff" }, { label: isNew ? t("إضافة موظف") : initial.name }]}
+          />
         }
         actions={
           <>
             <Button variant="tertiary" onClick={() => router.back()}>
-              الغاء
+              {t("الغاء")}
             </Button>
-            <Button type="submit">حفظ</Button>
+            <Button type="submit">{t("حفظ")}</Button>
           </>
         }
       />
 
-      <Section title="البيانات الأساسية">
+      <Section title={t("البيانات الأساسية")}>
         <FieldRow>
           <TextField
-            label="الاسم بالكامل"
+            label={t("الاسم بالكامل")}
             required
             showCounter
             value={s.name}
@@ -102,7 +111,7 @@ function StaffForm({ initial, isNew }: { initial: Staff; isNew?: boolean }) {
             onChange={(e) => set({ name: e.target.value })}
           />
           <TextField
-            label="رقم الهاتف"
+            label={t("رقم الهاتف")}
             required
             dir="ltr"
             maxLength={11}
@@ -112,7 +121,7 @@ function StaffForm({ initial, isNew }: { initial: Staff; isNew?: boolean }) {
             onChange={(e) => set({ phone: e.target.value.replace(/\D/g, "") })}
           />
           <TextField
-            label="البريد الإلكتروني"
+            label={t("البريد الإلكتروني")}
             dir="ltr"
             value={s.email}
             onChange={(e) => set({ email: e.target.value })}
@@ -120,28 +129,28 @@ function StaffForm({ initial, isNew }: { initial: Staff; isNew?: boolean }) {
         </FieldRow>
         <FieldRow>
           <TextField
-            label="الرقم القومي"
+            label={t("الرقم القومي")}
             dir="ltr"
             maxLength={14}
             showCounter
             value={s.nationalId}
             onChange={(e) => set({ nationalId: e.target.value.replace(/\D/g, "") })}
           />
-          <DateField label="تاريخ التعيين" value={s.startDate} onChange={(v) => set({ startDate: v })} />
+          <DateField label={t("تاريخ التعيين")} value={s.startDate} onChange={(v) => set({ startDate: v })} />
         </FieldRow>
       </Section>
 
-      <Section title="الدور ومكان العمل" subheading="الدور يحدد الصفحات والإجراءات المتاحة للموظف">
+      <Section title={t("الدور ومكان العمل")} subheading={t("الدور يحدد الصفحات والإجراءات المتاحة للموظف")}>
         <FieldRow>
           <Select
-            label="الدور"
+            label={t("الدور")}
             required
             options={staffRoleOptions}
             value={s.role}
             onChange={(v) => set({ role: v as Staff["role"] })}
           />
           <Select
-            label="الفرع"
+            label={t("الفرع")}
             required
             options={branchOptions}
             value={s.branchId}
@@ -151,12 +160,12 @@ function StaffForm({ initial, isNew }: { initial: Staff; isNew?: boolean }) {
         </FieldRow>
         {inClass && (
           <>
-            {branchRooms.length === 0 && <p className={l.metaText}>لا توجد فصول في هذا الفرع بعد.</p>}
+            {branchRooms.length === 0 && <p className={l.metaText}>{t("لا توجد فصول في هذا الفرع بعد.")}</p>}
             {branchRooms.map((r) => (
               <ToggleList
                 key={r.id}
                 label={roomLabel(r.id)}
-                description={`السعة ${ar(r.capacity)} طفل`}
+                description={t("السعة {0} طفل", ar(r.capacity))}
                 checked={s.roomIds.includes(r.id)}
                 onChange={(on) => set({ roomIds: on ? [...s.roomIds, r.id] : s.roomIds.filter((x) => x !== r.id) })}
               />
@@ -164,8 +173,8 @@ function StaffForm({ initial, isNew }: { initial: Staff; isNew?: boolean }) {
           </>
         )}
         <ToggleList
-          label="حساب نشط"
-          description="الموظف غير النشط لا يظهر في الفصول ولا في حساب النسبة"
+          label={t("حساب نشط")}
+          description={t("الموظف غير النشط لا يظهر في الفصول ولا في حساب النسبة")}
           checked={s.active}
           onChange={(v) => set({ active: v })}
         />

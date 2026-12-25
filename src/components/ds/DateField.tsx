@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { Calendar2 } from "iconsax-react";
 import { useId, useRef } from "react";
 import { fmtDate } from "@/lib/format";
@@ -18,7 +20,7 @@ export function DateField({
   value,
   onChange,
   className,
-  placeholder = "اختر التاريخ",
+  placeholder = t("اختر التاريخ"),
   min,
 }: {
   label?: string;

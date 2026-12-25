@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { Add, TickCircle, Trash } from "iconsax-react";
 import { useState } from "react";
 import { Breadcrumb } from "@/components/ds/Breadcrumb";
@@ -19,7 +21,9 @@ import styles from "../settings/Settings.module.css";
 
 const frequencyOptions = (Object.keys(frequencyLabel) as FeeFrequency[]).map((k) => ({
   value: k,
-  label: frequencyLabel[k],
+  get label() {
+    return frequencyLabel[k];
+  },
 }));
 
 /** Fee items in EGP per program, plus sibling discount, due day and late fee. */
@@ -38,14 +42,14 @@ export function FeeSettings() {
   const invalid = items.some((f) => !f.name.trim() || !(f.amount > 0));
 
   const programOptions = [
-    { value: "all", label: "كل البرامج" },
+    { value: "all", label: t("كل البرامج") },
     ...state.programs.map((p) => ({ value: p.id, label: `${p.name} (${ageRangeLabel(p)})` })),
   ];
 
   return (
     <div className={formStyles.form}>
       <PageBar
-        start={<Breadcrumb items={[{ label: "الرسوم والفواتير", href: "/billing" }, { label: "بنود الرسوم" }]} />}
+        start={<Breadcrumb items={[{ label: t("الرسوم والفواتير"), href: "/billing" }, { label: t("بنود الرسوم") }]} />}
         actions={
           editable && (
             <Button
@@ -57,15 +61,15 @@ export function FeeSettings() {
                 dispatch({ type: "setBilling", billing, feeItems: items });
               }}
             >
-              حفظ التغييرات
+              {t("حفظ التغييرات")}
             </Button>
           )
         }
       />
 
       <Section
-        title="بنود الرسوم"
-        subheading="المبالغ بالجنيه المصري. البند الاختياري يُضاف فقط للأطفال المشتركين فيه من ملف الطفل"
+        title={t("بنود الرسوم")}
+        subheading={t("المبالغ بالجنيه المصري. البند الاختياري يُضاف فقط للأطفال المشتركين فيه من ملف الطفل")}
         actions={
           editable && (
             <Button
@@ -79,25 +83,25 @@ export function FeeSettings() {
                 ])
               }
             >
-              إضافة بند
+              {t("إضافة بند")}
             </Button>
           )
         }
       >
-        {tried && invalid && <p className={styles.error}>اكتب اسم ومبلغ كل بند</p>}
+        {tried && invalid && <p className={styles.error}>{t("اكتب اسم ومبلغ كل بند")}</p>}
         {items.map((f) => (
           <div key={f.id} className={styles.line}>
             <div className={formStyles.form}>
               <FieldRow columns={4}>
                 <TextField
-                  label="البند"
+                  label={t("البند")}
                   required
                   disabled={!editable}
                   value={f.name}
                   onChange={(e) => set(f.id, { name: e.target.value })}
                 />
                 <TextField
-                  label="المبلغ (ج.م)"
+                  label={t("المبلغ (ج.م)")}
                   required
                   dir="ltr"
                   inputMode="numeric"
@@ -106,14 +110,14 @@ export function FeeSettings() {
                   onChange={(e) => set(f.id, { amount: Number(e.target.value.replace(/\D/g, "")) || 0 })}
                 />
                 <Select
-                  label="التكرار"
+                  label={t("التكرار")}
                   options={frequencyOptions}
                   disabled={!editable}
                   value={f.frequency}
                   onChange={(v) => set(f.id, { frequency: v as FeeFrequency })}
                 />
                 <Select
-                  label="البرنامج"
+                  label={t("البرنامج")}
                   options={programOptions}
                   disabled={!editable}
                   value={f.programIds[0] ?? "all"}
@@ -121,8 +125,8 @@ export function FeeSettings() {
                 />
               </FieldRow>
               <ToggleList
-                label="بند اختياري"
-                description="مثل الباص: يدفعه المشتركون فقط"
+                label={t("بند اختياري")}
+                description={t("مثل الباص: يدفعه المشتركون فقط")}
                 disabled={!editable}
                 checked={f.optional}
                 onChange={(v) => set(f.id, { optional: v })}
@@ -133,7 +137,7 @@ export function FeeSettings() {
                 <Button
                   variant="error"
                   iconOnly
-                  aria-label="حذف"
+                  aria-label={t("حذف")}
                   icon={<Trash variant="Linear" color="currentColor" />}
                   onClick={() => setItems((l) => l.filter((x) => x.id !== f.id))}
                 />
@@ -143,24 +147,27 @@ export function FeeSettings() {
         ))}
       </Section>
 
-      <Section title="قواعد الفوترة">
+      <Section title={t("قواعد الفوترة")}>
         <FieldRow>
           <Select
-            label="خصم الأخ الثاني وما بعده"
+            label={t("خصم الأخ الثاني وما بعده")}
             disabled={!editable}
-            options={[0, 5, 10, 15, 20, 25, 50].map((n) => ({ value: String(n), label: n ? `${ar(n)}٪` : "بدون خصم" }))}
+            options={[0, 5, 10, 15, 20, 25, 50].map((n) => ({
+              value: String(n),
+              label: n ? t("{0}٪", ar(n)) : t("بدون خصم"),
+            }))}
             value={String(billing.siblingDiscountPct)}
             onChange={(v) => setBilling((b) => ({ ...b, siblingDiscountPct: Number(v) }))}
           />
           <Select
-            label="يوم الاستحقاق من كل شهر"
+            label={t("يوم الاستحقاق من كل شهر")}
             disabled={!editable}
-            options={Array.from({ length: 28 }, (_, i) => ({ value: String(i + 1), label: `يوم ${ar(i + 1)}` }))}
+            options={Array.from({ length: 28 }, (_, i) => ({ value: String(i + 1), label: t("يوم {0}", ar(i + 1)) }))}
             value={String(billing.dueDay)}
             onChange={(v) => setBilling((b) => ({ ...b, dueDay: Number(v) }))}
           />
           <TextField
-            label="غرامة التأخير (ج.م)"
+            label={t("غرامة التأخير (ج.م)")}
             dir="ltr"
             inputMode="numeric"
             disabled={!editable}

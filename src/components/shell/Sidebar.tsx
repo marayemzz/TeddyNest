@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -25,7 +27,7 @@ export function Sidebar({ expanded }: { expanded: boolean }) {
   }, [activeGroup]);
 
   return (
-    <aside className={styles.sidebar} data-expanded={expanded} aria-label="القائمة الرئيسية">
+    <aside className={styles.sidebar} data-expanded={expanded} aria-label={t("القائمة الرئيسية")}>
       <nav className={styles.nav}>
         {nav.map((item) =>
           item.children ? (

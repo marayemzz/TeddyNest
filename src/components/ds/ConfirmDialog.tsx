@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { CloseCircle } from "iconsax-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Button } from "./Button";
@@ -16,7 +18,7 @@ export function ConfirmDialog({
   title,
   message,
   confirmLabel,
-  cancelLabel = "الغاء",
+  cancelLabel = t("الغاء"),
   onConfirm,
   onClose,
 }: {
@@ -41,7 +43,7 @@ export function ConfirmDialog({
     <dialog ref={ref} className={styles.dialog} onClose={onClose} onCancel={onClose}>
       <div className={styles.header}>
         <H3>{title}</H3>
-        <button type="button" className={styles.close} onClick={onClose} aria-label="إغلاق">
+        <button type="button" className={styles.close} onClick={onClose} aria-label={t("إغلاق")}>
           <CloseCircle variant="Linear" color="currentColor" />
         </button>
       </div>
@@ -71,7 +73,7 @@ export function FormDialog({
   title,
   children,
   confirmLabel,
-  cancelLabel = "الغاء",
+  cancelLabel = t("الغاء"),
   confirmDisabled,
   wide,
   onConfirm,
@@ -100,7 +102,7 @@ export function FormDialog({
     <dialog ref={ref} className={styles.dialog} data-wide={wide || undefined} onClose={onClose} onCancel={onClose}>
       <div className={styles.header}>
         <H3>{title}</H3>
-        <button type="button" className={styles.close} onClick={onClose} aria-label="إغلاق">
+        <button type="button" className={styles.close} onClick={onClose} aria-label={t("إغلاق")}>
           <CloseCircle variant="Linear" color="currentColor" />
         </button>
       </div>

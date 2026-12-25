@@ -1,13 +1,15 @@
-import { ar, months } from "./format";
+import { isEn, t } from "@/lib/i18n";
+import { ar, monthName } from "./format";
 import { lookupsFor } from "./access";
 import type { State } from "./store";
 import type { Child, FeeItem, Invoice, InvoiceStatus, PaymentMethod } from "./types";
 import type { StatusTone } from "@/components/ds/Status";
 
-const egpFormat = new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 2 });
+const egpAr = new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 2 });
+const egpEn = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 
 /** 3800 -> ٣٬٨٠٠ ج.م */
-export const egp = (n: number) => `${egpFormat.format(n)} ج.م`;
+export const egp = (n: number) => (isEn() ? `EGP ${egpEn.format(n)}` : `${egpAr.format(n)} ج.م`);
 
 export const invoiceTotal = (i: Invoice) => i.lines.reduce((s, l) => s + l.amount, 0);
 export const invoicePaid = (i: Invoice) => i.payments.reduce((s, p) => s + p.amount, 0);
@@ -22,33 +24,94 @@ export function invoiceStatus(i: Invoice, today: string): InvoiceStatus {
 }
 
 export const invoiceStatusChip: Record<InvoiceStatus, { label: string; tone: StatusTone }> = {
-  paid: { label: "مدفوعة", tone: "success" },
-  partial: { label: "مدفوعة جزئيًا", tone: "warning" },
-  unpaid: { label: "غير مدفوعة", tone: "pending" },
-  overdue: { label: "متأخرة", tone: "danger" },
-  cancelled: { label: "ملغاة", tone: "cancelled" },
+  paid: {
+    get label() {
+      return t("مدفوعة");
+    },
+    tone: "success",
+  },
+  partial: {
+    get label() {
+      return t("مدفوعة جزئيًا");
+    },
+    tone: "warning",
+  },
+  unpaid: {
+    get label() {
+      return t("غير مدفوعة");
+    },
+    tone: "pending",
+  },
+  overdue: {
+    get label() {
+      return t("متأخرة");
+    },
+    tone: "danger",
+  },
+  cancelled: {
+    get label() {
+      return t("ملغاة");
+    },
+    tone: "cancelled",
+  },
 };
 
 export const paymentMethods: { value: PaymentMethod; label: string; needsRef: boolean }[] = [
-  { value: "cash", label: "نقدي", needsRef: false },
+  {
+    value: "cash",
+    get label() {
+      return t("نقدي");
+    },
+    needsRef: false,
+  },
   { value: "instapay", label: "InstaPay", needsRef: true },
-  { value: "fawry", label: "فوري", needsRef: true },
-  { value: "paymob", label: "Paymob (بطاقة أو محفظة)", needsRef: true },
-  { value: "transfer", label: "تحويل بنكي", needsRef: true },
-  { value: "card", label: "بطاقة في الحضانة (POS)", needsRef: true },
+  {
+    value: "fawry",
+    get label() {
+      return t("فوري");
+    },
+    needsRef: true,
+  },
+  {
+    value: "paymob",
+    get label() {
+      return t("Paymob (بطاقة أو محفظة)");
+    },
+    needsRef: true,
+  },
+  {
+    value: "transfer",
+    get label() {
+      return t("تحويل بنكي");
+    },
+    needsRef: true,
+  },
+  {
+    value: "card",
+    get label() {
+      return t("بطاقة في الحضانة (POS)");
+    },
+    needsRef: true,
+  },
 ];
 
 export const methodLabel = (m: PaymentMethod) => paymentMethods.find((x) => x.value === m)?.label ?? m;
 
 export const frequencyLabel: Record<FeeItem["frequency"], string> = {
-  monthly: "شهري",
-  term: "كل فصل دراسي",
-  once: "مرة واحدة عند الالتحاق",
+  get monthly() {
+    return t("شهري");
+  },
+  get term() {
+    return t("كل فصل دراسي");
+  },
+  get once() {
+    return t("مرة واحدة عند الالتحاق");
+  },
 };
 
 export const periodLabel = (period: string) => {
   const [y, m] = period.split("-").map(Number);
-  return `${months[m - 1]} ${ar(y)}`;
+  return `${monthName(m - 1)} ${ar(y)}`;
 };
 
 /** This month and the next two, as "YYYY-MM". */
@@ -109,7 +172,7 @@ export function buildInvoices(state: State, period: string, issuedAt: string): I
     if (siblingIndex > 0 && pct > 0) {
       const tuition = items.filter((f) => f.frequency === "monthly" && !f.optional).reduce((s, f) => s + f.amount, 0);
       const discount = Math.round((tuition * pct) / 100);
-      if (discount) lines.push({ label: `خصم الأخوة ${ar(pct)}٪`, amount: -discount });
+      if (discount) lines.push({ label: t("خصم الأخوة {0}٪", ar(pct)), amount: -discount });
     }
     if (!lines.length) continue;
     const number = nextSeq(`INV-${period.slice(0, 4)}`, numbers);

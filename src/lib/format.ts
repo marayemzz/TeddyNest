@@ -1,10 +1,12 @@
+import { isEn, t } from "@/lib/i18n";
 import type { ApplicationStatus, AttendanceStatus, RequestStatus, RequestType } from "./types";
 import type { StatusTone } from "@/components/ds/Status";
 
 const arNum = new Intl.NumberFormat("ar-EG", { useGrouping: false });
 
-/** Arabic-Indic digits, as used everywhere in the Figma screens. */
+/** Arabic-Indic digits, as used everywhere in the Figma screens. Western digits in English. */
 export function ar(value: number | string): string {
+  if (isEn()) return String(value);
   return String(value).replace(/\d/g, (d) => arNum.format(Number(d)));
 }
 
@@ -19,7 +21,7 @@ export function fmtDate(iso: string | undefined): string {
 export function fmtTime(hhmm: string | undefined): string {
   if (!hhmm) return "—";
   const [h, m] = hhmm.split(":").map(Number);
-  const suffix = h < 12 ? "ص" : "م";
+  const suffix = h < 12 ? t("ص") : t("م");
   const h12 = h % 12 === 0 ? 12 : h % 12;
   return `${ar(h12)}:${ar(String(m).padStart(2, "0"))} ${suffix}`;
 }
@@ -33,46 +35,131 @@ export function ageLabel(birthIso: string, today = new Date()): string {
   let years = today.getFullYear() - b.getFullYear();
   const m = today.getMonth() - b.getMonth();
   if (m < 0 || (m === 0 && today.getDate() < b.getDate())) years--;
-  if (years <= 0) return "أقل من سنة";
-  if (years === 1) return "سنة";
-  if (years === 2) return "سنتان";
-  if (years <= 10) return `${ar(years)} سنوات`;
-  return `${ar(years)} سنة`;
+  if (years <= 0) return t("أقل من سنة");
+  if (years === 1) return t("سنة");
+  if (years === 2) return t("سنتان");
+  if (years <= 10) return t("{0} سنوات", ar(years));
+  return t("{0} سنة", ar(years));
 }
 
 export const applicationStatus: Record<ApplicationStatus, { label: string; tone: StatusTone }> = {
-  review: { label: "قيد المراجعة", tone: "pending" },
-  accepted: { label: "مقبول", tone: "success" },
-  waitlist: { label: "قائمة الانتظار", tone: "warning" },
-  missing_docs: { label: "مستندات ناقصة", tone: "info" },
-  rejected: { label: "مرفوض", tone: "danger" },
-  cancelled: { label: "ملغي", tone: "cancelled" },
+  review: {
+    get label() {
+      return t("قيد المراجعة");
+    },
+    tone: "pending",
+  },
+  accepted: {
+    get label() {
+      return t("مقبول");
+    },
+    tone: "success",
+  },
+  waitlist: {
+    get label() {
+      return t("قائمة الانتظار");
+    },
+    tone: "warning",
+  },
+  missing_docs: {
+    get label() {
+      return t("مستندات ناقصة");
+    },
+    tone: "info",
+  },
+  rejected: {
+    get label() {
+      return t("مرفوض");
+    },
+    tone: "danger",
+  },
+  cancelled: {
+    get label() {
+      return t("ملغي");
+    },
+    tone: "cancelled",
+  },
 };
 
 export const attendanceStatus: Record<AttendanceStatus, { label: string; tone: StatusTone }> = {
-  present: { label: "حاضر", tone: "success" },
-  late: { label: "متأخر", tone: "warning" },
-  excused: { label: "غائب بإذن", tone: "info" },
-  absent: { label: "غائب", tone: "danger" },
+  present: {
+    get label() {
+      return t("حاضر");
+    },
+    tone: "success",
+  },
+  late: {
+    get label() {
+      return t("متأخر");
+    },
+    tone: "warning",
+  },
+  excused: {
+    get label() {
+      return t("غائب بإذن");
+    },
+    tone: "info",
+  },
+  absent: {
+    get label() {
+      return t("غائب");
+    },
+    tone: "danger",
+  },
 };
 
 export const requestStatus: Record<RequestStatus, { label: string; tone: StatusTone }> = {
-  review: { label: "قيد المراجعة", tone: "pending" },
-  approved: { label: "مقبول", tone: "success" },
-  rejected: { label: "مرفوض", tone: "danger" },
-  cancelled: { label: "ملغي", tone: "cancelled" },
+  review: {
+    get label() {
+      return t("قيد المراجعة");
+    },
+    tone: "pending",
+  },
+  approved: {
+    get label() {
+      return t("مقبول");
+    },
+    tone: "success",
+  },
+  rejected: {
+    get label() {
+      return t("مرفوض");
+    },
+    tone: "danger",
+  },
+  cancelled: {
+    get label() {
+      return t("ملغي");
+    },
+    tone: "cancelled",
+  },
 };
 
 export const requestType: Record<RequestType, string> = {
-  sick: "إذن مرض",
-  absence: "إذن غياب",
-  early_pickup: "استلام مبكر",
-  complaint: "شكوى",
+  get sick() {
+    return t("إذن مرض");
+  },
+  get absence() {
+    return t("إذن غياب");
+  },
+  get early_pickup() {
+    return t("استلام مبكر");
+  },
+  get complaint() {
+    return t("شكوى");
+  },
 };
 
-export const genderLabel = { female: "أنثى", male: "ذكر" } as const;
+export const genderLabel = {
+  get female() {
+    return t("أنثى");
+  },
+  get male() {
+    return t("ذكر");
+  },
+} as const;
 
-export const months = [
+const monthKeys = [
   "يناير",
   "فبراير",
   "مارس",
@@ -86,3 +173,7 @@ export const months = [
   "نوفمبر",
   "ديسمبر",
 ];
+
+/** Month names in the current language (read at render time). */
+export const monthName = (index: number) => t(monthKeys[index]);
+export const monthNames = () => monthKeys.map((m) => t(m));

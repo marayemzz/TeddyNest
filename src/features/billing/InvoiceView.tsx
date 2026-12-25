@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { Moneys, Printer } from "iconsax-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -42,18 +44,21 @@ export function InvoiceView() {
 
   if (!inv || !child) {
     return (
-      <EmptyState title="الفاتورة غير موجودة" actions={<ButtonLink href="/billing">العودة للفواتير</ButtonLink>} />
+      <EmptyState
+        title={t("الفاتورة غير موجودة")}
+        actions={<ButtonLink href="/billing">{t("العودة للفواتير")}</ButtonLink>}
+      />
     );
   }
 
   const today = todayIso();
   const st = invoiceStatusChip[invoiceStatus(inv, today)];
   const guardian = child.guardians.find((g) => g.primary) ?? child.guardians[0];
-  const hasLateFee = inv.lines.some((x) => x.label.startsWith("غرامة تأخير"));
+  const hasLateFee = inv.lines.some((x) => x.label.startsWith(t("غرامة تأخير")));
   const canEdit = can("billing", "edit") && !inv.cancelled;
   const lines: (InvoiceLine & { key: string })[] = [
     ...inv.lines.map((x, i) => ({ ...x, key: String(i) })),
-    { key: "total", label: "الإجمالي", amount: invoiceTotal(inv) },
+    { key: "total", label: t("الإجمالي"), amount: invoiceTotal(inv) },
   ];
 
   return (
@@ -62,7 +67,7 @@ export function InvoiceView() {
         backHref="/billing"
         start={
           <>
-            <Breadcrumb items={[{ label: "الفواتير", href: "/billing" }, { label: inv.number }]} />
+            <Breadcrumb items={[{ label: t("الفواتير"), href: "/billing" }, { label: inv.number }]} />
             <Status tone={st.tone}>{st.label}</Status>
           </>
         }
@@ -70,12 +75,12 @@ export function InvoiceView() {
           <>
             {canEdit && invoicePaid(inv) === 0 && (
               <Button variant="tertiary" onClick={() => setConfirm("cancel")}>
-                إلغاء الفاتورة
+                {t("إلغاء الفاتورة")}
               </Button>
             )}
             {canEdit && invoiceStatus(inv, today) === "overdue" && !hasLateFee && state.billing.lateFee > 0 && (
               <Button variant="secondary" onClick={() => setConfirm("late")}>
-                إضافة غرامة تأخير
+                {t("إضافة غرامة تأخير")}
               </Button>
             )}
             <Button
@@ -83,44 +88,44 @@ export function InvoiceView() {
               icon={<Printer variant="Linear" color="currentColor" />}
               onClick={() => window.print()}
             >
-              طباعة
+              {t("طباعة")}
             </Button>
             {can("billing", "add") && invoiceBalance(inv) > 0 && !inv.cancelled && (
               <Button icon={<Moneys variant="Linear" color="currentColor" />} onClick={() => setPaying(true)}>
-                تحصيل
+                {t("تحصيل")}
               </Button>
             )}
           </>
         }
       />
 
-      <Section title={`فاتورة ${inv.periodLabel}`} subheading={state.institution.name}>
+      <Section title={t("فاتورة {0}", inv.periodLabel)} subheading={state.institution.name}>
         <InfoGrid>
-          <InfoItem label="الطفل">
+          <InfoItem label={t("الطفل")}>
             <Link href={routes.child(child.id)}>{child.info.name}</Link>
           </InfoItem>
-          <InfoItem label="الفصل">{roomName(child.info.classId)}</InfoItem>
-          <InfoItem label="ولي الأمر">{guardian ? `${guardian.name} · ${guardian.phone}` : "—"}</InfoItem>
-          <InfoItem label="تاريخ الإصدار">{fmtDate(inv.issuedAt)}</InfoItem>
-          <InfoItem label="تاريخ الاستحقاق">{fmtDate(inv.dueDate)}</InfoItem>
-          <InfoItem label="المتبقي">{egp(invoiceBalance(inv))}</InfoItem>
-          {inv.note && <InfoItem label="ملاحظة">{inv.note}</InfoItem>}
+          <InfoItem label={t("الفصل")}>{roomName(child.info.classId)}</InfoItem>
+          <InfoItem label={t("ولي الأمر")}>{guardian ? `${guardian.name} · ${guardian.phone}` : "—"}</InfoItem>
+          <InfoItem label={t("تاريخ الإصدار")}>{fmtDate(inv.issuedAt)}</InfoItem>
+          <InfoItem label={t("تاريخ الاستحقاق")}>{fmtDate(inv.dueDate)}</InfoItem>
+          <InfoItem label={t("المتبقي")}>{egp(invoiceBalance(inv))}</InfoItem>
+          {inv.note && <InfoItem label={t("ملاحظة")}>{inv.note}</InfoItem>}
         </InfoGrid>
       </Section>
 
-      <Section title="البنود">
+      <Section title={t("البنود")}>
         <DataTable<(typeof lines)[number]>
           rows={lines}
           rowKey={(x) => x.key}
           columns={[
             {
               key: "label",
-              header: "البند",
+              header: t("البند"),
               render: (x) => (x.key === "total" ? <strong>{x.label}</strong> : x.label),
             },
             {
               key: "amount",
-              header: "المبلغ",
+              header: t("المبلغ"),
               width: 200,
               render: (x) => (x.key === "total" ? <strong>{egp(x.amount)}</strong> : egp(x.amount)),
             },
@@ -128,25 +133,25 @@ export function InvoiceView() {
         />
       </Section>
 
-      <Section title="المدفوعات والإيصالات">
+      <Section title={t("المدفوعات والإيصالات")}>
         <DataTable<Payment>
           rows={inv.payments}
           rowKey={(p) => p.id}
-          empty="لم يتم تسجيل أي دفعة بعد"
+          empty={t("لم يتم تسجيل أي دفعة بعد")}
           columns={[
-            { key: "no", header: "رقم الإيصال", width: 150, render: (p) => p.receiptNo },
-            { key: "at", header: "التاريخ", render: (p) => fmtDateTime(p.at) },
-            { key: "amount", header: "المبلغ", render: (p) => egp(p.amount) },
-            { key: "method", header: "الطريقة", render: (p) => methodLabel(p.method) },
-            { key: "ref", header: "المرجع", render: (p) => p.reference || "—" },
-            { key: "by", header: "استلمه", render: (p) => p.by },
+            { key: "no", header: t("رقم الإيصال"), width: 150, render: (p) => p.receiptNo },
+            { key: "at", header: t("التاريخ"), render: (p) => fmtDateTime(p.at) },
+            { key: "amount", header: t("المبلغ"), render: (p) => egp(p.amount) },
+            { key: "method", header: t("الطريقة"), render: (p) => methodLabel(p.method) },
+            { key: "ref", header: t("المرجع"), render: (p) => p.reference || "—" },
+            { key: "by", header: t("استلمه"), render: (p) => p.by },
             {
               key: "print",
-              header: "الإيصال",
+              header: t("الإيصال"),
               align: "center",
               render: (p) => (
                 <ButtonLink size="medium" variant="tertiary" href={routes.receipt(inv.id, p.id)}>
-                  عرض الإيصال
+                  {t("عرض الإيصال")}
                 </ButtonLink>
               ),
             },
@@ -157,22 +162,22 @@ export function InvoiceView() {
       <PaymentDialog key={`p-${paying}`} invoice={paying ? inv : null} onClose={() => setPaying(false)} />
       <ConfirmDialog
         open={confirm !== null}
-        title={confirm === "cancel" ? "إلغاء الفاتورة؟" : "إضافة غرامة تأخير؟"}
+        title={confirm === "cancel" ? t("إلغاء الفاتورة؟") : t("إضافة غرامة تأخير؟")}
         message={
           confirm === "cancel"
-            ? "لن تظهر الفاتورة في المستحقات ويمكن إصدار فاتورة جديدة لنفس الشهر."
-            : `سيتم إضافة ${egp(state.billing.lateFee)} للفاتورة.`
+            ? t("لن تظهر الفاتورة في المستحقات ويمكن إصدار فاتورة جديدة لنفس الشهر.")
+            : t("سيتم إضافة {0} للفاتورة.", egp(state.billing.lateFee))
         }
-        confirmLabel={confirm === "cancel" ? "إلغاء الفاتورة" : "إضافة الغرامة"}
-        cancelLabel="رجوع"
+        confirmLabel={confirm === "cancel" ? t("إلغاء الفاتورة") : t("إضافة الغرامة")}
+        cancelLabel={t("رجوع")}
         onClose={() => setConfirm(null)}
         onConfirm={() => {
-          if (confirm === "cancel") dispatch({ type: "cancelInvoice", id: inv.id, note: "ألغيت يدويًا" });
+          if (confirm === "cancel") dispatch({ type: "cancelInvoice", id: inv.id, note: t("ألغيت يدويًا") });
           else
             dispatch({
               type: "addInvoiceLine",
               invoiceId: inv.id,
-              label: `غرامة تأخير – ${fmtDate(today)}`,
+              label: t("غرامة تأخير – {0}", fmtDate(today)),
               amount: state.billing.lateFee,
             });
           setConfirm(null);
@@ -191,7 +196,12 @@ export function ReceiptView() {
   const pay = inv?.payments.find((p) => p.id === params.get("payment"));
   const child = inv ? visibleChildren().find((c) => c.id === inv.childId) : undefined;
   if (!inv || !pay || !child) {
-    return <EmptyState title="الإيصال غير موجود" actions={<ButtonLink href="/billing">العودة للفواتير</ButtonLink>} />;
+    return (
+      <EmptyState
+        title={t("الإيصال غير موجود")}
+        actions={<ButtonLink href="/billing">{t("العودة للفواتير")}</ButtonLink>}
+      />
+    );
   }
   const guardian = child.guardians.find((g) => g.primary) ?? child.guardians[0];
   return (
@@ -201,7 +211,7 @@ export function ReceiptView() {
         start={
           <Breadcrumb
             items={[
-              { label: "الفواتير", href: "/billing" },
+              { label: t("الفواتير"), href: "/billing" },
               { label: inv.number, href: routes.invoice(inv.id) },
               { label: pay.receiptNo },
             ]}
@@ -209,23 +219,23 @@ export function ReceiptView() {
         }
         actions={
           <Button icon={<Printer variant="Linear" color="currentColor" />} onClick={() => window.print()}>
-            طباعة الإيصال
+            {t("طباعة الإيصال")}
           </Button>
         }
       />
-      <Section title={`إيصال استلام نقدية رقم ${pay.receiptNo}`} subheading={state.institution.name}>
+      <Section title={t("إيصال استلام نقدية رقم {0}", pay.receiptNo)} subheading={state.institution.name}>
         <InfoGrid>
-          <InfoItem label="استلمنا من">{guardian?.name ?? "—"}</InfoItem>
-          <InfoItem label="مبلغ وقدره">{egp(pay.amount)}</InfoItem>
-          <InfoItem label="وذلك عن">
-            {inv.periodLabel} · الطفل {child.info.name}
+          <InfoItem label={t("استلمنا من")}>{guardian?.name ?? "—"}</InfoItem>
+          <InfoItem label={t("مبلغ وقدره")}>{egp(pay.amount)}</InfoItem>
+          <InfoItem label={t("وذلك عن")}>
+            {inv.periodLabel} {t("· الطفل")} {child.info.name}
           </InfoItem>
-          <InfoItem label="طريقة الدفع">{methodLabel(pay.method)}</InfoItem>
-          <InfoItem label="رقم العملية">{pay.reference || "—"}</InfoItem>
-          <InfoItem label="التاريخ">{fmtDateTime(pay.at)}</InfoItem>
-          <InfoItem label="رقم الفاتورة">{inv.number}</InfoItem>
-          <InfoItem label="المتبقي على الفاتورة">{egp(invoiceBalance(inv))}</InfoItem>
-          <InfoItem label="المستلم">{pay.by}</InfoItem>
+          <InfoItem label={t("طريقة الدفع")}>{methodLabel(pay.method)}</InfoItem>
+          <InfoItem label={t("رقم العملية")}>{pay.reference || "—"}</InfoItem>
+          <InfoItem label={t("التاريخ")}>{fmtDateTime(pay.at)}</InfoItem>
+          <InfoItem label={t("رقم الفاتورة")}>{inv.number}</InfoItem>
+          <InfoItem label={t("المتبقي على الفاتورة")}>{egp(invoiceBalance(inv))}</InfoItem>
+          <InfoItem label={t("المستلم")}>{pay.by}</InfoItem>
         </InfoGrid>
       </Section>
     </>

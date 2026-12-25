@@ -31,3 +31,62 @@
   overflow-y: auto;
   overflow-x: hidden;
 }
+
+.scrim {
+  display: none;
+}
+
+/* Phones and small tablets: full-bleed card, sidebar as a drawer from the start edge. */
+@media (max-width: 900px) {
+  .root {
+    padding: 0;
+    gap: 0;
+  }
+
+  .card {
+    border-radius: 0;
+    gap: 0;
+  }
+
+  .body {
+    padding: var(--space-lg);
+  }
+
+  .root > aside {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 30;
+    width: min(300px, 85vw);
+    transition: transform var(--duration) var(--ease);
+  }
+
+  html[dir="rtl"] .root > aside {
+    transform: translateX(100%);
+  }
+
+  html[dir="ltr"] .root > aside {
+    transform: translateX(-100%);
+  }
+
+  html .root[data-drawer] > aside {
+    transform: none;
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.25);
+  }
+
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: block;
+    background: rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration) var(--ease);
+  }
+
+  .root[data-drawer] .scrim {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}

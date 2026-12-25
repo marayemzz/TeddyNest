@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { ar, fmtTime } from "./format";
 import { lookupsFor } from "./access";
 import type { State } from "./store";
@@ -44,7 +45,11 @@ export function computeAlerts(
       if (hasAbsenceRequest(state, c.id, today)) continue;
       out.push({
         id: `absent-${c.id}`,
-        title: `${c.info.name} لم يتم تسجيل وصوله حتى ${fmtTime(inst.absentAlertAfter)} ولا يوجد إذن غياب – اتصل بولي الأمر`,
+        title: t(
+          "{0} لم يتم تسجيل وصوله حتى {1} ولا يوجد إذن غياب – اتصل بولي الأمر",
+          c.info.name,
+          fmtTime(inst.absentAlertAfter),
+        ),
         at: at(inst.absentAlertAfter),
         href: "/checkin",
       });
@@ -57,7 +62,7 @@ export function computeAlerts(
       if (r?.arrival && !r.departure) {
         out.push({
           id: `pickup-${c.id}`,
-          title: `${c.info.name} ما زال في الحضانة بعد موعد الانصراف (${fmtTime(inst.closeTime)})`,
+          title: t("{0} ما زال في الحضانة بعد موعد الانصراف ({1})", c.info.name, fmtTime(inst.closeTime)),
           at: at(inst.closeTime),
           href: "/checkin",
         });
@@ -70,7 +75,7 @@ export function computeAlerts(
     if (inRoom.length > room.capacity) {
       out.push({
         id: `cap-${room.id}`,
-        title: `فصل ${room.name} تجاوز السعة القصوى (${ar(inRoom.length)}/${ar(room.capacity)})`,
+        title: t("فصل {0} تجاوز السعة القصوى ({1}/{2})", room.name, ar(inRoom.length), ar(room.capacity)),
         at: at("07:00"),
         href: "/settings/rooms",
       });
@@ -85,7 +90,13 @@ export function computeAlerts(
     if (p && present > staffCount * p.ratio) {
       out.push({
         id: `ratio-${room.id}`,
-        title: `فصل ${room.name}: ${ar(present)} أطفال مع ${ar(staffCount)} من المعلمات، والنسبة المسموحة ${ar(p.ratio)} لكل معلمة`,
+        title: t(
+          "فصل {0}: {1} أطفال مع {2} من المعلمات، والنسبة المسموحة {3} لكل معلمة",
+          room.name,
+          ar(present),
+          ar(staffCount),
+          ar(p.ratio),
+        ),
         at: at(now),
         href: "/staff/schedule",
       });
@@ -96,7 +107,7 @@ export function computeAlerts(
     if (c.health.allergies && day[c.id]?.arrival && !day[c.id]?.departure) {
       out.push({
         id: `allergy-${c.id}`,
-        title: `${c.info.name}: حساسية من ${c.health.allergies} – فصل ${roomName(c.info.classId)}`,
+        title: t("{0}: حساسية من {1} – فصل {2}", c.info.name, c.health.allergies, roomName(c.info.classId)),
         at: at(day[c.id].arrival!),
         href: `/children/view?id=${c.id}`,
       });
@@ -109,13 +120,13 @@ export function computeAlerts(
   if (can("medication")) {
     for (const p of state.medPlans) {
       if (!p.active || !ids.has(p.childId) || p.from > today || p.to < today) continue;
-      for (const t of p.times) {
-        if (t >= now) continue;
-        if (state.medDoses.some((d) => d.planId === p.id && d.date === today && d.time === t)) continue;
+      for (const tm of p.times) {
+        if (tm >= now) continue;
+        if (state.medDoses.some((d) => d.planId === p.id && d.date === today && d.time === tm)) continue;
         out.push({
-          id: `med-${p.id}-${t}`,
-          title: `جرعة ${p.name} لـ ${nameOf(p.childId)} موعدها ${fmtTime(t)} ولم تسجل`,
-          at: at(t),
+          id: `med-${p.id}-${tm}`,
+          title: t("جرعة {0} لـ {1} موعدها {2} ولم تسجل", p.name, nameOf(p.childId), fmtTime(tm)),
+          at: at(tm),
           href: "/medication",
         });
       }
@@ -127,7 +138,7 @@ export function computeAlerts(
       if (i.closed || i.parentNotifiedAt || !ids.has(i.childId)) continue;
       out.push({
         id: `inc-${i.id}`,
-        title: `بلاغ ${i.number} لـ ${nameOf(i.childId)}: لم يتم إبلاغ ولي الأمر`,
+        title: t("بلاغ {0} لـ {1}: لم يتم إبلاغ ولي الأمر", i.number, nameOf(i.childId)),
         at: at(i.time),
         href: `/incidents/view?id=${i.id}`,
       });
@@ -139,7 +150,11 @@ export function computeAlerts(
     if (overdue.length) {
       out.push({
         id: "overdue",
-        title: `${ar(overdue.length)} فواتير متأخرة بإجمالي ${egp(overdue.reduce((s, i) => s + invoiceBalance(i), 0))}`,
+        title: t(
+          "{0} فواتير متأخرة بإجمالي {1}",
+          ar(overdue.length),
+          egp(overdue.reduce((s, i) => s + invoiceBalance(i), 0)),
+        ),
         at: at("07:00"),
         href: "/billing/overdue",
       });
@@ -153,8 +168,8 @@ export function computeAlerts(
         id: "license",
         title:
           days < 0
-            ? `انتهى ترخيص الحضانة رقم ${inst.licenseNo} – جدد الترخيص فورًا`
-            : `ترخيص الحضانة ينتهي خلال ${ar(days)} يوم – ابدأ إجراءات التجديد`,
+            ? t("انتهى ترخيص الحضانة رقم {0} – جدد الترخيص فورًا", inst.licenseNo)
+            : t("ترخيص الحضانة ينتهي خلال {0} يوم – ابدأ إجراءات التجديد", ar(days)),
         at: at("07:00"),
         href: "/settings",
       });

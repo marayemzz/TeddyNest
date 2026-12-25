@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { TickCircle } from "iconsax-react";
 import { useState } from "react";
 import { Breadcrumb } from "@/components/ds/Breadcrumb";
@@ -41,7 +43,9 @@ export function RolesSettings() {
   return (
     <div className={formStyles.form}>
       <PageBar
-        start={<Breadcrumb items={[{ label: "الإعدادات", href: "/settings" }, { label: "الأدوار والصلاحيات" }]} />}
+        start={
+          <Breadcrumb items={[{ label: t("الإعدادات"), href: "/settings" }, { label: t("الأدوار والصلاحيات") }]} />
+        }
         actions={
           can("settings", "edit") && (
             <>
@@ -50,22 +54,22 @@ export function RolesSettings() {
                 onClick={() => setDraft((d) => ({ ...d, [role]: defaultPermissions[role] }))}
                 disabled={role === "owner"}
               >
-                استعادة الافتراضي لهذا الدور
+                {t("استعادة الافتراضي لهذا الدور")}
               </Button>
               <Button
                 icon={<TickCircle variant="Linear" color="currentColor" />}
                 disabled={!dirty}
                 onClick={() => dispatch({ type: "setPermissions", permissions: draft })}
               >
-                حفظ التغييرات
+                {t("حفظ التغييرات")}
               </Button>
             </>
           )
         }
       />
       <Section
-        title="مصفوفة الصلاحيات"
-        subheading="اختر الدور ثم حدد ما يمكنه فعله في كل قسم. صلاحيات المالك ثابتة."
+        title={t("مصفوفة الصلاحيات")}
+        subheading={t("اختر الدور ثم حدد ما يمكنه فعله في كل قسم. صلاحيات المالك ثابتة.")}
         actions={
           <Select
             options={roles.map((r) => ({ value: r.key, label: r.label }))}
@@ -76,14 +80,14 @@ export function RolesSettings() {
         }
       >
         <p className={styles.matrixHint}>
-          {roleLabel(role)} · {role === "parent" ? "كل أولياء الأمور" : `${ar(staffCount)} موظف بهذا الدور`} · الاعتماد
-          يعني قبول الطلبات واستثناءات الاستلام
+          {roleLabel(role)} · {role === "parent" ? t("كل أولياء الأمور") : t("{0} موظف بهذا الدور", ar(staffCount))}{" "}
+          {t("· الاعتماد يعني قبول الطلبات واستثناءات الاستلام")}
         </p>
         <DataTable<(typeof areas)[number]>
           rows={areas}
           rowKey={(a) => a.key}
           columns={[
-            { key: "area", header: "القسم", render: (a) => a.label },
+            { key: "area", header: t("القسم"), render: (a) => a.label },
             ...permissions.map((p) => ({
               key: p.key,
               header: p.label,

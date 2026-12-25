@@ -46,6 +46,26 @@
   gap: var(--space-xl);
 }
 
+/* Language switch: Secondary button look, compact. */
+.lang {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 32px;
+  padding-inline: var(--space-sm);
+  border: 1px solid var(--basic-primary);
+  border-radius: var(--radius-md);
+  color: var(--basic-primary);
+  font-size: 14px;
+  font-weight: 700;
+  font-family: var(--font-nunito), var(--font-ar-fallback), sans-serif;
+}
+
+.lang:hover {
+  box-shadow: var(--effect-btn-hover);
+}
+
 .bell {
   position: relative;
   display: inline-flex;
@@ -100,4 +120,39 @@
   font-size: 12px;
   line-height: 1.4;
   color: var(--grey-600);
+}
+
+@media (max-width: 900px) {
+  .topbar {
+    height: 64px;
+    padding: var(--space-sm) var(--space-md);
+    border-radius: 0;
+  }
+
+  .brand {
+    gap: var(--space-sm);
+  }
+
+  .menu {
+    width: 40px;
+    height: 40px;
+  }
+
+  .logo {
+    height: 44px;
+  }
+
+  .end {
+    gap: var(--space-md);
+  }
+
+  .who {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .logo {
+    height: 36px;
+  }
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { Add, Export, Import, SearchNormal1 } from "iconsax-react";
 import { useMemo, useState } from "react";
 import { Button, ButtonLink } from "@/components/ds/Button";
@@ -18,8 +20,18 @@ import { downloadCsv } from "../common/csv";
 import { routes } from "@/lib/routes";
 
 const statusOptions = [
-  { value: "all", label: "كل الحالات" },
-  ...Object.entries(applicationStatus).map(([value, s]) => ({ value, label: s.label })),
+  {
+    value: "all",
+    get label() {
+      return t("كل الحالات");
+    },
+  },
+  ...Object.entries(applicationStatus).map(([value, s]) => ({
+    value,
+    get label() {
+      return s.label;
+    },
+  })),
 ];
 
 type Mode = "applications" | "visits" | "interviews" | "waitlist";
@@ -53,7 +65,7 @@ export function ApplicationsList({ mode = "applications" }: { mode?: Mode }) {
   const exportCsv = () =>
     downloadCsv(
       "applications.csv",
-      ["رقم الطلب", "اسم الطفل", "الفصل المطلوب", "حالة الطلب", "ولي الأمر", "الهاتف"],
+      [t("رقم الطلب"), t("اسم الطفل"), t("الفصل المطلوب"), t("حالة الطلب"), t("ولي الأمر"), t("الهاتف")],
       rows.map((a) => [
         a.number,
         a.child.name,
@@ -67,18 +79,18 @@ export function ApplicationsList({ mode = "applications" }: { mode?: Mode }) {
   if (state.applications.length === 0) {
     return (
       <EmptyState
-        title="لا توجد طلبات التحاق بعد"
-        description="تظهر هنا طلبات الالتحاق المقدمة من أولياء الأمور أو المضافة من الإدارة."
+        title={t("لا توجد طلبات التحاق بعد")}
+        description={t("تظهر هنا طلبات الالتحاق المقدمة من أولياء الأمور أو المضافة من الإدارة.")}
         actions={
           <>
             <ButtonLink href="/admissions/applications/new" icon={<Add variant="Linear" color="currentColor" />}>
-              طلب التحاق جديد
+              {t("طلب التحاق جديد")}
             </ButtonLink>
             <Button variant="secondary" icon={<Import variant="Linear" color="currentColor" />}>
-              استيراد الطلبات
+              {t("استيراد الطلبات")}
             </Button>
             <Button variant="secondary" icon={<Export variant="Linear" color="currentColor" />}>
-              تحميل نموذج الطلبات
+              {t("تحميل نموذج الطلبات")}
             </Button>
           </>
         }
@@ -91,7 +103,7 @@ export function ApplicationsList({ mode = "applications" }: { mode?: Mode }) {
       ? [
           {
             key: "visit",
-            header: "موعد الزيارة",
+            header: t("موعد الزيارة"),
             render: (a: Application) => `${fmtDate(a.visit.date)} – ${fmtTime(a.visit.time)}`,
           },
         ]
@@ -103,31 +115,31 @@ export function ApplicationsList({ mode = "applications" }: { mode?: Mode }) {
         <div className={l.filters}>
           <TextField
             frameClassName={l.w328}
-            placeholder="ابحث باسم الطفل أو ولي الأمر أو رقم الطلب"
+            placeholder={t("ابحث باسم الطفل أو ولي الأمر أو رقم الطلب")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             endIcon={<SearchNormal1 variant="Linear" color="currentColor" />}
-            aria-label="بحث"
+            aria-label={t("بحث")}
           />
           {mode !== "waitlist" && (
             <Select
               options={statusOptions}
               value={status}
               onChange={setStatus}
-              placeholder="الحالة"
+              placeholder={t("الحالة")}
               className={l.w150}
             />
           )}
         </div>
         <div className={l.group}>
           <Button variant="secondary" icon={<Import variant="Linear" color="currentColor" />}>
-            استيراد الطلبات
+            {t("استيراد الطلبات")}
           </Button>
           <Button variant="secondary" icon={<Export variant="Linear" color="currentColor" />} onClick={exportCsv}>
-            تحميل نموذج الطلبات
+            {t("تحميل نموذج الطلبات")}
           </Button>
           <ButtonLink href="/admissions/applications/new" icon={<Add variant="Linear" color="currentColor" />}>
-            طلب التحاق جديد
+            {t("طلب التحاق جديد")}
           </ButtonLink>
         </div>
       </div>
@@ -135,21 +147,21 @@ export function ApplicationsList({ mode = "applications" }: { mode?: Mode }) {
       <DataTable<Application>
         rows={rows}
         rowKey={(a) => a.id}
-        empty="لا توجد نتائج مطابقة للبحث"
+        empty={t("لا توجد نتائج مطابقة للبحث")}
         columns={[
-          { key: "num", header: "رقم الطلب", width: 122, render: (a) => a.number },
-          { key: "name", header: "اسم الطفل", render: (a) => a.child.name },
-          { key: "class", header: "الفصل المطلوب", render: (a) => classLabel(a.child.classId) },
+          { key: "num", header: t("رقم الطلب"), width: 122, render: (a) => a.number },
+          { key: "name", header: t("اسم الطفل"), render: (a) => a.child.name },
+          { key: "class", header: t("الفصل المطلوب"), render: (a) => classLabel(a.child.classId) },
           ...extra,
           {
             key: "status",
-            header: "حالة الطلب",
+            header: t("حالة الطلب"),
             align: "center",
             render: (a) => <Status tone={applicationStatus[a.status].tone}>{applicationStatus[a.status].label}</Status>,
           },
           {
             key: "actions",
-            header: "الاجراءات",
+            header: t("الاجراءات"),
             align: "center",
             render: (a) => <ItemActions viewHref={routes.application(a.id)} editHref={routes.editApplication(a.id)} />,
           },

@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { Add, CloseCircle, Export, SearchNormal1, TickCircle } from "iconsax-react";
 import { useState } from "react";
 import { Button, ButtonLink } from "@/components/ds/Button";
@@ -24,14 +26,30 @@ const groupTypes: Record<RequestGroup, RequestType[]> = {
 };
 
 const columnTitle: Record<RequestGroup, string> = {
-  absence: "نوع الطلب والفترة",
-  "early-pickup": "موعد الاستلام",
-  complaints: "موضوع الشكوى",
+  get absence() {
+    return t("نوع الطلب والفترة");
+  },
+  get "early-pickup"() {
+    return t("موعد الاستلام");
+  },
+  get complaints() {
+    return t("موضوع الشكوى");
+  },
 };
 
 const statusOptions = [
-  { value: "all", label: "كل الحالات" },
-  ...Object.entries(requestStatus).map(([value, s]) => ({ value, label: s.label })),
+  {
+    value: "all",
+    get label() {
+      return t("كل الحالات");
+    },
+  },
+  ...Object.entries(requestStatus).map(([value, s]) => ({
+    value,
+    get label() {
+      return s.label;
+    },
+  })),
 ];
 
 function detail(r: NurseryRequest) {
@@ -66,7 +84,7 @@ export function RequestsList({ group }: { group: RequestGroup }) {
   const exportCsv = () =>
     downloadCsv(
       `requests-${group}.csv`,
-      ["رقم الطلب", "اسم الطفل", columnTitle[group], "حالة الطلب"],
+      [t("رقم الطلب"), t("اسم الطفل"), columnTitle[group], t("حالة الطلب")],
       rows.map((r) => [r.number, childName(r.childId), detail(r), requestStatus[r.status].label]),
     );
 
@@ -76,24 +94,24 @@ export function RequestsList({ group }: { group: RequestGroup }) {
         <div className={l.filters}>
           <TextField
             frameClassName={l.w328}
-            placeholder="ابحث باسم الطفل أو رقم الطلب"
+            placeholder={t("ابحث باسم الطفل أو رقم الطلب")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             endIcon={<SearchNormal1 variant="Linear" color="currentColor" />}
-            aria-label="بحث"
+            aria-label={t("بحث")}
           />
           <Select options={statusOptions} value={status} onChange={setStatus} className={l.w150} />
         </div>
         <div className={l.group}>
           <Button variant="secondary" icon={<Export variant="Linear" color="currentColor" />} onClick={exportCsv}>
-            تصدير
+            {t("تصدير")}
           </Button>
           {can("requests", "add") && (
             <ButtonLink
               href={`/requests/new?type=${groupTypes[group][0]}`}
               icon={<Add variant="Linear" color="currentColor" />}
             >
-              طلب جديد
+              {t("طلب جديد")}
             </ButtonLink>
           )}
         </div>
@@ -102,20 +120,20 @@ export function RequestsList({ group }: { group: RequestGroup }) {
       <DataTable<NurseryRequest>
         rows={rows}
         rowKey={(r) => r.id}
-        empty="لا توجد طلبات"
+        empty={t("لا توجد طلبات")}
         columns={[
-          { key: "num", header: "رقم الطلب", width: 122, render: (r) => r.number },
-          { key: "child", header: "اسم الطفل", render: (r) => childName(r.childId) },
+          { key: "num", header: t("رقم الطلب"), width: 122, render: (r) => r.number },
+          { key: "child", header: t("اسم الطفل"), render: (r) => childName(r.childId) },
           { key: "detail", header: columnTitle[group], render: (r) => detail(r) },
           {
             key: "status",
-            header: "حالة الطلب",
+            header: t("حالة الطلب"),
             align: "center",
             render: (r) => <Status tone={requestStatus[r.status].tone}>{requestStatus[r.status].label}</Status>,
           },
           {
             key: "actions",
-            header: "الاجراءات",
+            header: t("الاجراءات"),
             align: "center",
             render: (r) =>
               r.status === "review" && can("requests", "approve") ? (
@@ -123,8 +141,8 @@ export function RequestsList({ group }: { group: RequestGroup }) {
                   <button
                     type="button"
                     className={actionStyles.btn}
-                    title="قبول"
-                    aria-label="قبول"
+                    title={t("قبول")}
+                    aria-label={t("قبول")}
                     onClick={() => dispatch({ type: "setRequestStatus", id: r.id, status: "approved" })}
                   >
                     <TickCircle variant="Linear" color="currentColor" />
@@ -132,8 +150,8 @@ export function RequestsList({ group }: { group: RequestGroup }) {
                   <button
                     type="button"
                     className={actionStyles.btn}
-                    title="رفض"
-                    aria-label="رفض"
+                    title={t("رفض")}
+                    aria-label={t("رفض")}
                     onClick={() => dispatch({ type: "setRequestStatus", id: r.id, status: "rejected" })}
                   >
                     <CloseCircle variant="Linear" color="currentColor" />

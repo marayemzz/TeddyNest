@@ -81,3 +81,30 @@
   justify-content: space-between;
   gap: var(--space-lg);
 }
+
+@media (max-width: 900px) {
+  .row {
+    flex-direction: column;
+  }
+
+  .toolbar,
+  .group,
+  .filters {
+    width: 100%;
+  }
+
+  .filters > *,
+  .w328 {
+    flex: 1 1 160px;
+    width: auto;
+  }
+
+  .w150 {
+    flex: 1 1 140px;
+    width: auto;
+  }
+
+  .meta {
+    flex-wrap: wrap;
+  }
+}

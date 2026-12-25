@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { useSearchParams } from "next/navigation";
 import { ButtonLink } from "@/components/ds/Button";
 import { EmptyState } from "@/components/ds/EmptyState";
@@ -14,8 +16,8 @@ export function EditApplication() {
   if (!app) {
     return (
       <EmptyState
-        title="الطلب غير موجود"
-        actions={<ButtonLink href="/admissions/applications">العودة لطلبات الالتحاق</ButtonLink>}
+        title={t("الطلب غير موجود")}
+        actions={<ButtonLink href="/admissions/applications">{t("العودة لطلبات الالتحاق")}</ButtonLink>}
       />
     );
   }

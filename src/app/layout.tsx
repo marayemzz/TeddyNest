@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { Alexandria, Montserrat } from "next/font/google";
+import { Alexandria, Montserrat, Nunito } from "next/font/google";
 import { AppShell } from "@/components/shell/AppShell";
+import { LocaleProvider } from "@/components/shell/LocaleProvider";
 import { StoreProvider } from "@/lib/store";
 import "./globals.css";
 
@@ -18,17 +19,37 @@ const latin = Montserrat({
   weight: ["400", "500"],
 });
 
+// English UI font.
+const nunito = Nunito({
+  variable: "--font-nunito",
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+});
+
+/** Applies a saved English choice before the first paint, so the page does not flash in Arabic. */
+const localeScript = `try{if(localStorage.getItem("teddynest:locale")==="en"){var d=document.documentElement;d.lang="en";d.dir="ltr";d.setAttribute("data-pending","")}}catch(e){}`;
+
 export const metadata: Metadata = {
   title: "TeddyNest | تيدي نست",
-  description: "نظام إدارة الحضانة",
+  description: "نظام إدارة الحضانة · Nursery management",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ar" dir="rtl" className={`${arabic.variable} ${latin.variable}`}>
+    <html
+      lang="ar"
+      dir="rtl"
+      className={`${arabic.variable} ${latin.variable} ${nunito.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: localeScript }} />
+      </head>
       <body>
         <StoreProvider>
-          <AppShell>{children}</AppShell>
+          <LocaleProvider>
+            <AppShell>{children}</AppShell>
+          </LocaleProvider>
         </StoreProvider>
       </body>
     </html>

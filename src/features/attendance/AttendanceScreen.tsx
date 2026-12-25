@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import { Export, TickCircle, TickSquare } from "iconsax-react";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ds/Button";
@@ -18,7 +20,9 @@ import styles from "./Attendance.module.css";
 
 const statusOptions = (Object.keys(attendanceStatus) as AttendanceStatus[]).map((k) => ({
   value: k,
-  label: attendanceStatus[k].label,
+  get label() {
+    return attendanceStatus[k].label;
+  },
 }));
 
 const nowHHMM = () => new Date().toTimeString().slice(0, 5);
@@ -27,7 +31,7 @@ const nowHHMM = () => new Date().toTimeString().slice(0, 5);
 export function AttendanceScreen() {
   const { state, dispatch, hydrated } = useStore();
   const { visibleRooms: classes, visibleChildren, can } = useAccess();
-  const classOptions = classes.map((c) => ({ value: c.id, label: `فصل ${c.name}` }));
+  const classOptions = classes.map((c) => ({ value: c.id, label: t("فصل {0}", c.name) }));
   const [date, setDate] = useState(todayIso());
   const [klass, setKlass] = useState(() => classes.find((c) => c.id === "butterflies")?.id ?? classes[0]?.id ?? "");
   const saved = state.attendance[date];
@@ -77,12 +81,12 @@ export function AttendanceScreen() {
   const exportCsv = () =>
     downloadCsv(
       `attendance-${date}.csv`,
-      ["اسم الطفل", "حالة الحضور", "وقت الوصول", "أحضره", "وقت الانصراف", "استلمه", "ملاحظات"],
+      [t("اسم الطفل"), t("حالة الحضور"), t("وقت الوصول"), t("أحضره"), t("وقت الانصراف"), t("استلمه"), t("ملاحظات")],
       kids.map((c) => {
         const r = rec(c);
         return [
           c.info.name,
-          r ? attendanceStatus[r.status].label : "لم يسجل",
+          r ? attendanceStatus[r.status].label : t("لم يسجل"),
           r?.arrival ?? "",
           r?.arrivedBy ?? "",
           r?.departure ?? "",
@@ -101,7 +105,7 @@ export function AttendanceScreen() {
         </div>
         <div className={l.group}>
           <Button variant="secondary" icon={<Export variant="Linear" color="currentColor" />} onClick={exportCsv}>
-            تصدير
+            {t("تصدير")}
           </Button>
           {editable && (
             <>
@@ -110,10 +114,10 @@ export function AttendanceScreen() {
                 icon={<TickSquare variant="Linear" color="currentColor" />}
                 onClick={allPresent}
               >
-                تسجيل الكل حاضر
+                {t("تسجيل الكل حاضر")}
               </Button>
               <Button icon={<TickCircle variant="Linear" color="currentColor" />} onClick={save} disabled={!dirty}>
-                {dirty ? "حفظ الحضور" : "تم الحفظ"}
+                {dirty ? t("حفظ الحضور") : t("تم الحفظ")}
               </Button>
             </>
           )}
@@ -122,56 +126,56 @@ export function AttendanceScreen() {
 
       <StatisticRow>
         <StatisticCard
-          title="حاضر"
+          title={t("حاضر")}
           value={ar(count("present") + count("late"))}
-          footer={`من ${ar(kids.length)} أطفال · فصل ${klassName}`}
+          footer={t("من {0} أطفال · فصل {1}", ar(kids.length), klassName)}
         />
-        <StatisticCard title="غائب" value={ar(count("absent"))} footer="بدون إذن" />
-        <StatisticCard title="غائب بإذن" value={ar(count("excused"))} footer="إذن مرض أو غياب" />
+        <StatisticCard title={t("غائب")} value={ar(count("absent"))} footer={t("بدون إذن")} />
+        <StatisticCard title={t("غائب بإذن")} value={ar(count("excused"))} footer={t("إذن مرض أو غياب")} />
         <StatisticCard
-          title="متأخر"
+          title={t("متأخر")}
           value={ar(count("late"))}
-          footer={`وصول بعد ${fmtTime(state.institution.lateAfter)}`}
+          footer={t("وصول بعد {0}", fmtTime(state.institution.lateAfter))}
         />
       </StatisticRow>
 
       <DataTable<Child>
         rows={kids}
         rowKey={(c) => c.id}
-        empty={`لا يوجد أطفال في فصل ${klassName} يوم ${fmtDate(date)}`}
+        empty={t("لا يوجد أطفال في فصل {0} يوم {1}", klassName, fmtDate(date))}
         columns={[
-          { key: "arrival", header: "وقت الوصول", width: 122, render: (c) => fmtTime(rec(c)?.arrival) },
-          { key: "name", header: "اسم الطفل", render: (c) => c.info.name },
+          { key: "arrival", header: t("وقت الوصول"), width: 122, render: (c) => fmtTime(rec(c)?.arrival) },
+          { key: "name", header: t("اسم الطفل"), render: (c) => c.info.name },
           {
             key: "note",
-            header: "أحضره / ملاحظات",
+            header: t("أحضره / ملاحظات"),
             render: (c) => rec(c)?.arrivedBy ?? rec(c)?.note ?? "—",
           },
-          { key: "departure", header: "وقت الانصراف", width: 122, render: (c) => fmtTime(rec(c)?.departure) },
-          { key: "pickup", header: "استلمه", render: (c) => rec(c)?.pickedUpBy ?? "—" },
+          { key: "departure", header: t("وقت الانصراف"), width: 122, render: (c) => fmtTime(rec(c)?.departure) },
+          { key: "pickup", header: t("استلمه"), render: (c) => rec(c)?.pickedUpBy ?? "—" },
           {
             key: "status",
-            header: "حالة الحضور",
+            header: t("حالة الحضور"),
             align: "center",
             render: (c) => {
               const r = rec(c);
               return r ? (
                 <Status tone={attendanceStatus[r.status].tone}>{attendanceStatus[r.status].label}</Status>
               ) : (
-                <Status tone="default">لم يسجل</Status>
+                <Status tone="default">{t("لم يسجل")}</Status>
               );
             },
           },
           {
             key: "actions",
-            header: "الاجراءات",
+            header: t("الاجراءات"),
             align: "center",
             render: (c) => (
               <Select
                 disabled={!editable}
                 options={statusOptions}
                 value={rec(c)?.status ?? ""}
-                placeholder="تسجيل"
+                placeholder={t("تسجيل")}
                 onChange={(v) => setStatus(c, v as AttendanceStatus)}
                 className={styles.rowSelect}
               />
