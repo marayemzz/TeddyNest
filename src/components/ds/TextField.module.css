@@ -1,0 +1,148 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* AR/labelSmall, Colors/body/700 */
+.label {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.0524px;
+  color: var(--grey-700);
+  white-space: nowrap;
+}
+
+/* ix:mandatory: Basic/Pop */
+.mandatory {
+  color: var(--basic-pop);
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* Field: 44px, grey-50, 1px stroke (grey-300 empty / grey-400 filled), radius 12, padding 0 12 */
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  height: 44px;
+  padding: 0 var(--space-md);
+  background: var(--grey-50);
+  border: 1px solid var(--grey-300);
+  border-radius: var(--radius-lg);
+  transition:
+    border-color 150ms var(--ease),
+    box-shadow 150ms var(--ease);
+  width: 100%;
+  text-align: start;
+}
+
+.field:has(input:not(:placeholder-shown)),
+.field:has(textarea:not(:placeholder-shown)),
+.field[data-filled="true"] {
+  border-color: var(--grey-400);
+}
+
+.field:hover {
+  border-color: var(--grey-500);
+}
+
+/* Status=Active: 2px Basic/Primary stroke (drawn as inset shadow to keep the size) */
+.field:focus-within,
+.field[data-active="true"] {
+  border-color: var(--basic-primary);
+  box-shadow: inset 0 0 0 1px var(--basic-primary);
+}
+
+.root[data-error] .field {
+  border-color: var(--basic-pop);
+  box-shadow: inset 0 0 0 1px var(--basic-pop);
+}
+
+.field[data-disabled] {
+  background: var(--grey-100);
+  cursor: not-allowed;
+}
+
+.input {
+  flex: 1 0 0;
+  min-width: 0;
+  height: 24px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  /* AR/bodyMedium, grey-950 */
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 1.5;
+  letter-spacing: -0.0524px;
+  color: var(--grey-950);
+}
+
+.input::placeholder {
+  color: var(--grey-500);
+}
+
+.icon {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  color: var(--grey-900);
+}
+
+.icon > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.areaField {
+  height: auto;
+  min-height: 133px;
+  align-items: stretch;
+  padding: var(--space-md);
+}
+
+.area {
+  height: auto;
+  min-height: 108px;
+  resize: vertical;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: 16px;
+  margin-top: -4px;
+}
+
+/* Helper text: caption 10 Medium grey-600, Pop on error */
+.helper {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--grey-600);
+}
+
+.counter {
+  font-size: 12px;
+  font-weight: 300;
+  line-height: 16px;
+  color: var(--grey-600);
+  margin-inline-start: auto;
+}
+
+.root[data-error] .helper,
+.root[data-error] .counter {
+  color: var(--basic-pop);
+}

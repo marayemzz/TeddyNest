@@ -1,0 +1,18 @@
+.card {
+  flex: 1 0 0;
+  min-width: 0;
+}
+
+.apply {
+  width: 120px;
+}
+
+.alerts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  max-height: 266px;
+  overflow-y: auto;
+  padding-inline-end: var(--space-sm);
+  scrollbar-color: var(--grey-300) transparent;
+}

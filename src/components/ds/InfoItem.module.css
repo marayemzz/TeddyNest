@@ -1,0 +1,29 @@
+.grid {
+  display: grid;
+  column-gap: var(--space-big);
+  row-gap: var(--space-lg);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.0524px;
+  color: var(--basic-black);
+}
+
+.value {
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 1.5;
+  letter-spacing: -0.0524px;
+  color: var(--grey-700);
+  overflow-wrap: anywhere;
+}

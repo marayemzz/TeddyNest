@@ -1,0 +1,11 @@
+.alert {
+  color: var(--basic-pop);
+  font-weight: 500;
+}
+
+.inline {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}

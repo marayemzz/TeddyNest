@@ -1,0 +1,35 @@
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.0524px;
+  white-space: nowrap;
+}
+
+.link {
+  color: var(--grey-600);
+}
+
+a.link:hover {
+  color: var(--basic-primary);
+}
+
+.current {
+  color: var(--basic-primary);
+}
+
+.sep {
+  color: var(--grey-600);
+  flex-shrink: 0;
+}

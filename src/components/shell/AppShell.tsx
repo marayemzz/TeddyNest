@@ -1,0 +1,72 @@
+"use client";
+
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+import { ButtonLink } from "@/components/ds/Button";
+import { EmptyState } from "@/components/ds/EmptyState";
+import { areaOf, roleLabel, useAccess } from "@/lib/access";
+import { useStore } from "@/lib/store";
+import { navFor } from "./nav";
+import { Sidebar } from "./Sidebar";
+import { Topbar } from "./Topbar";
+import styles from "./AppShell.module.css";
+
+const KEY = "teddynest:sidebar-expanded";
+
+/**
+ * Key layout (Figma 7002:226169): Primary background, padding 12, gap 12.
+ * Sidebar on the right (RTL start), the card on the left holds the Topbar and a scrolling body.
+ * The page never scrolls: only the body inside the card does (fixed-height body).
+ */
+export function AppShell({ children }: { children: ReactNode }) {
+  const [expanded, setExpanded] = useState(true);
+  const { hydrated, state } = useStore();
+  const { can, session } = useAccess();
+  const pathname = usePathname();
+  const router = useRouter();
+  const onSetup = pathname.startsWith("/setup");
+  const needsSetup = hydrated && !state.institution.setupDone && !onSetup;
+
+  // A new nursery starts in the setup wizard.
+  useEffect(() => {
+    if (needsSetup) router.replace("/setup");
+  }, [needsSetup, router]);
+
+  const area = areaOf(pathname);
+  const allowed = onSetup ? can("settings", "edit") : !area || can(area);
+  const first = navFor((a) => can(a))[0];
+  const home = first?.href ?? first?.children?.[0]?.href ?? "/";
+
+  useEffect(() => {
+    const saved = localStorage.getItem(KEY);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- restore the saved preference after mount
+    if (saved !== null) setExpanded(saved === "1");
+  }, []);
+
+  const toggle = () =>
+    setExpanded((v) => {
+      localStorage.setItem(KEY, v ? "0" : "1");
+      return !v;
+    });
+
+  return (
+    <div className={styles.root}>
+      <Sidebar expanded={expanded} />
+      <div className={styles.card}>
+        <Topbar expanded={expanded} onToggleMenu={toggle} />
+        <main className={styles.body} id="main">
+          {/* Pages read browser-saved data and today's date, so they render after mount. */}
+          {!hydrated || needsSetup ? null : allowed ? (
+            children
+          ) : (
+            <EmptyState
+              title="ليس لديك صلاحية لفتح هذه الصفحة"
+              description={`دورك الحالي: ${roleLabel(session.role)}. غيّر الدور من قائمة المستخدم أو اطلب الصلاحية من مدير الحضانة.`}
+              actions={<ButtonLink href={home}>الذهاب لصفحتي الرئيسية</ButtonLink>}
+            />
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}

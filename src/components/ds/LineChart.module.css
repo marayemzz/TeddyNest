@@ -1,0 +1,56 @@
+.chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  width: 100%;
+}
+
+.plot {
+  display: flex;
+  gap: var(--space-sm);
+  height: 180px;
+}
+
+.yAxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--grey-600);
+  line-height: 1;
+  min-width: 28px;
+}
+
+.svg {
+  flex: 1 0 0;
+  min-width: 0;
+  height: 100%;
+  overflow: visible;
+}
+
+.grid {
+  stroke: var(--grey-200);
+  stroke-width: 1;
+}
+
+.line {
+  fill: none;
+  stroke: var(--basic-primary);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.xAxis {
+  display: flex;
+  justify-content: space-between;
+  padding-inline-start: 36px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--grey-600);
+}
+
+.xAxis span {
+  transform: rotate(-30deg);
+  white-space: nowrap;
+}

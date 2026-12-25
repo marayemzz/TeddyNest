@@ -1,0 +1,318 @@
+"use client";
+
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { Breadcrumb } from "@/components/ds/Breadcrumb";
+import { Button, ButtonLink } from "@/components/ds/Button";
+import { DateField } from "@/components/ds/DateField";
+import { EmptyState } from "@/components/ds/EmptyState";
+import { PageBar } from "@/components/ds/PageBar";
+import { FieldRow, Section } from "@/components/ds/Section";
+import { Select } from "@/components/ds/Select";
+import { TextArea, TextField } from "@/components/ds/TextField";
+import { ToggleList } from "@/components/ds/Toggle";
+import { useStore } from "@/lib/store";
+import type { Child, Guardian, Person } from "@/lib/types";
+import { useLookups } from "@/lib/access";
+import { bloodOptions, genderOptions, relationOptions } from "../common/options";
+import formStyles from "../admissions/ApplicationForm.module.css";
+import { routes } from "@/lib/routes";
+
+/** Edit a child file. Same sections and fields as the New Application form. */
+export function ChildForm() {
+  const id = useSearchParams().get("id") ?? "";
+  const { state, hydrated } = useStore();
+  const child = state.children.find((c) => c.id === id);
+  if (!hydrated) return null;
+  if (!child) {
+    return (
+      <EmptyState title="الطفل غير موجود" actions={<ButtonLink href="/children">العودة لقائمة الأطفال</ButtonLink>} />
+    );
+  }
+  return <ChildFormInner key={child.id} child={child} />;
+}
+
+function ChildFormInner({ child }: { child: Child }) {
+  const router = useRouter();
+  const { dispatch } = useStore();
+  const { roomOptions: classOptions, branchOptions } = useLookups();
+  const [c, setC] = useState<Child>(() => structuredClone(child));
+  const [error, setError] = useState<string>();
+
+  const info = (patch: Partial<Child["info"]>) => setC((x) => ({ ...x, info: { ...x.info, ...patch } }));
+  const health = (patch: Partial<Child["health"]>) => setC((x) => ({ ...x, health: { ...x.health, ...patch } }));
+  const guardian = (i: number, patch: Partial<Guardian>) =>
+    setC((x) => ({ ...x, guardians: x.guardians.map((g, j) => (j === i ? { ...g, ...patch } : g)) }));
+  const pickup = (i: number, patch: Partial<Person>) =>
+    setC((x) => ({ ...x, pickups: x.pickups.map((p, j) => (j === i ? { ...p, ...patch } : p)) }));
+
+  const save = () => {
+    if (!c.info.name.trim()) {
+      setError("هذا الحقل مطلوب");
+      return;
+    }
+    dispatch({ type: "updateChild", child: c });
+    router.push(routes.child(c.id));
+  };
+
+  return (
+    <form
+      className={formStyles.form}
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        save();
+      }}
+    >
+      <PageBar
+        backHref={routes.child(c.id)}
+        start={
+          <Breadcrumb
+            items={[
+              { label: "الأطفال", href: "/children" },
+              { label: child.info.name, href: routes.child(c.id) },
+              { label: "تعديل الملف" },
+            ]}
+          />
+        }
+        actions={
+          <>
+            <Button variant="tertiary" onClick={() => router.back()}>
+              الغاء
+            </Button>
+            <Button type="submit">حفظ</Button>
+          </>
+        }
+      />
+
+      <Section title="بيانات الطفل">
+        <FieldRow>
+          <TextField
+            label="اسم الطفل"
+            required
+            showCounter
+            value={c.info.name}
+            error={error}
+            onChange={(e) => info({ name: e.target.value })}
+          />
+          <TextField
+            label="الاسم باللاتيني"
+            showCounter
+            dir="ltr"
+            value={c.info.nameEn}
+            onChange={(e) => info({ nameEn: e.target.value })}
+          />
+          <DateField label="تاريخ الميلاد" required value={c.info.birthDate} onChange={(v) => info({ birthDate: v })} />
+        </FieldRow>
+        <FieldRow>
+          <Select
+            label="النوع"
+            required
+            options={genderOptions}
+            value={c.info.gender}
+            onChange={(v) => info({ gender: v as "female" | "male" })}
+          />
+          <Select
+            label="الفصل"
+            required
+            options={classOptions}
+            value={c.info.classId}
+            onChange={(v) => info({ classId: v })}
+          />
+          <Select
+            label="الفرع"
+            required
+            options={branchOptions}
+            value={c.branch}
+            onChange={(v) => setC((x) => ({ ...x, branch: v }))}
+          />
+        </FieldRow>
+      </Section>
+
+      <Section title="أولياء الأمور وأرقام الطوارئ" subheading="ولي الأمر الأساسي يستقبل الإشعارات والفواتير">
+        {c.guardians.map((g, i) => (
+          <div key={i} className={formStyles.group}>
+            <FieldRow>
+              <TextField
+                label="الاسم"
+                required
+                showCounter
+                value={g.name}
+                onChange={(e) => guardian(i, { name: e.target.value })}
+              />
+              <Select
+                label="صلة القرابة"
+                options={relationOptions}
+                value={g.relation}
+                onChange={(v) => guardian(i, { relation: v })}
+              />
+              <TextField
+                label="رقم الهاتف"
+                required
+                showCounter
+                maxLength={11}
+                dir="ltr"
+                value={g.phone}
+                onChange={(e) => guardian(i, { phone: e.target.value })}
+              />
+            </FieldRow>
+            <FieldRow>
+              <TextField
+                label="الرقم القومي"
+                dir="ltr"
+                maxLength={14}
+                showCounter
+                value={g.nationalId}
+                onChange={(e) => guardian(i, { nationalId: e.target.value.replace(/\D/g, "") })}
+              />
+              <TextField
+                label="البريد الإلكتروني"
+                dir="ltr"
+                value={g.email}
+                onChange={(e) => guardian(i, { email: e.target.value })}
+              />
+            </FieldRow>
+            <div className={formStyles.inlineActions}>
+              <ToggleList
+                label="ولي الأمر الأساسي"
+                checked={!!g.primary}
+                onChange={(on) =>
+                  on && setC((x) => ({ ...x, guardians: x.guardians.map((y, j) => ({ ...y, primary: j === i })) }))
+                }
+              />
+              <ToggleList
+                label="ممنوع من الاستلام"
+                description="بحكم محكمة أو ترتيب حضانة"
+                checked={!!g.noPickup}
+                onChange={(on) => guardian(i, { noPickup: on })}
+              />
+              {c.guardians.length > 1 && !g.primary && (
+                <Button
+                  variant="tertiary"
+                  onClick={() => setC((x) => ({ ...x, guardians: x.guardians.filter((_, j) => j !== i) }))}
+                >
+                  حذف ولي الأمر
+                </Button>
+              )}
+            </div>
+          </div>
+        ))}
+        <div className={formStyles.inlineActions}>
+          <Button
+            variant="tertiary"
+            onClick={() =>
+              setC((x) => ({
+                ...x,
+                guardians: [
+                  ...x.guardians,
+                  { name: "", relation: "الأم", phone: "", nationalId: "", email: "", address: "" },
+                ],
+              }))
+            }
+          >
+            + إضافة ولي أمر
+          </Button>
+        </div>
+        <FieldRow>
+          <TextField
+            label="رقم طوارئ إضافي"
+            showCounter
+            maxLength={11}
+            dir="ltr"
+            value={c.emergencyPhone}
+            onChange={(e) => setC((x) => ({ ...x, emergencyPhone: e.target.value }))}
+          />
+        </FieldRow>
+        <TextArea
+          label="ملاحظات الحضانة والولاية"
+          showCounter
+          placeholder="مثال: الأم صاحبة الحضانة، الأب يرى الطفل يوم الخميس فقط"
+          value={c.custodyNotes}
+          onChange={(e) => setC((x) => ({ ...x, custodyNotes: e.target.value }))}
+        />
+      </Section>
+
+      <Section title="الصحة والحساسية">
+        <FieldRow>
+          <Select
+            label="فصيلة الدم"
+            options={bloodOptions}
+            value={c.health.bloodType}
+            onChange={(v) => health({ bloodType: v })}
+          />
+          <TextField
+            label="الحساسية"
+            showCounter
+            placeholder="لا يوجد"
+            value={c.health.allergies}
+            onChange={(e) => health({ allergies: e.target.value })}
+          />
+          <TextField
+            label="الأدوية المنتظمة"
+            showCounter
+            placeholder="لا يوجد"
+            value={c.health.medications}
+            onChange={(e) => health({ medications: e.target.value })}
+          />
+        </FieldRow>
+        <TextArea
+          label="ملاحظات صحية"
+          showCounter
+          value={c.health.notes}
+          onChange={(e) => health({ notes: e.target.value })}
+        />
+      </Section>
+
+      <Section title="الأشخاص المصرح لهم بالاستلام">
+        {c.pickups.map((p, i) => (
+          <FieldRow key={i} columns={4}>
+            <TextField
+              label="اسم الشخص"
+              required
+              showCounter
+              value={p.name}
+              onChange={(e) => pickup(i, { name: e.target.value })}
+            />
+            <Select
+              label="صلة القرابة"
+              required
+              options={relationOptions}
+              value={p.relation}
+              onChange={(v) => pickup(i, { relation: v })}
+            />
+            <TextField
+              label="رقم الهاتف"
+              required
+              showCounter
+              maxLength={11}
+              dir="ltr"
+              value={p.phone}
+              onChange={(e) => pickup(i, { phone: e.target.value })}
+            />
+            <TextField
+              label="الرقم القومي"
+              dir="ltr"
+              maxLength={14}
+              helper="للتحقق من الهوية عند الاستلام"
+              value={p.nationalId ?? ""}
+              onChange={(e) => pickup(i, { nationalId: e.target.value.replace(/\D/g, "") })}
+            />
+          </FieldRow>
+        ))}
+        <div className={formStyles.inlineActions}>
+          <Button
+            variant="tertiary"
+            onClick={() => setC((x) => ({ ...x, pickups: [...x.pickups, { name: "", relation: "الأم", phone: "" }] }))}
+          >
+            + إضافة شخص آخر
+          </Button>
+          {c.pickups.length > 1 && (
+            <Button variant="tertiary" onClick={() => setC((x) => ({ ...x, pickups: x.pickups.slice(0, -1) }))}>
+              حذف آخر شخص
+            </Button>
+          )}
+        </div>
+      </Section>
+    </form>
+  );
+}

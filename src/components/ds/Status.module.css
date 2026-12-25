@@ -1,0 +1,37 @@
+/* 30px high, padding 4/12, radius 6, AR/labelSmall grey-900 */
+.status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.0524px;
+  color: var(--grey-900);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.success {
+  background: var(--chip-success);
+}
+.danger {
+  background: var(--chip-danger);
+}
+.warning {
+  background: var(--chip-warning);
+}
+.cancelled {
+  background: var(--chip-cancelled);
+}
+.pending {
+  background: var(--chip-pending);
+}
+.info {
+  background: var(--chip-info);
+}
+.default {
+  background: var(--chip-default);
+}

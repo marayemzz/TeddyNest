@@ -1,0 +1,27 @@
+.actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  color: var(--basic-primary);
+}
+
+.btn svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Row action icons change on hover in Figma (Tertiary Hovered = 5% black) */
+.btn:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--basic-accent);
+}

@@ -1,0 +1,140 @@
+@import "../styles/tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-ar);
+  color: var(--basic-body);
+  background: var(--basic-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/*
+ * Text styles from Figma (AR/*). Letter spacing -0.0524px on every style.
+ */
+.t-h1 {
+  font-size: 48px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.0524px;
+}
+.t-h2 {
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.0524px;
+}
+.t-h3 {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.0524px;
+}
+.t-body-large {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.0524px;
+}
+.t-body-medium {
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 1.5;
+  letter-spacing: -0.0524px;
+}
+.t-body-small {
+  font-size: 12px;
+  font-weight: 300;
+  line-height: 1.5;
+  letter-spacing: -0.0524px;
+}
+.t-caption {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.0524px;
+}
+.t-label-small {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.0524px;
+}
+.t-label-medium {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.0524px;
+}
+.t-label-large {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.0524px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 2px solid var(--basic-accent);
+  outline-offset: 2px;
+}
+
+/* Printed forms: print only the page body (e.g. "طباعة الملف" on the child profile). */
+@media print {
+  body {
+    background: var(--basic-white);
+    overflow: visible;
+  }
+  aside,
+  header,
+  [data-print="hide"] {
+    display: none !important;
+  }
+  body > div,
+  main {
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: var(--basic-white) !important;
+  }
+}

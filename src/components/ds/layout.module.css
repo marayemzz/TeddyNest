@@ -1,0 +1,83 @@
+/* Shared page layout pieces, measured from the Figma frames. */
+
+/* Toolbar (list pages): actions at the end, filters/search at the start, gap 16 */
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.group {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.filters {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.w150 {
+  width: 150px;
+}
+
+.w328 {
+  width: 328px;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.col {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  flex-shrink: 0;
+}
+
+.metaText {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--basic-primary);
+}
+
+.metaLink {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--basic-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-inline-start: var(--space-sm);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.docRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+}
