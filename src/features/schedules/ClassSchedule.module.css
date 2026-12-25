@@ -1,0 +1,11 @@
+/* Weekly grid cell: the activity name opens its editor */
+.cell {
+  text-align: start;
+  color: var(--basic-primary);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.cell:hover {
+  color: var(--basic-accent);
+}

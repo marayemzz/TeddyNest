@@ -68,6 +68,7 @@ export type Area =
   | "billing"
   | "messages"
   | "reports"
+  | "schedules"
   | "staff"
   | "settings";
 export type Permission = "view" | "add" | "edit" | "approve";
@@ -127,6 +128,10 @@ export type DocumentItem = { key: string; label: string; file?: string };
 
 export type HistoryEntry = { at: string; text: string };
 
+/** Where an application came from: the public website form, or a school clerk who entered it. */
+export type ApplicationSource = "website" | "clerk";
+export type RejectionReason = "full" | "age" | "documents" | "no_visit" | "other";
+
 export type Application = {
   id: string;
   number: string;
@@ -140,6 +145,10 @@ export type Application = {
   documents: DocumentItem[];
   history: HistoryEntry[];
   childId?: string;
+  source?: ApplicationSource;
+  /** Staff member who entered it, when the source is a clerk. */
+  createdBy?: string;
+  rejection?: { reason: RejectionReason; note: string };
   /** A seat offered to a family on the waiting list. */
   offer?: SeatOffer;
 };
@@ -353,6 +362,19 @@ export type Message = {
 };
 
 /* ---------- Staff scheduling ---------- */
+
+/** One block of a class's weekly timetable. weekday: 0 = Sunday … 6 = Saturday. */
+export type ActivityKind = "arrival" | "meal" | "learning" | "outdoor" | "art" | "nap" | "story" | "departure";
+export type ScheduleSlot = {
+  id: string;
+  roomId: string;
+  weekday: number;
+  start: string;
+  end: string;
+  activity: string;
+  kind: ActivityKind;
+  notes?: string;
+};
 
 /** A weekly shift. weekday: 0 = Sunday … 6 = Saturday. */
 export type Shift = { id: string; staffId: string; weekday: number; start: string; end: string; roomId: string };

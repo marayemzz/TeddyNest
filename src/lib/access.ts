@@ -170,6 +170,12 @@ export const areas: { key: Area; label: string }[] = [
     },
   },
   {
+    key: "schedules",
+    get label() {
+      return t("جداول الفصول");
+    },
+  },
+  {
     key: "staff",
     get label() {
       return t("الموظفين");
@@ -225,6 +231,7 @@ export function areaOf(pathname: string): Area | undefined {
   if (p.startsWith("/billing")) return "billing";
   if (p.startsWith("/messages")) return "messages";
   if (p.startsWith("/reports")) return "reports";
+  if (p.startsWith("/activities")) return "schedules";
   if (p.startsWith("/staff")) return "staff";
   if (p.startsWith("/settings")) return "settings";
   return undefined;

@@ -2,7 +2,8 @@
 
 import { t } from "@/lib/i18n";
 
-import { Add, SearchNormal1, Send2, Trash } from "iconsax-react";
+import { Add, Call, Clock, MagicStar, SearchNormal1, Send2, Trash } from "iconsax-react";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ds/Button";
 import { ConfirmDialog, FormDialog } from "@/components/ds/ConfirmDialog";
@@ -18,7 +19,8 @@ import l from "@/components/ds/layout.module.css";
 import { useAccess, useLookups } from "@/lib/access";
 import { audienceFamilies, audienceLabel, reachesChild, threadOf, unreadFor } from "@/lib/comms";
 import { ar, fmtDate, fmtDateTime, fmtTime } from "@/lib/format";
-import { newId, nowIso, todayIso, useStore } from "@/lib/store";
+import { newId, nextNumber, nowIso, todayIso, useStore } from "@/lib/store";
+import { suggestFor } from "@/lib/suggest";
 import type { Announcement, AnnouncementAudience, Message } from "@/lib/types";
 import styles from "./Messages.module.css";
 
@@ -48,8 +50,10 @@ export function Conversations() {
   }, [state.messages, visibleChildren, reader]);
 
   const shown = threads.filter((t) => !query.trim() || t.child.info.name.includes(query.trim()));
-  const [picked, setPicked] = useState<string | undefined>();
-  const selectedId = picked ?? threads[0]?.child.id;
+  const wanted = useSearchParams().get("child") ?? undefined;
+  const [picked, setPicked] = useState<string | undefined>(wanted);
+  const [done, setDone] = useState<string[]>([]);
+  const selectedId = threads.some((th) => th.child.id === picked) ? picked : threads[0]?.child.id;
   const selected = threads.find((t) => t.child.id === selectedId)?.child;
   const msgs = selected ? threadOf(state.messages, selected.id) : [];
   const unreadHere = selected ? unreadFor(state.messages, [selected.id], reader) : 0;
@@ -83,6 +87,49 @@ export function Conversations() {
   };
 
   const guardian = selected && (selected.guardians.find((g) => g.primary) ?? selected.guardians[0]);
+  const lastMsg = msgs[msgs.length - 1];
+  const firstName = selected?.info.name.split(" ")[0] ?? "";
+  const suggestion =
+    !isParent && can("messages", "add") && lastMsg?.from === "parent" ? suggestFor(lastMsg.text, firstName) : null;
+  const doneKey = (k: string) => `${lastMsg?.id}:${k}`;
+
+  const createRequest = (type: "sick" | "absence" | "early_pickup") => {
+    if (!selected || !lastMsg) return;
+    const number = nextNumber(
+      "REQ",
+      state.requests.map((r) => r.number),
+    );
+    const id = `req-${number.slice(4)}`;
+    dispatch({
+      type: "addRequest",
+      request: {
+        id,
+        number,
+        type,
+        childId: selected.id,
+        from: todayIso(),
+        time: type === "early_pickup" ? "13:00" : undefined,
+        reason: lastMsg.text,
+        status: "review",
+        createdAt: nowIso(),
+      },
+    });
+    // Staff created it from the parent's own message, so it is approved straight away.
+    if (type !== "early_pickup") dispatch({ type: "setRequestStatus", id, status: "approved" });
+    setDone((d) => [...d, doneKey("request")]);
+  };
+
+  const markLate = () => {
+    if (!selected || !lastMsg) return;
+    const cur = state.attendance[todayIso()]?.[selected.id];
+    dispatch({
+      type: "setAttendance",
+      date: todayIso(),
+      childId: selected.id,
+      record: { ...cur, status: "late", note: t("تأخير متوقع (رسالة ولي الأمر): {0}", lastMsg.text) },
+    });
+    setDone((d) => [...d, doneKey("late")]);
+  };
   const totalUnread = threads.reduce((n, t) => n + t.unread, 0);
 
   return (
@@ -139,7 +186,62 @@ export function Conversations() {
                 ? t("المعلمة: {0}", teacherOf(selected.info.classId))
                 : `${guardian?.name ?? "—"} (${guardian?.relation ?? ""}) · ${ar(guardian?.phone ?? "")}`
             }
+            actions={
+              !isParent && guardian?.phone ? (
+                <Button
+                  variant="secondary"
+                  size="medium"
+                  icon={<Call variant="Linear" color="currentColor" />}
+                  onClick={() => window.open(`tel:${guardian.phone}`, "_self")}
+                >
+                  {t("اتصال بولي الأمر")}
+                </Button>
+              ) : undefined
+            }
           >
+            {suggestion && (
+              <div className={styles.suggest}>
+                <p className={styles.suggestTitle}>
+                  <MagicStar variant="Linear" color="currentColor" size={18} />
+                  {t("اقتراحات ذكية")}
+                  <span className={styles.suggestSummary}>{suggestion.summary}</span>
+                </p>
+                <div className={styles.suggestActions}>
+                  {suggestion.request && (
+                    <Button
+                      variant="confirm"
+                      size="medium"
+                      disabled={done.includes(doneKey("request"))}
+                      onClick={() => createRequest(suggestion.request!.type as "sick" | "absence" | "early_pickup")}
+                    >
+                      {done.includes(doneKey("request")) ? t("تم إنشاء الطلب") : suggestion.request.label}
+                    </Button>
+                  )}
+                  {suggestion.markLate && (
+                    <Button
+                      variant="confirm"
+                      size="medium"
+                      icon={<Clock variant="Linear" color="currentColor" />}
+                      disabled={done.includes(doneKey("late"))}
+                      onClick={markLate}
+                    >
+                      {done.includes(doneKey("late")) ? t("تم تسجيل التأخير") : t("تسجيل تأخير اليوم")}
+                    </Button>
+                  )}
+                  {suggestion.replies.map((r) => (
+                    <Button
+                      key={r}
+                      variant="secondary"
+                      size="medium"
+                      className={styles.reply}
+                      onClick={() => setDraft(r)}
+                    >
+                      {r}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
             <ConversationPane
               composer={
                 can("messages", "add") ? (
@@ -168,7 +270,44 @@ export function Conversations() {
               }
             >
               {msgs.length === 0 ? (
-                <p className={styles.hint}>{t("لا توجد رسائل بعد. ابدأ المحادثة من هنا.")}</p>
+                <div className={styles.hint}>
+                  <p>
+                    {isParent
+                      ? t("لا توجد رسائل بعد. ابدأ المحادثة من هنا.")
+                      : t("لا توجد محادثة سابقة مع {0}. ابدأ برسالة أو اتصل مباشرة.", guardian?.name ?? "")}
+                  </p>
+                  {!isParent && can("messages", "add") && (
+                    <div className={styles.suggestActions}>
+                      <Button
+                        variant="secondary"
+                        size="medium"
+                        className={styles.reply}
+                        onClick={() =>
+                          setDraft(
+                            t(
+                              "أهلًا {0}، معاك {1} من حضانة تيدي نست بخصوص {2}. هل الوقت مناسب للتواصل؟",
+                              guardian?.name.split(" ")[0] ?? "",
+                              displayName,
+                              firstName,
+                            ),
+                          )
+                        }
+                      >
+                        {t("رسالة تعارف")}
+                      </Button>
+                      {guardian?.phone && (
+                        <Button
+                          variant="secondary"
+                          size="medium"
+                          icon={<Call variant="Linear" color="currentColor" />}
+                          onClick={() => window.open(`tel:${guardian.phone}`, "_self")}
+                        >
+                          {t("اتصال {0}", ar(guardian.phone))}
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                </div>
               ) : (
                 msgs.map((m) => (
                   <MessageBubble key={m.id} mine={m.from === reader} author={m.author} time={fmtDateTime(m.at)}>
@@ -303,6 +442,7 @@ export function Announcements() {
         title={t("حذف الإعلان")}
         message={t("هل تريد حذف إعلان «{0}»؟ لن يظهر لأولياء الأمور بعد ذلك.", removing?.title ?? "")}
         confirmLabel={t("حذف")}
+        tone="danger"
         onConfirm={() => {
           if (removing) dispatch({ type: "removeAnnouncement", id: removing.id });
           setRemoving(null);

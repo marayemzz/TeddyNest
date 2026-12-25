@@ -53,6 +53,7 @@ export function PaymentDialog({ invoice, onClose }: { invoice: Invoice | null; o
       open={!!invoice}
       title={invoice ? t("تحصيل الفاتورة {0}", invoice.number) : ""}
       confirmLabel={t("تسجيل الدفع وإصدار إيصال")}
+      tone="success"
       onClose={onClose}
       onConfirm={save}
     >

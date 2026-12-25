@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { ButtonLink } from "@/components/ds/Button";
 import { EmptyState } from "@/components/ds/EmptyState";
+import { Loader } from "@/components/ds/Loader";
 import { areaOf, roleLabel, useAccess } from "@/lib/access";
 import { useStore } from "@/lib/store";
 import { navFor } from "./nav";
@@ -78,7 +79,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Topbar expanded={expanded || drawerOpen} onToggleMenu={toggle} />
         <main className={styles.body} id="main">
           {/* Pages read browser-saved data and today's date, so they render after mount. */}
-          {!hydrated || needsSetup ? null : allowed ? (
+          {!hydrated ? (
+            <Loader />
+          ) : needsSetup ? null : allowed ? (
             children
           ) : (
             <EmptyState

@@ -1,3 +1,36 @@
+.frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.pagerText {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--grey-600);
+}
+
+.pagerButtons {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.pageBtn {
+  min-width: 40px;
+  padding-inline: var(--space-sm);
+}
+
 /* Wide tables scroll sideways inside their rounded frame (phones, long English labels). */
 .wrap {
   width: 100%;
@@ -64,4 +97,10 @@
   .td {
     padding-inline: var(--space-md);
   }
+}
+
+.td[data-wrap] {
+  white-space: normal;
+  line-height: 1.4;
+  padding-block: var(--space-sm);
 }

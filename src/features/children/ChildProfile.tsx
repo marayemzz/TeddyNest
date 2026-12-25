@@ -2,6 +2,8 @@
 
 import { t } from "@/lib/i18n";
 
+import { ArrowSwapHorizontal, Clock, Edit2, Printer, Repeat } from "iconsax-react";
+
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { FormDialog } from "@/components/ds/ConfirmDialog";
@@ -105,22 +107,40 @@ export function ChildProfile() {
         actions={
           <>
             {can("requests", "add") && (
-              <ButtonLink variant="tertiary" href={`/requests/new?type=early_pickup&child=${child.id}`}>
+              <ButtonLink
+                variant="tertiary"
+                icon={<Clock variant="Linear" color="currentColor" />}
+                href={`/requests/new?type=early_pickup&child=${child.id}`}
+              >
                 {t("تسجيل استلام مبكر")}
               </ButtonLink>
             )}
-            <Button variant="secondary" onClick={() => window.print()}>
+            <Button
+              variant="secondary"
+              icon={<Printer variant="Linear" color="currentColor" />}
+              onClick={() => window.print()}
+            >
               {t("طباعة الملف")}
             </Button>
             {can("children", "edit") && (
               <>
-                <Button variant="secondary" onClick={() => setDialog("transfer")}>
+                <Button
+                  variant="secondary"
+                  icon={<ArrowSwapHorizontal variant="Linear" color="currentColor" />}
+                  onClick={() => setDialog("transfer")}
+                >
                   {t("نقل لفصل آخر")}
                 </Button>
-                <Button variant="secondary" onClick={() => setDialog("status")}>
+                <Button
+                  variant="secondary"
+                  icon={<Repeat variant="Linear" color="currentColor" />}
+                  onClick={() => setDialog("status")}
+                >
                   {t("تغيير الحالة")}
                 </Button>
-                <ButtonLink href={routes.editChild(child.id)}>{t("تعديل الملف")}</ButtonLink>
+                <ButtonLink href={routes.editChild(child.id)} icon={<Edit2 variant="Linear" color="currentColor" />}>
+                  {t("تعديل الملف")}
+                </ButtonLink>
               </>
             )}
           </>

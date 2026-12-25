@@ -2,7 +2,7 @@
 
 import { t } from "@/lib/i18n";
 
-import { Moneys, Printer } from "iconsax-react";
+import { CloseCircle, MoneyAdd, Moneys, Printer } from "iconsax-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -74,12 +74,20 @@ export function InvoiceView() {
         actions={
           <>
             {canEdit && invoicePaid(inv) === 0 && (
-              <Button variant="tertiary" onClick={() => setConfirm("cancel")}>
+              <Button
+                variant="tertiary"
+                icon={<CloseCircle variant="Linear" color="currentColor" />}
+                onClick={() => setConfirm("cancel")}
+              >
                 {t("إلغاء الفاتورة")}
               </Button>
             )}
             {canEdit && invoiceStatus(inv, today) === "overdue" && !hasLateFee && state.billing.lateFee > 0 && (
-              <Button variant="secondary" onClick={() => setConfirm("late")}>
+              <Button
+                variant="secondary"
+                icon={<MoneyAdd variant="Linear" color="currentColor" />}
+                onClick={() => setConfirm("late")}
+              >
                 {t("إضافة غرامة تأخير")}
               </Button>
             )}
@@ -169,6 +177,7 @@ export function InvoiceView() {
             : t("سيتم إضافة {0} للفاتورة.", egp(state.billing.lateFee))
         }
         confirmLabel={confirm === "cancel" ? t("إلغاء الفاتورة") : t("إضافة الغرامة")}
+        tone={confirm === "cancel" ? "danger" : "confirm"}
         cancelLabel={t("رجوع")}
         onClose={() => setConfirm(null)}
         onConfirm={() => {

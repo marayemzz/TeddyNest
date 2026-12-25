@@ -17,6 +17,7 @@ import { todayIso, useStore } from "@/lib/store";
 import type { AttendanceRecord, AttendanceStatus, Child } from "@/lib/types";
 import { downloadCsv } from "../common/csv";
 import styles from "./Attendance.module.css";
+import { PermissionDialog } from "./PermissionDialog";
 
 const statusOptions = (Object.keys(attendanceStatus) as AttendanceStatus[]).map((k) => ({
   value: k,
@@ -37,6 +38,7 @@ export function AttendanceScreen() {
   const saved = state.attendance[date];
   const [draft, setDraft] = useState<Record<string, AttendanceRecord>>({});
   const [dirty, setDirty] = useState(false);
+  const [permissionFor, setPermissionFor] = useState<Child | null>(null);
 
   // Load the saved day when the date changes or the store finishes loading.
   useEffect(() => {
@@ -53,6 +55,11 @@ export function AttendanceScreen() {
   const rec = (c: Child): AttendanceRecord | undefined => draft[c.id];
 
   const setStatus = (c: Child, status: AttendanceStatus) => {
+    // Absent with permission needs the permission itself: open its dialog first.
+    if (status === "excused" && !draft[c.id]?.requestId) {
+      setPermissionFor(c);
+      return;
+    }
     setDraft((d) => {
       const prev = d[c.id];
       const arrival = status === "present" || status === "late" ? (prev?.arrival ?? nowHHMM()) : undefined;
@@ -101,7 +108,7 @@ export function AttendanceScreen() {
       <div className={l.toolbar}>
         <div className={l.filters}>
           <Select options={classOptions} value={klass} onChange={setKlass} className={styles.classField} />
-          <DateField value={date} onChange={setDate} className={l.w150} />
+          <DateField value={date} onChange={setDate} className={l.w200} />
         </div>
         <div className={l.group}>
           <Button variant="secondary" icon={<Export variant="Linear" color="currentColor" />} onClick={exportCsv}>
@@ -182,6 +189,27 @@ export function AttendanceScreen() {
             ),
           },
         ]}
+      />
+
+      <PermissionDialog
+        key={permissionFor?.id ?? "none"}
+        child={permissionFor}
+        date={date}
+        onClose={() => setPermissionFor(null)}
+        onSaved={(req) => {
+          const c = permissionFor;
+          setPermissionFor(null);
+          if (!c) return;
+          setDraft((d) => ({
+            ...d,
+            [c.id]: {
+              status: "excused",
+              note: t("{0}: {1}", req.type === "sick" ? t("إذن مرض") : t("إذن غياب"), req.reason),
+              requestId: req.id,
+            },
+          }));
+          setDirty(true);
+        }}
       />
     </>
   );

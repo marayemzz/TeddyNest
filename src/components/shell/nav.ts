@@ -251,8 +251,22 @@ export const nav: NavItem[] = [
       return t("الأنشطة والجداول");
     },
     icon: Calendar,
-    href: "/activities",
-    area: "dashboard",
+    children: [
+      {
+        get label() {
+          return t("الجدول اليومي للفصل");
+        },
+        href: "/activities",
+        area: "schedules",
+      },
+      {
+        get label() {
+          return t("الجدول الأسبوعي");
+        },
+        href: "/activities/weekly",
+        area: "schedules",
+      },
+    ],
   },
   {
     key: "settings",
@@ -301,7 +315,7 @@ export const nav: NavItem[] = [
 ];
 
 /** Exact match for pages that have sibling pages under them (e.g. /settings and /settings/rooms). */
-const exact = new Set(["/", "/settings", "/billing", "/messages", "/staff"]);
+const exact = new Set(["/", "/settings", "/billing", "/messages", "/staff", "/activities"]);
 
 export function isActive(pathname: string, href: string) {
   let p = pathname.replace(/\/$/, "") || "/";
@@ -314,12 +328,7 @@ export function isActive(pathname: string, href: string) {
 
 /** Nav items the current role may open. Parents get the portal home and no staff-only pages. */
 export function navFor(can: (a: Area) => boolean, role?: RoleKey): NavItem[] {
-  const items =
-    role === "parent"
-      ? nav
-          .filter((i) => i.key !== "activities")
-          .map((i) => (i.key === "dashboard" ? { ...i, label: t("الرئيسية") } : i))
-      : nav;
+  const items = role === "parent" ? nav.map((i) => (i.key === "dashboard" ? { ...i, label: t("الرئيسية") } : i)) : nav;
   return items
     .map((item) => (item.children ? { ...item, children: item.children.filter((c) => can(c.area)) } : item))
     .filter((item) => (item.children ? item.children.length > 0 : !item.area || can(item.area)));

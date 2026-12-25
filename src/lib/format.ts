@@ -1,5 +1,12 @@
 import { isEn, t } from "@/lib/i18n";
-import type { ApplicationStatus, AttendanceStatus, RequestStatus, RequestType } from "./types";
+import type {
+  ApplicationSource,
+  ApplicationStatus,
+  RejectionReason,
+  AttendanceStatus,
+  RequestStatus,
+  RequestType,
+} from "./types";
 import type { StatusTone } from "@/components/ds/Status";
 
 const arNum = new Intl.NumberFormat("ar-EG", { useGrouping: false });
@@ -15,6 +22,16 @@ export function fmtDate(iso: string | undefined): string {
   if (!iso) return "—";
   const [y, m, d] = iso.slice(0, 10).split("-");
   return ar(`${d}/${m}/${y}`);
+}
+
+const dayKeys = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+
+/** Weekday and date, e.g. "الجمعة ٢٥/١٢/٢٠٢٦" or "Fri 25/12/2026". */
+export function fmtDayDate(iso: string | undefined): string {
+  if (!iso) return "—";
+  const day = new Date(`${iso.slice(0, 10)}T12:00:00`).getDay();
+  const name = t(dayKeys[day]);
+  return `${isEn() ? name.slice(0, 3) : name} ${fmtDate(iso)}`;
 }
 
 /** 07:45 -> ٧:٤٥ ص */
@@ -177,3 +194,14 @@ const monthKeys = [
 /** Month names in the current language (read at render time). */
 export const monthName = (index: number) => t(monthKeys[index]);
 export const monthNames = () => monthKeys.map((m) => t(m));
+
+export const applicationSourceLabel = (s: ApplicationSource | undefined) =>
+  s === "clerk" ? t("موظف القبول") : t("موقع الحضانة");
+
+export const rejectionReasons: Record<RejectionReason, () => string> = {
+  full: () => t("الفصل مكتمل العدد"),
+  age: () => t("سن الطفل غير مناسب للفصل"),
+  documents: () => t("المستندات غير مكتملة"),
+  no_visit: () => t("لم يحضر ولي الأمر الزيارة"),
+  other: () => t("سبب آخر"),
+};

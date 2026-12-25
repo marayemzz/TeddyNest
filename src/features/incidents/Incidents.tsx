@@ -202,7 +202,9 @@ export function IncidentForm() {
             <Button variant="tertiary" onClick={() => router.back()}>
               {t("الغاء")}
             </Button>
-            <Button type="submit">{t("حفظ البلاغ")}</Button>
+            <Button type="submit" icon={<TickCircle variant="Linear" color="currentColor" />}>
+              {t("حفظ البلاغ")}
+            </Button>
           </>
         }
       />

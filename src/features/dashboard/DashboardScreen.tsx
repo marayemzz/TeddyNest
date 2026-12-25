@@ -2,7 +2,7 @@
 
 import { t } from "@/lib/i18n";
 
-import { ArrowDown2, ArrowLeft2 } from "iconsax-react";
+import { ArrowDown2, ArrowLeft2, Refresh2, TickCircle } from "iconsax-react";
 import { useMemo, useState } from "react";
 import { AlertItem } from "@/components/ds/AlertItem";
 import { Breadcrumb } from "@/components/ds/Breadcrumb";
@@ -34,6 +34,7 @@ export function DashboardScreen() {
   const [branch, setBranch] = useState("all");
   const [year, setYear] = useState("2026");
   const [applied, setApplied] = useState({ date, klass, branch });
+  const [period, setPeriod] = useState<"monthly" | "weekly">("monthly");
   const [updatedAt, setUpdatedAt] = useState(() => new Date().toTimeString().slice(0, 5));
 
   const stats = useMemo(() => {
@@ -60,6 +61,33 @@ export function DashboardScreen() {
     };
   }, [state, applied, visibleChildren]);
 
+  // Weekly attendance rate for the last 8 weeks, from the attendance book.
+  const weekly = useMemo(() => {
+    const ids = new Set(visibleChildren().map((c) => c.id));
+    const end = new Date(`${applied.date}T12:00:00`);
+    const points: number[] = [];
+    const labels: string[] = [];
+    for (let w = 7; w >= 0; w--) {
+      let present = 0;
+      let total = 0;
+      const first = new Date(end);
+      first.setDate(end.getDate() - w * 7 - 6);
+      for (let d = 0; d < 7; d++) {
+        const day = new Date(first);
+        day.setDate(first.getDate() + d);
+        const iso = day.toISOString().slice(0, 10);
+        for (const [id, rec] of Object.entries(state.attendance[iso] ?? {})) {
+          if (!ids.has(id)) continue;
+          total++;
+          if (rec.status === "present" || rec.status === "late") present++;
+        }
+      }
+      points.push(total ? Math.round((present / total) * 100) : 0);
+      labels.push(fmtDate(first.toISOString().slice(0, 10)).slice(0, 5));
+    }
+    return { points, labels };
+  }, [state.attendance, applied.date, visibleChildren]);
+
   const alerts = computeAlerts(state, todayIso(), updatedAt, visibleChildren(), visibleRooms, (a) => can(a));
 
   const latest = state.applications.slice(0, 3);
@@ -70,7 +98,7 @@ export function DashboardScreen() {
 
       <div className={l.toolbar}>
         <div className={l.filters}>
-          <DateField label={t("التاريخ")} required value={date} onChange={setDate} className={l.w150} />
+          <DateField label={t("التاريخ")} required value={date} onChange={setDate} className={l.w200} />
           <Select label={t("الفصل")} options={roomFilterOptions} value={klass} onChange={setKlass} className={l.w150} />
           <Select
             label={t("الفرع")}
@@ -82,11 +110,17 @@ export function DashboardScreen() {
           <Select label={t("العام الدراسي")} options={yearOptions} value={year} onChange={setYear} className={l.w150} />
         </div>
         <div className={l.group}>
-          <Button variant="secondary" onClick={() => setApplied({ date, klass, branch })} className={styles.apply}>
+          <Button
+            variant="success"
+            icon={<TickCircle variant="Linear" color="currentColor" />}
+            onClick={() => setApplied({ date, klass, branch })}
+            className={styles.apply}
+          >
             {t("تطبيق")}
           </Button>
           <Button
             variant="tertiary"
+            icon={<Refresh2 variant="Linear" color="currentColor" />}
             onClick={() => {
               const t = todayIso();
               setDate(t);
@@ -96,6 +130,9 @@ export function DashboardScreen() {
             }}
           >
             {t("إعادة تعيين")}
+          </Button>
+          <Button variant="elevated" icon={<ArrowDown2 variant="Linear" color="currentColor" />} iconPosition="end">
+            {t("تصدير")}
           </Button>
         </div>
       </div>
@@ -111,9 +148,6 @@ export function DashboardScreen() {
             {t("إعادة تحديث")}
           </button>
         </p>
-        <Button variant="elevated" icon={<ArrowDown2 variant="Linear" color="currentColor" />} iconPosition="end">
-          {t("تصدير")}
-        </Button>
       </div>
 
       <StatisticRow>
@@ -138,17 +172,24 @@ export function DashboardScreen() {
       <div className={l.row}>
         <Section
           className={styles.card}
-          title={t("معدل الحضور الشهري")}
+          title={period === "weekly" ? t("معدل الحضور الأسبوعي") : t("معدل الحضور الشهري")}
           actions={
             <Select
-              options={[{ value: "monthly", label: t("شهري") }]}
-              value="monthly"
-              onChange={() => {}}
+              options={[
+                { value: "monthly", label: t("شهري") },
+                { value: "weekly", label: t("أسبوعي") },
+              ]}
+              value={period}
+              onChange={(v) => setPeriod(v as "monthly" | "weekly")}
               className={l.w150}
             />
           }
         >
-          <LineChart points={monthlyAttendance} labels={monthNames()} ariaLabel={t("معدل الحضور الشهري")} />
+          {period === "weekly" ? (
+            <LineChart points={weekly.points} labels={weekly.labels} ariaLabel={t("معدل الحضور الأسبوعي")} />
+          ) : (
+            <LineChart points={monthlyAttendance} labels={monthNames()} ariaLabel={t("معدل الحضور الشهري")} />
+          )}
         </Section>
         <Section
           className={styles.card}

@@ -137,7 +137,7 @@ export function DailyScreen() {
             }}
             className={styles.wide}
           />
-          <DateField value={date} onChange={setDate} className={l.w150} />
+          <DateField value={date} onChange={setDate} className={l.w200} />
         </div>
       </div>
 

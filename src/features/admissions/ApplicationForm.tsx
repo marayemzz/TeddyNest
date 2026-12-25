@@ -14,7 +14,7 @@ import { TextArea, TextField } from "@/components/ds/TextField";
 import { ToggleList } from "@/components/ds/Toggle";
 import { nextNumber, nowIso, todayIso, useStore } from "@/lib/store";
 import type { Application, Person } from "@/lib/types";
-import { useLookups } from "@/lib/access";
+import { useAccess, useLookups } from "@/lib/access";
 import { bloodOptions, genderOptions, relationOptions, visitSlotOptions } from "../common/options";
 import styles from "./ApplicationForm.module.css";
 import { routes } from "@/lib/routes";
@@ -59,6 +59,7 @@ export function ApplicationForm({ existing }: { existing?: Application }) {
   const router = useRouter();
   const { state, dispatch } = useStore();
   const { roomOptions: classOptions } = useLookups();
+  const { displayName } = useAccess();
   const [form, setForm] = useState<Form>(() => (existing ? structuredClone(existing) : empty()));
   const [errors, setErrors] = useState<Errors>({});
   const [submitted, setSubmitted] = useState(false);
@@ -104,6 +105,8 @@ export function ApplicationForm({ existing }: { existing?: Application }) {
       id: `app-${number.slice(4)}`,
       number,
       status: "review",
+      source: "clerk",
+      createdBy: displayName,
       submittedAt: at,
       documents: [
         { key: "birth", label: t("شهادة الميلاد") },
@@ -112,7 +115,7 @@ export function ApplicationForm({ existing }: { existing?: Application }) {
         { key: "vaccine", label: t("شهادة التطعيمات") },
       ],
       history: [
-        { at, text: t("تم إضافة الطلب بواسطة الإدارة") },
+        { at, text: t("تم إدخال الطلب بواسطة {0}", displayName) },
         ...(form.visit.requested ? [{ at, text: t("تم حجز زيارة للحضانة يوم {0}", form.visit.date) }] : []),
       ],
     };

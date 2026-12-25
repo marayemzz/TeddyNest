@@ -4,11 +4,21 @@ import styles from "./Button.module.css";
 
 /**
  * Figma component sets:
- *  elevated (2003:7840), Secondary (2003:8094), Tertiary (2003:7705), Error secondary (2003:8215).
+ *  elevated (2003:7840), Secondary (2003:8094), Tertiary (2003:7705), Error secondary (2003:8215),
+ *  success elevated (2003:8457), success outlined (2003:8336), confirmation elevated (2003:8587),
+ *  danger elevated (2003:7965). All use the "Borderradius" variable (12px).
  * Props mirror the Figma variants: Type = Label only | Left icon | Right icon | Icon only.
  * Figma "Right icon" = iconPosition "start" (right side in RTL), "Left icon" = "end".
  */
-export type ButtonVariant = "elevated" | "secondary" | "tertiary" | "error";
+export type ButtonVariant =
+  | "elevated"
+  | "secondary"
+  | "tertiary"
+  | "error"
+  | "success"
+  | "successOutline"
+  | "confirm"
+  | "danger";
 
 type BaseProps = {
   variant?: ButtonVariant;
