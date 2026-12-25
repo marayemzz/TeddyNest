@@ -7,6 +7,10 @@ export const routes = {
   editApplication: (id: string) => `/admissions/applications/edit?id=${encodeURIComponent(id)}`,
   child: (id: string) => `/children/view?id=${encodeURIComponent(id)}`,
   editChild: (id: string) => `/children/edit?id=${encodeURIComponent(id)}`,
+  invoice: (id: string) => `/billing/invoice?id=${encodeURIComponent(id)}`,
+  receipt: (invoiceId: string, paymentId: string) =>
+    `/billing/receipt?invoice=${encodeURIComponent(invoiceId)}&payment=${encodeURIComponent(paymentId)}`,
+  incident: (id: string) => `/incidents/view?id=${encodeURIComponent(id)}`,
   editStaff: (id: string) => `/staff/edit?id=${encodeURIComponent(id)}`,
 };
 

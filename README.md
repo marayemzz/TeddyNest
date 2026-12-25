@@ -26,6 +26,10 @@ Until the backend exists, data lives in the browser (`localStorage`) and starts 
 | Check-in / out | الوصول والانصراف | Check-in with time and who brought the child, check-out only to authorised people, ID check, manager-approved exception for anyone else, late arrival, unexplained absence, late pickup, capacity and ratio alerts |
 | Attendance | كشف الحضور اليومي | Bulk marking by room and date, arrival and pickup details, approved absence requests mark the day automatically, CSV export |
 | Requests | أذونات الغياب والمرض, الاستلام المبكر, الشكاوى | New request, approve and reject (by permission), filters, CSV export |
+| Billing | الفواتير, المتأخرات, بنود الرسوم | EGP fee items per program (monthly, per term, one-time, optional services like the bus), monthly invoice run with sibling discount, payments by cash, InstaPay, Fawry, Paymob, transfer or POS with references, receipts, overdue list, late fee, cancel, CSV export |
+| Daily care | اليوميات | Bulk entry per room for meals, naps, toileting, mood and notes to parents, with allergy flags; the day's log shows on the child file |
+| Incidents | الحوادث والإصابات | Incident report with type, severity, place, action taken and witnesses; parent notification and parent acknowledgement; close |
+| Medication | الأدوية | Medication plans with guardian consent, today's dose schedule, given or not given with reason, late-dose alerts |
 | Staff | الموظفين والصلاحيات | Staff list and form, role, branch and rooms, live staff-to-child ratio per room |
 | Settings | الإعدادات | Institution and license, branches, programs and rooms, calendar, permission matrix per role, demo data reset or a blank start |
 

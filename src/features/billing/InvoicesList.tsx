@@ -1,0 +1,245 @@
+"use client";
+
+import { DocumentText, Export, Moneys, SearchNormal1 } from "iconsax-react";
+import { useState } from "react";
+import { Button } from "@/components/ds/Button";
+import { FormDialog } from "@/components/ds/ConfirmDialog";
+import { DataTable } from "@/components/ds/DataTable";
+import { InfoGrid, InfoItem } from "@/components/ds/InfoItem";
+import { ItemActions } from "@/components/ds/ItemActions";
+import { Select } from "@/components/ds/Select";
+import { StatisticCard, StatisticRow } from "@/components/ds/StatisticCard";
+import { Status } from "@/components/ds/Status";
+import { TextField } from "@/components/ds/TextField";
+import l from "@/components/ds/layout.module.css";
+import { useAccess } from "@/lib/access";
+import {
+  buildInvoices,
+  egp,
+  invoiceBalance,
+  invoicePaid,
+  invoiceStatus,
+  invoiceStatusChip,
+  invoiceTotal,
+  periodLabel,
+  upcomingPeriods,
+} from "@/lib/billing";
+import { ar, fmtDate } from "@/lib/format";
+import { routes } from "@/lib/routes";
+import { todayIso, useStore } from "@/lib/store";
+import type { Invoice } from "@/lib/types";
+import { downloadCsv } from "../common/csv";
+import { PaymentDialog } from "./PaymentDialog";
+
+/** Invoices list (and the overdue list), built from the list page pattern. */
+export function InvoicesList({ mode = "all" }: { mode?: "all" | "overdue" }) {
+  const { state, dispatch } = useStore();
+  const { visibleChildren, can } = useAccess();
+  const today = todayIso();
+  const mine = new Map(visibleChildren().map((c) => [c.id, c]));
+  const periods = [...new Set(state.invoices.map((i) => i.period))].sort().reverse();
+  const [period, setPeriod] = useState(mode === "overdue" ? "all" : (periods[0] ?? "all"));
+  const [status, setStatus] = useState(mode === "overdue" ? "overdue" : "all");
+  const [query, setQuery] = useState("");
+  const [paying, setPaying] = useState<Invoice | null>(null);
+  const [issuing, setIssuing] = useState(false);
+
+  const childName = (id: string) =>
+    mine.get(id)?.info.name ?? state.children.find((c) => c.id === id)?.info.name ?? "—";
+  const scoped = state.invoices.filter((i) => mine.has(i.childId));
+  const rows = scoped
+    .filter(
+      (i) =>
+        (period === "all" || i.period === period) &&
+        (status === "all" || invoiceStatus(i, today) === status) &&
+        (!query.trim() ||
+          childName(i.childId).includes(query.trim()) ||
+          i.number.toLowerCase().includes(query.trim().toLowerCase())),
+    )
+    .sort((a, b) => b.number.localeCompare(a.number));
+
+  const inPeriod = scoped.filter((i) => !i.cancelled && (period === "all" || i.period === period));
+  const billed = inPeriod.reduce((s, i) => s + invoiceTotal(i), 0);
+  const collected = inPeriod.reduce((s, i) => s + invoicePaid(i), 0);
+  const overdue = scoped.filter((i) => invoiceStatus(i, today) === "overdue");
+
+  const exportCsv = () =>
+    downloadCsv(
+      `invoices-${period}.csv`,
+      ["رقم الفاتورة", "الطفل", "الفترة", "الإجمالي", "المدفوع", "المتبقي", "الحالة", "تاريخ الاستحقاق"],
+      rows.map((i) => [
+        i.number,
+        childName(i.childId),
+        i.periodLabel,
+        String(invoiceTotal(i)),
+        String(invoicePaid(i)),
+        String(invoiceBalance(i)),
+        invoiceStatusChip[invoiceStatus(i, today)].label,
+        i.dueDate,
+      ]),
+    );
+
+  return (
+    <>
+      <div className={l.toolbar}>
+        <div className={l.filters}>
+          <TextField
+            frameClassName={l.w328}
+            placeholder="ابحث باسم الطفل أو رقم الفاتورة"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            endIcon={<SearchNormal1 variant="Linear" color="currentColor" />}
+            aria-label="بحث"
+          />
+          <Select
+            options={[
+              { value: "all", label: "كل الفترات" },
+              ...periods.map((p) => ({ value: p, label: periodLabel(p) })),
+            ]}
+            value={period}
+            onChange={setPeriod}
+            className={l.w150}
+          />
+          <Select
+            options={[
+              { value: "all", label: "كل الحالات" },
+              ...Object.entries(invoiceStatusChip).map(([value, s]) => ({ value, label: s.label })),
+            ]}
+            value={status}
+            onChange={setStatus}
+            className={l.w150}
+          />
+        </div>
+        <div className={l.group}>
+          <Button variant="secondary" icon={<Export variant="Linear" color="currentColor" />} onClick={exportCsv}>
+            تصدير
+          </Button>
+          {can("billing", "add") && (
+            <Button icon={<DocumentText variant="Linear" color="currentColor" />} onClick={() => setIssuing(true)}>
+              إصدار فواتير الشهر
+            </Button>
+          )}
+        </div>
+      </div>
+
+      <StatisticRow>
+        <StatisticCard
+          title="إجمالي الفواتير"
+          value={egp(billed)}
+          footer={`${ar(inPeriod.length)} فاتورة${period === "all" ? "" : ` · ${periodLabel(period)}`}`}
+        />
+        <StatisticCard
+          title="المحصّل"
+          value={egp(collected)}
+          footer={billed ? `${ar(Math.round((collected / billed) * 100))}٪ من الإجمالي` : "—"}
+        />
+        <StatisticCard title="المتبقي" value={egp(Math.max(0, billed - collected))} footer="غير مدفوع أو جزئي" />
+        <StatisticCard
+          title="فواتير متأخرة"
+          value={ar(overdue.length)}
+          footer={egp(overdue.reduce((s, i) => s + invoiceBalance(i), 0))}
+        />
+      </StatisticRow>
+
+      <DataTable<Invoice>
+        rows={rows}
+        rowKey={(i) => i.id}
+        empty={mode === "overdue" ? "لا توجد فواتير متأخرة" : "لا توجد فواتير مطابقة"}
+        columns={[
+          { key: "num", header: "رقم الفاتورة", width: 170, render: (i) => i.number },
+          { key: "child", header: "الطفل", render: (i) => childName(i.childId) },
+          { key: "period", header: "الفترة", width: 130, render: (i) => i.periodLabel },
+          { key: "total", header: "الإجمالي", render: (i) => egp(invoiceTotal(i)) },
+          { key: "balance", header: "المتبقي", render: (i) => egp(invoiceBalance(i)) },
+          { key: "due", header: "الاستحقاق", width: 120, render: (i) => fmtDate(i.dueDate) },
+          {
+            key: "status",
+            header: "الحالة",
+            align: "center",
+            render: (i) => {
+              const s = invoiceStatusChip[invoiceStatus(i, today)];
+              return <Status tone={s.tone}>{s.label}</Status>;
+            },
+          },
+          {
+            key: "actions",
+            header: "الاجراءات",
+            align: "center",
+            width: 200,
+            render: (i) => (
+              <span className={l.group}>
+                <ItemActions viewHref={routes.invoice(i.id)} />
+                {can("billing", "add") && invoiceBalance(i) > 0 && !i.cancelled && (
+                  <Button
+                    size="medium"
+                    variant="secondary"
+                    icon={<Moneys variant="Linear" color="currentColor" />}
+                    onClick={() => setPaying(i)}
+                  >
+                    تحصيل
+                  </Button>
+                )}
+              </span>
+            ),
+          },
+        ]}
+      />
+
+      <PaymentDialog key={`pay-${paying?.id}`} invoice={paying} onClose={() => setPaying(null)} />
+      <IssueDialog
+        key={`issue-${issuing}`}
+        open={issuing}
+        onClose={() => setIssuing(false)}
+        onIssue={(invoices, p) => {
+          dispatch({ type: "addInvoices", invoices });
+          setPeriod(p);
+          setStatus("all");
+          setIssuing(false);
+        }}
+      />
+    </>
+  );
+}
+
+function IssueDialog({
+  open,
+  onClose,
+  onIssue,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onIssue: (invoices: Invoice[], period: string) => void;
+}) {
+  const { state } = useStore();
+  const today = todayIso();
+  const options = upcomingPeriods(today);
+  const [period, setPeriod] = useState(options[0]);
+  const draft = open ? buildInvoices(state, period, today) : [];
+  const total = draft.reduce((s, i) => s + invoiceTotal(i), 0);
+  const discounts = draft.reduce((s, i) => s + i.lines.filter((x) => x.amount < 0).length, 0);
+  return (
+    <FormDialog
+      open={open}
+      title="إصدار فواتير الشهر"
+      confirmLabel={draft.length ? `إصدار ${ar(draft.length)} فاتورة` : "لا توجد فواتير جديدة"}
+      confirmDisabled={!draft.length}
+      onClose={onClose}
+      onConfirm={() => onIssue(draft, period)}
+    >
+      <Select
+        label="الشهر"
+        required
+        options={options.map((p) => ({ value: p, label: periodLabel(p) }))}
+        value={period}
+        onChange={setPeriod}
+      />
+      <InfoGrid columns={2}>
+        <InfoItem label="عدد الفواتير">{ar(draft.length)} طفل نشط</InfoItem>
+        <InfoItem label="الإجمالي">{egp(total)}</InfoItem>
+        <InfoItem label="خصم الأخوة">{ar(discounts)} فاتورة</InfoItem>
+        <InfoItem label="تاريخ الاستحقاق">{draft[0] ? fmtDate(draft[0].dueDate) : "—"}</InfoItem>
+      </InfoGrid>
+      <Status tone="info">الأطفال الذين لهم فاتورة لنفس الشهر لا تصدر لهم فاتورة جديدة</Status>
+    </FormDialog>
+  );
+}

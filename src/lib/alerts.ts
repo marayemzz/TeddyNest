@@ -1,7 +1,8 @@
 import { ar, fmtTime } from "./format";
 import { lookupsFor } from "./access";
 import type { State } from "./store";
-import type { Alert, Child, ClassRoom } from "./types";
+import { egp, invoiceBalance, invoiceStatus } from "./billing";
+import type { Alert, Area, Child, ClassRoom } from "./types";
 
 const covers = (from: string, to: string | undefined, day: string) => day >= from && day <= (to || from);
 
@@ -26,6 +27,7 @@ export function computeAlerts(
   now: string,
   children: Child[],
   rooms: ClassRoom[],
+  can: (a: Area) => boolean = () => true,
 ): Alert[] {
   const { roomName, program, roomStaff } = lookupsFor(state);
   const inst = state.institution;
@@ -96,7 +98,50 @@ export function computeAlerts(
     }
   }
 
-  if (inst.licenseExpiry) {
+  const ids = new Set(children.map((c) => c.id));
+  const nameOf = (id: string) => children.find((c) => c.id === id)?.info.name ?? "";
+
+  if (can("medication")) {
+    for (const p of state.medPlans) {
+      if (!p.active || !ids.has(p.childId) || p.from > today || p.to < today) continue;
+      for (const t of p.times) {
+        if (t >= now) continue;
+        if (state.medDoses.some((d) => d.planId === p.id && d.date === today && d.time === t)) continue;
+        out.push({
+          id: `med-${p.id}-${t}`,
+          title: `جرعة ${p.name} لـ ${nameOf(p.childId)} موعدها ${fmtTime(t)} ولم تسجل`,
+          at: at(t),
+          href: "/medication",
+        });
+      }
+    }
+  }
+
+  if (can("incidents")) {
+    for (const i of state.incidents) {
+      if (i.closed || i.parentNotifiedAt || !ids.has(i.childId)) continue;
+      out.push({
+        id: `inc-${i.id}`,
+        title: `بلاغ ${i.number} لـ ${nameOf(i.childId)}: لم يتم إبلاغ ولي الأمر`,
+        at: at(i.time),
+        href: `/incidents/view?id=${i.id}`,
+      });
+    }
+  }
+
+  if (can("billing")) {
+    const overdue = state.invoices.filter((i) => ids.has(i.childId) && invoiceStatus(i, today) === "overdue");
+    if (overdue.length) {
+      out.push({
+        id: "overdue",
+        title: `${ar(overdue.length)} فواتير متأخرة بإجمالي ${egp(overdue.reduce((s, i) => s + invoiceBalance(i), 0))}`,
+        at: at("07:00"),
+        href: "/billing/overdue",
+      });
+    }
+  }
+
+  if (inst.licenseExpiry && can("settings")) {
     const days = Math.round((new Date(inst.licenseExpiry).getTime() - new Date(today).getTime()) / 86400000);
     if (days <= 90) {
       out.push({

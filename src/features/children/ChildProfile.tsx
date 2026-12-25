@@ -14,9 +14,14 @@ import { PageBar } from "@/components/ds/PageBar";
 import { Section } from "@/components/ds/Section";
 import { StatisticCard, StatisticRow } from "@/components/ds/StatisticCard";
 import { Status } from "@/components/ds/Status";
-import { ageLabel, ar, fmtDate, fmtDateTime, months } from "@/lib/format";
+import { ageLabel, ar, fmtDate, fmtDateTime, fmtTime, months } from "@/lib/format";
+import Link from "next/link";
 import { useStore } from "@/lib/store";
 import { useAccess, useLookups } from "@/lib/access";
+import { egp, invoiceBalance, invoiceStatus, invoiceStatusChip, invoiceTotal } from "@/lib/billing";
+import { todayIso } from "@/lib/store";
+import { logText } from "../daily/labels";
+import { incidentState, incidentStateChip, typeLabel } from "../incidents/labels";
 import type { ChildStatus } from "@/lib/types";
 import { childStatus, childStatusOptions } from "../common/options";
 import styles from "./ChildProfile.module.css";
@@ -54,6 +59,19 @@ export function ChildProfile() {
   const late = days.filter((d) => d.status === "late").length;
   const absent = days.filter((d) => d.status === "absent" || d.status === "excused").length;
   const rate = days.length ? Math.round((present / days.length) * 100) : 0;
+
+  const today = todayIso();
+  const todayLogs = state.logs
+    .filter((x) => x.childId === child.id && x.date === today)
+    .sort((a, b) => a.time.localeCompare(b.time));
+  const activeMeds = state.medPlans.filter(
+    (p) => p.childId === child.id && p.active && p.from <= today && today <= p.to,
+  );
+  const incidents = state.incidents.filter((i) => i.childId === child.id).sort((a, b) => b.date.localeCompare(a.date));
+  const invoices = state.invoices
+    .filter((i) => i.childId === child.id && !i.cancelled)
+    .sort((a, b) => b.period.localeCompare(a.period));
+  const balance = invoices.reduce((s, i) => s + invoiceBalance(i), 0);
 
   const history: HistoryRow[] = [
     ...child.lifecycle.map((e, i) => ({
@@ -169,6 +187,95 @@ export function ChildProfile() {
           />
         </StatisticRow>
       </Section>
+
+      {can("daily") && (
+        <Section title="يوميات اليوم" subheading={fmtDate(todayIso())}>
+          {todayLogs.length ? (
+            <InfoGrid>
+              {todayLogs.map((x) => (
+                <InfoItem key={x.id} label={fmtTime(x.time)}>
+                  {logText(x)}
+                  {x.kind !== "note" && x.note ? ` · ${x.note}` : ""}
+                </InfoItem>
+              ))}
+            </InfoGrid>
+          ) : (
+            <p className={styles.muted}>لم تسجل يوميات اليوم بعد</p>
+          )}
+        </Section>
+      )}
+
+      {can("medication") && activeMeds.length > 0 && (
+        <Section title="الأدوية السارية">
+          <InfoGrid>
+            {activeMeds.map((p) => (
+              <InfoItem key={p.id} label={`${p.name} · ${p.dose}`}>
+                {p.times.map(fmtTime).join("، ")} · حتى {fmtDate(p.to)} · موافقة {p.consentBy}
+              </InfoItem>
+            ))}
+          </InfoGrid>
+        </Section>
+      )}
+
+      {can("incidents") && incidents.length > 0 && (
+        <Section title="الحوادث والإصابات">
+          <DataTable<(typeof incidents)[number]>
+            rows={incidents}
+            rowKey={(i) => i.id}
+            columns={[
+              {
+                key: "num",
+                header: "رقم البلاغ",
+                width: 130,
+                render: (i) => <Link href={routes.incident(i.id)}>{i.number}</Link>,
+              },
+              { key: "at", header: "التاريخ", render: (i) => `${fmtDate(i.date)} – ${fmtTime(i.time)}` },
+              { key: "type", header: "النوع", render: (i) => typeLabel(i.type) },
+              {
+                key: "st",
+                header: "ولي الأمر",
+                align: "center",
+                render: (i) => (
+                  <Status tone={incidentStateChip[incidentState(i)].tone}>
+                    {incidentStateChip[incidentState(i)].label}
+                  </Status>
+                ),
+              },
+            ]}
+          />
+        </Section>
+      )}
+
+      {can("billing") && (
+        <Section title="الحساب المالي" subheading={`المتبقي ${egp(balance)}`}>
+          <DataTable<(typeof invoices)[number]>
+            rows={invoices}
+            rowKey={(i) => i.id}
+            empty="لا توجد فواتير"
+            columns={[
+              {
+                key: "num",
+                header: "رقم الفاتورة",
+                width: 160,
+                render: (i) => <Link href={routes.invoice(i.id)}>{i.number}</Link>,
+              },
+              { key: "period", header: "الفترة", render: (i) => i.periodLabel },
+              { key: "total", header: "الإجمالي", render: (i) => egp(invoiceTotal(i)) },
+              { key: "bal", header: "المتبقي", render: (i) => egp(invoiceBalance(i)) },
+              {
+                key: "st",
+                header: "الحالة",
+                align: "center",
+                render: (i) => (
+                  <Status tone={invoiceStatusChip[invoiceStatus(i, todayIso())].tone}>
+                    {invoiceStatusChip[invoiceStatus(i, todayIso())].label}
+                  </Status>
+                ),
+              },
+            ]}
+          />
+        </Section>
+      )}
 
       <Section title="سجل الحالة والنقل">
         <DataTable<HistoryRow>

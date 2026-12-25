@@ -32,6 +32,10 @@ export const areas: { key: Area; label: string }[] = [
   { key: "checkin", label: "الوصول والانصراف" },
   { key: "attendance", label: "كشف الحضور" },
   { key: "requests", label: "الطلبات" },
+  { key: "daily", label: "اليوميات" },
+  { key: "incidents", label: "الحوادث والإصابات" },
+  { key: "medication", label: "الأدوية" },
+  { key: "billing", label: "الرسوم والفواتير" },
   { key: "staff", label: "الموظفين" },
   { key: "settings", label: "الإعدادات" },
 ];
@@ -52,6 +56,10 @@ export function areaOf(pathname: string): Area | undefined {
   if (p.startsWith("/checkin")) return "checkin";
   if (p.startsWith("/attendance")) return "attendance";
   if (p.startsWith("/requests")) return "requests";
+  if (p.startsWith("/daily")) return "daily";
+  if (p.startsWith("/incidents")) return "incidents";
+  if (p.startsWith("/medication")) return "medication";
+  if (p.startsWith("/billing")) return "billing";
   if (p.startsWith("/staff")) return "staff";
   if (p.startsWith("/settings")) return "settings";
   return undefined;
