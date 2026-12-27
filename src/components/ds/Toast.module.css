@@ -11,7 +11,28 @@
   pointer-events: none;
 }
 
+/* The slot collapses its height when a toast leaves, so the others glide into place. */
+.slot {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 260ms var(--ease),
+    margin 260ms var(--ease);
+}
+
+.slot[data-leaving] {
+  grid-template-rows: 0fr;
+  margin-block-start: calc(-1 * var(--space-sm));
+}
+
+.slot[data-leaving] .toast {
+  animation: leave 260ms var(--ease) forwards;
+}
+
 .toast {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
   display: flex;
   align-items: center;
   gap: var(--space-lg);
@@ -22,7 +43,26 @@
   color: var(--basic-white);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
   pointer-events: auto;
-  animation: enter 220ms var(--ease);
+  animation: enter 380ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* Thin countdown line along the bottom edge */
+.timer {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.45);
+  transform-origin: right;
+  animation: countdown linear forwards;
+}
+
+:global([dir="ltr"]) .timer {
+  transform-origin: left;
+}
+
+.toast:hover .timer {
+  animation-play-state: paused;
 }
 
 .toast[data-type="success"] {
@@ -96,15 +136,37 @@
   color: var(--basic-white);
 }
 
+/* Slides up from below with a small bounce */
 @keyframes enter {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(24px) scale(0.92);
   }
   to {
     opacity: 1;
     transform: none;
   }
+}
+
+/* Slides out toward the start edge and fades */
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateX(var(--toast-leave-x, 40px)) scale(0.96);
+  }
+}
+
+@keyframes countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+:global([dir="ltr"]) .toast {
+  --toast-leave-x: -40px;
 }
 
 /* Phone: full width, above the bottom action bar */
@@ -117,7 +179,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .toast {
+  .toast,
+  .slot[data-leaving] .toast {
     animation: none;
+  }
+  .slot {
+    transition: none;
+  }
+  .timer {
+    opacity: 0;
   }
 }

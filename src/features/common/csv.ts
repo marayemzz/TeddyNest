@@ -1,3 +1,6 @@
+import { showToast } from "@/components/ds/Toast";
+import { t } from "@/lib/i18n";
+
 /** Download rows as a UTF-8 CSV file (with BOM so Excel shows Arabic correctly). */
 export function downloadCsv(filename: string, header: string[], rows: (string | number)[][]) {
   const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
@@ -9,4 +12,5 @@ export function downloadCsv(filename: string, header: string[], rows: (string | 
   a.download = filename;
   a.click();
   URL.revokeObjectURL(url);
+  showToast("success", t("تم تصدير الملف"), filename);
 }

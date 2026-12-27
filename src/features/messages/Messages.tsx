@@ -604,6 +604,7 @@ function NewAnnouncement({
   roomsOnly: boolean;
   rooms: { id: string; name: string }[];
 }) {
+  const toast = useToast();
   const { state } = useStore();
   const { branchOptions } = useLookups();
   const [title, setTitle] = useState("");
@@ -649,7 +650,8 @@ function NewAnnouncement({
       }}
       onConfirm={() => {
         setTried(true);
-        if (Object.values(errors).some(Boolean)) return;
+        if (Object.values(errors).some(Boolean))
+          return toast.error(t("تعذّر الحفظ"), { message: t("راجع الحقول المطلوبة وحاول مرة أخرى.") });
         const audience: AnnouncementAudience =
           kind === "all" ? { kind: "all" } : kind === "branch" ? { kind, id: target } : { kind: "room", id: target };
         onSave(title.trim(), body.trim(), audience);

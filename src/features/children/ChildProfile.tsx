@@ -366,6 +366,7 @@ function StatusDialog({
   onClose: () => void;
   onSave: (s: ChildStatus, reason: string) => void;
 }) {
+  const toast = useToast();
   const [status, setStatus] = useState<ChildStatus>(current === "active" ? "on_hold" : "active");
   const [reason, setReason] = useState("");
   const [tried, setTried] = useState(false);
@@ -377,7 +378,8 @@ function StatusDialog({
       onClose={onClose}
       onConfirm={() => {
         setTried(true);
-        if (!reason.trim() || status === current) return;
+        if (!reason.trim() || status === current)
+          return toast.error(t("تعذّر الحفظ"), { message: t("راجع الحقول المطلوبة وحاول مرة أخرى.") });
         onSave(status, reason.trim());
       }}
     >
@@ -415,6 +417,7 @@ function TransferDialog({
   onClose: () => void;
   onSave: (to: string, reason: string) => void;
 }) {
+  const toast = useToast();
   const [to, setTo] = useState("");
   const [reason, setReason] = useState("");
   const [tried, setTried] = useState(false);
@@ -428,7 +431,8 @@ function TransferDialog({
       onClose={onClose}
       onConfirm={() => {
         setTried(true);
-        if (!to || !reason.trim() || target?.full || to === current) return;
+        if (!to || !reason.trim() || target?.full || to === current)
+          return toast.error(t("تعذّر الحفظ"), { message: t("راجع الحقول المطلوبة وحاول مرة أخرى.") });
         onSave(to, reason.trim());
       }}
     >

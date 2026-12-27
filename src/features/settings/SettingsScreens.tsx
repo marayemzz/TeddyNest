@@ -127,9 +127,11 @@ export function InstitutionSettings() {
         onConfirm={() => {
           if (confirm === "blank") {
             startBlank(dispatch);
+            toast.warning(t("تم حذف البيانات"), { message: t("ابدأ إعداد الحضانة من جديد.") });
             router.push("/setup");
           } else {
             resetStore(dispatch);
+            toast.info(t("تمت استعادة البيانات التجريبية"));
             router.push("/");
           }
           setConfirm(null);
@@ -179,7 +181,8 @@ export function RoomSettings() {
       onSave={() => {
         programs.setTried(true);
         rooms.setTried(true);
-        if (programErrors(programs.draft) || roomErrors(rooms.draft)) return;
+        if (programErrors(programs.draft) || roomErrors(rooms.draft))
+          return toast.error(t("تعذّر الحفظ"), { message: t("راجع الحقول المطلوبة وحاول مرة أخرى.") });
         if (rooms.draft.some((r) => enrolled(r.id) > r.capacity))
           return toast.error(t("تعذّر الحفظ"), { message: t("سعة أحد الفصول أقل من عدد الأطفال المسجلين فيه.") });
         dispatch({ type: "saveSettings", data: { programs: programs.draft, rooms: rooms.draft } });

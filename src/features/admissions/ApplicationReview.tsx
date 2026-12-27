@@ -240,15 +240,18 @@ export function ApplicationReview() {
 }
 
 function DocumentRow({ app, docKey }: { app: Application; docKey: string }) {
+  const toast = useToast();
   const { dispatch } = useStore();
   const input = useRef<HTMLInputElement>(null);
   const doc = app.documents.find((d) => d.key === docKey)!;
-  const upload = (file: File) =>
+  const upload = (file: File) => {
     dispatch({
       type: "updateApplication",
       application: { ...app, documents: app.documents.map((d) => (d.key === docKey ? { ...d, file: file.name } : d)) },
       note: t("تم رفع {0}", doc.label),
     });
+    toast.success(t("تم رفع {0}", doc.label));
+  };
   return (
     <div className={l.docRow}>
       <InfoItem label={doc.label}>{doc.file ?? t("لم يتم الرفع بعد")}</InfoItem>

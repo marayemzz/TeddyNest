@@ -32,7 +32,8 @@ export function PaymentDialog({ invoice, onClose }: { invoice: Invoice | null; o
 
   const save = () => {
     setTried(true);
-    if (!invoice || errors.amount || errors.reference) return;
+    if (!invoice || errors.amount || errors.reference)
+      return toast.error(t("تعذّر الحفظ"), { message: t("راجع الحقول المطلوبة وحاول مرة أخرى.") });
     const at = nowIso();
     toast.success(t("تم تسجيل الدفع وإصدار الإيصال"));
     dispatch({
