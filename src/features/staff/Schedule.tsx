@@ -31,12 +31,14 @@ import { todayIso, useStore } from "@/lib/store";
 import type { ClassRoom, Shift, Staff } from "@/lib/types";
 import { nowSlot, timeOptions } from "../common/options";
 import sched from "./Schedule.module.css";
+import { useToast } from "@/components/ds/Toast";
 
 const classroomRoles = new Set(["teacher", "assistant"]);
 
 /** Weekly shifts per staff member and a staffing check against each room's ratio by half hour. */
 export function Schedule() {
   const { state, dispatch } = useStore();
+  const toast = useToast();
   const { can } = useAccess();
   const { roomName, program, branchFilterOptions } = useLookups();
   const [branch, setBranch] = useState("all");
@@ -229,6 +231,7 @@ export function Schedule() {
             for (const s of shiftsOf(editing.id)) dispatch({ type: "remove", collection: "shifts", id: s.id });
             for (const s of next) dispatch({ type: "upsert", collection: "shifts", item: s });
             setEditing(null);
+            toast.success(t("تم حفظ جدول الورديات"));
           }}
         />
       )}

@@ -51,6 +51,20 @@
   --status-success-light: #d4f6e3;
   --status-warning-light: #fadcc2;
 
+  /* Toast (Figma "Toast" 2030:9029): gradient fill + 1px stroke per type */
+  --toast-success-from: #32bb71;
+  --toast-success-to: #2a9d8f;
+  --toast-success-stroke: #43d590;
+  --toast-error-from: #f6743e;
+  --toast-error-to: #d42525;
+  --toast-error-stroke: #f0863a;
+  --toast-info-from: #2d82b2;
+  --toast-info-to: #329abb;
+  --toast-info-stroke: #7bcfed;
+  --toast-warning-from: #f8b806;
+  --toast-warning-to: #ff8c04;
+  --toast-warning-stroke: #ffdf8d;
+
   /* Button fills (Figma: Success 500, Error 600/700, Warning 500/600/700) */
   --success-500: #22c55e;
   --error-600: #e22020;

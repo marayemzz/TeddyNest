@@ -19,6 +19,7 @@ import { nextNumber, nowIso, todayIso, useStore } from "@/lib/store";
 import type { RequestType } from "@/lib/types";
 import { visitSlotOptions } from "../common/options";
 import formStyles from "../admissions/ApplicationForm.module.css";
+import { useToast } from "@/components/ds/Toast";
 
 const typeOptions = (Object.keys(requestType) as RequestType[]).map((k) => ({
   value: k,
@@ -55,6 +56,7 @@ export function RequestForm() {
   const router = useRouter();
   const params = useSearchParams();
   const { state, dispatch } = useStore();
+  const toast = useToast();
   const { visibleChildren, visibleRooms } = useAccess();
   const [type, setType] = useState<RequestType>((params.get("type") as RequestType) || "absence");
   const [childId, setChildId] = useState(params.get("child") ?? "");
@@ -88,7 +90,10 @@ export function RequestForm() {
     if (to && to < from) e.to = t("يجب أن يكون بعد تاريخ البداية");
     if (!reason.trim()) e.reason = t("هذا الحقل مطلوب");
     setErrors(e);
-    if (Object.keys(e).length) return;
+    if (Object.keys(e).length) {
+      toast.error(t("تعذّر الحفظ"), { message: t("راجع الحقول المطلوبة وحاول مرة أخرى.") });
+      return;
+    }
     const number = nextNumber(
       "REQ",
       state.requests.map((r) => r.number),
@@ -108,6 +113,7 @@ export function RequestForm() {
         createdAt: nowIso(),
       },
     });
+    toast.success(t("تم إرسال الطلب"));
     router.push(listHref[type]);
   };
 

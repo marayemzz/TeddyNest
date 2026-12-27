@@ -30,11 +30,13 @@ import type { ChildStatus } from "@/lib/types";
 import { childStatus, childStatusOptions } from "../common/options";
 import styles from "./ChildProfile.module.css";
 import { routes } from "@/lib/routes";
+import { useToast } from "@/components/ds/Toast";
 
 /** Figma: Children – Child Profile (7029:101151). */
 export function ChildProfile() {
   const id = useSearchParams().get("id") ?? "";
   const { state, hydrated, dispatch } = useStore();
+  const toast = useToast();
   const { branchName, roomLabel: classLabel, teacherOf, roomName } = useLookups();
   const { can, visibleChildren, displayName } = useAccess();
   const [dialog, setDialog] = useState<"status" | "transfer" | null>(null);
@@ -322,6 +324,7 @@ export function ChildProfile() {
         onClose={() => setDialog(null)}
         onSave={(status, reason) => {
           dispatch({ type: "setChildStatus", id: child.id, status, reason, by: displayName });
+          toast.success(t("تم تغيير حالة الطفل"));
           setDialog(null);
         }}
       />
@@ -342,6 +345,7 @@ export function ChildProfile() {
         onClose={() => setDialog(null)}
         onSave={(to, reason) => {
           dispatch({ type: "transferChild", id: child.id, to, reason, by: displayName });
+          toast.success(t("تم نقل الطفل للفصل الجديد"));
           setDialog(null);
         }}
       />

@@ -16,6 +16,7 @@ import { useStore } from "@/lib/store";
 import { useAccess } from "@/lib/access";
 import type { NurseryRequest, RequestType } from "@/lib/types";
 import { downloadCsv } from "../common/csv";
+import { useToast } from "@/components/ds/Toast";
 
 export type RequestGroup = "absence" | "early-pickup" | "complaints";
 
@@ -65,6 +66,7 @@ function detail(r: NurseryRequest) {
 /** Figma: Requests – Absence & Sick Leave (7030:102194). The same list serves early pickup and complaints. */
 export function RequestsList({ group }: { group: RequestGroup }) {
   const { state, dispatch } = useStore();
+  const toast = useToast();
   const { visibleChildren, can } = useAccess();
   const mine = new Set(visibleChildren().map((c) => c.id));
   const [query, setQuery] = useState("");
@@ -143,7 +145,10 @@ export function RequestsList({ group }: { group: RequestGroup }) {
                     className={actionStyles.btn}
                     title={t("قبول")}
                     aria-label={t("قبول")}
-                    onClick={() => dispatch({ type: "setRequestStatus", id: r.id, status: "approved" })}
+                    onClick={() => {
+                      dispatch({ type: "setRequestStatus", id: r.id, status: "approved" });
+                      toast.success(t("تم قبول الطلب"));
+                    }}
                   >
                     <TickCircle variant="Linear" color="currentColor" />
                   </button>
@@ -152,7 +157,10 @@ export function RequestsList({ group }: { group: RequestGroup }) {
                     className={actionStyles.btn}
                     title={t("رفض")}
                     aria-label={t("رفض")}
-                    onClick={() => dispatch({ type: "setRequestStatus", id: r.id, status: "rejected" })}
+                    onClick={() => {
+                      dispatch({ type: "setRequestStatus", id: r.id, status: "rejected" });
+                      toast.warning(t("تم رفض الطلب"));
+                    }}
                   >
                     <CloseCircle variant="Linear" color="currentColor" />
                   </button>

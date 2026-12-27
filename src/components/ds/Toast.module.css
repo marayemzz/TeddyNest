@@ -1,0 +1,123 @@
+/* Bottom of the page on the start side (right in Arabic, left in English), as in the Figma screens */
+.region {
+  position: fixed;
+  inset-block-end: var(--space-xl);
+  inset-inline-start: var(--space-xl);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  max-width: min(420px, calc(100vw - 2 * var(--space-lg)));
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  min-height: 64px;
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid;
+  border-radius: var(--radius-lg);
+  color: var(--basic-white);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  pointer-events: auto;
+  animation: enter 220ms var(--ease);
+}
+
+.toast[data-type="success"] {
+  background: linear-gradient(90deg, var(--toast-success-from) 18%, var(--toast-success-to) 100%);
+  border-color: var(--toast-success-stroke);
+}
+
+.toast[data-type="error"] {
+  background: linear-gradient(90deg, var(--toast-error-from) 0%, var(--toast-error-to) 100%);
+  border-color: var(--toast-error-stroke);
+}
+
+.toast[data-type="info"] {
+  background: linear-gradient(90deg, var(--toast-info-from) 0%, var(--toast-info-to) 100%);
+  border-color: var(--toast-info-stroke);
+}
+
+.toast[data-type="warning"] {
+  background: linear-gradient(90deg, var(--toast-warning-from) 0%, var(--toast-warning-to) 100%);
+  border-color: var(--toast-warning-stroke);
+}
+
+/* Icon 2: 24px, black 30%, radius 6, white glyph */
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--basic-white);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.message {
+  font-size: 12px;
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+/* Action button/Variant2: black 15% fill, white 60% stroke, radius 6 */
+.action {
+  flex-shrink: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.15);
+  color: var(--basic-white);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.close {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--basic-white);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Phone: full width, above the bottom action bar */
+@media (max-width: 900px) {
+  .region {
+    inset-inline: var(--space-lg);
+    inset-block-end: 120px;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}

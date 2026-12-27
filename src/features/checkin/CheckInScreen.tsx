@@ -22,6 +22,7 @@ import { todayIso, useStore } from "@/lib/store";
 import type { AttendanceRecord, Child } from "@/lib/types";
 import { childPeople, nowSlot, personLabel, relationOptions, timeOptions } from "../common/options";
 import styles from "./CheckIn.module.css";
+import { useToast } from "@/components/ds/Toast";
 
 type Phase = "waiting" | "in" | "out" | "excused";
 
@@ -60,6 +61,7 @@ const OTHER = "__other";
  */
 export function CheckInScreen() {
   const { state, dispatch } = useStore();
+  const toast = useToast();
   const { visibleRooms, visibleChildren, can, displayName } = useAccess();
   const today = todayIso();
   // Start on the room with the most children.
@@ -247,7 +249,10 @@ export function CheckInScreen() {
                     size="medium"
                     variant="tertiary"
                     icon={<ArrowRotateLeft variant="Linear" color="currentColor" />}
-                    onClick={() => dispatch({ type: "undoCheckOut", date: today, childId: c.id })}
+                    onClick={() => {
+                      dispatch({ type: "undoCheckOut", date: today, childId: c.id });
+                      toast.info(t("تم التراجع عن الانصراف"));
+                    }}
                   >
                     {t("تراجع عن الانصراف")}
                   </Button>
@@ -275,6 +280,7 @@ export function CheckInScreen() {
         onClose={() => setCheckingIn(null)}
         onSave={(time, arrivedBy) => {
           if (!checkingIn) return;
+          toast.success(t("تم تسجيل وصول {0}", checkingIn.info.name));
           dispatch({
             type: "checkIn",
             date: today,
@@ -300,6 +306,7 @@ export function CheckInScreen() {
         onSave={(time, pickedUpBy, override) => {
           if (!checkingOut) return;
           dispatch({ type: "checkOut", date: today, childId: checkingOut.id, time, pickedUpBy, override });
+          toast.success(t("تم تسجيل انصراف {0}", checkingOut.info.name));
           setCheckingOut(null);
         }}
       />

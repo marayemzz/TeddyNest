@@ -166,6 +166,7 @@ type Action =
   | { type: "sendOffer"; id: string; offer: SeatOffer; note: string }
   | { type: "setOfferStatus"; id: string; status: SeatOffer["status"]; note: string };
 
+export const SAVE_FAILED_EVENT = "teddynest:save-failed";
 const STORAGE_KEY = "teddynest:v1";
 
 export function todayIso(): string {
@@ -624,7 +625,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!hydrated) return;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Storage is full or blocked: let the shell tell the user.
+      window.dispatchEvent(new CustomEvent(SAVE_FAILED_EVENT));
+    }
   }, [state, hydrated]);
 
   const value = useMemo(() => ({ state, dispatch, hydrated }), [state, hydrated]);

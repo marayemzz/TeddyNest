@@ -32,10 +32,12 @@ import { todayIso, useStore } from "@/lib/store";
 import type { Invoice } from "@/lib/types";
 import { downloadCsv } from "../common/csv";
 import { PaymentDialog } from "./PaymentDialog";
+import { useToast } from "@/components/ds/Toast";
 
 /** Invoices list (and the overdue list), built from the list page pattern. */
 export function InvoicesList({ mode = "all" }: { mode?: "all" | "overdue" }) {
   const { state, dispatch } = useStore();
+  const toast = useToast();
   const { visibleChildren, can } = useAccess();
   const today = todayIso();
   const mine = new Map(visibleChildren().map((c) => [c.id, c]));
@@ -207,6 +209,7 @@ export function InvoicesList({ mode = "all" }: { mode?: "all" | "overdue" }) {
         onClose={() => setIssuing(false)}
         onIssue={(invoices, p) => {
           dispatch({ type: "addInvoices", invoices });
+          toast.success(t("تم إصدار {0} فاتورة", ar(invoices.length)));
           setPeriod(p);
           setStatus("all");
           setIssuing(false);

@@ -18,6 +18,7 @@ import { useAccess, useLookups } from "@/lib/access";
 import { bloodOptions, genderOptions, relationOptions, visitSlotOptions } from "../common/options";
 import styles from "./ApplicationForm.module.css";
 import { routes } from "@/lib/routes";
+import { useToast } from "@/components/ds/Toast";
 
 type Form = Omit<Application, "id" | "number" | "status" | "submittedAt" | "documents" | "history">;
 
@@ -58,6 +59,7 @@ function validate(f: Form): Errors {
 export function ApplicationForm({ existing }: { existing?: Application }) {
   const router = useRouter();
   const { state, dispatch } = useStore();
+  const toast = useToast();
   const { roomOptions: classOptions } = useLookups();
   const { displayName } = useAccess();
   const [form, setForm] = useState<Form>(() => (existing ? structuredClone(existing) : empty()));
@@ -85,6 +87,7 @@ export function ApplicationForm({ existing }: { existing?: Application }) {
     const e = validate(form);
     setErrors(e);
     if (Object.keys(e).length) {
+      toast.error(t("تعذّر الحفظ"), { message: t("راجع الحقول المطلوبة وحاول مرة أخرى.") });
       document
         .querySelector("[aria-invalid='true'], [data-error] button")
         ?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -92,6 +95,7 @@ export function ApplicationForm({ existing }: { existing?: Application }) {
     }
     if (existing) {
       dispatch({ type: "updateApplication", application: { ...existing, ...form }, note: t("تم تعديل بيانات الطلب") });
+      toast.success(t("تم حفظ التعديلات"));
       router.push(routes.application(existing.id));
       return;
     }
@@ -120,6 +124,7 @@ export function ApplicationForm({ existing }: { existing?: Application }) {
       ],
     };
     dispatch({ type: "addApplication", application });
+    toast.success(t("تم إنشاء طلب الالتحاق {0}", number));
     if (again) {
       setForm(empty());
       setSubmitted(false);

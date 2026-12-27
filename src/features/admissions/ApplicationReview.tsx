@@ -29,12 +29,14 @@ import { childFromApplication, useStore } from "@/lib/store";
 import type { Application } from "@/lib/types";
 import { useAccess, useLookups } from "@/lib/access";
 import { routes } from "@/lib/routes";
+import { useToast } from "@/components/ds/Toast";
 
 /** Figma: Admissions – Application Review (7029:100688) + Overlay / Confirm – Accept application. */
 export function ApplicationReview() {
   const id = useSearchParams().get("id") ?? "";
   const router = useRouter();
   const { state, dispatch, hydrated } = useStore();
+  const toast = useToast();
   const { roomLabel: classLabel, room } = useLookups();
   const { displayName } = useAccess();
   const [pending, setPending] = useState<StatusAction | null>(null);
@@ -76,6 +78,7 @@ export function ApplicationReview() {
           },
         });
       }
+      toast.success(t("تم قبول الطلب وإنشاء ملف الطفل"));
       router.push(routes.child(child.id));
       return;
     }
@@ -87,6 +90,8 @@ export function ApplicationReview() {
       note: c.note,
       patch: c.rejection ? { rejection: c.rejection } : undefined,
     });
+    if (status === "rejected") toast.warning(t("تم تحديث حالة الطلب"));
+    else toast.success(t("تم تحديث حالة الطلب"));
   };
 
   return (

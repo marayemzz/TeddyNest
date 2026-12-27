@@ -20,12 +20,14 @@ import { newId, nowIso, todayIso, useStore } from "@/lib/store";
 import type { Child, MedicationDose, MedicationPlan } from "@/lib/types";
 import { personLabel, timeOptions } from "../common/options";
 import styles from "./Medication.module.css";
+import { useToast } from "@/components/ds/Toast";
 
 type Slot = { key: string; plan: MedicationPlan; child: Child; time: string; dose?: MedicationDose };
 
 /** Medication given at the nursery: written plans with parent consent and a dose-by-dose log. */
 export function MedicationScreen() {
   const { state, dispatch } = useStore();
+  const toast = useToast();
   const { visibleChildren, can, displayName } = useAccess();
   const [date, setDate] = useState(todayIso());
   const [adding, setAdding] = useState(false);
@@ -49,7 +51,7 @@ export function MedicationScreen() {
     .sort((a, b) => a.time.localeCompare(b.time));
 
   const late = (s: Slot) => !s.dose && date === todayIso() && s.time < now;
-  const record = (s: Slot, status: MedicationDose["status"], note = "") =>
+  const record = (s: Slot, status: MedicationDose["status"], note = "") => {
     dispatch({
       type: "recordDose",
       dose: {
@@ -63,6 +65,9 @@ export function MedicationScreen() {
         note,
       },
     });
+    if (status === "given") toast.success(t("تم تسجيل إعطاء الجرعة"));
+    else toast.warning(t("تم تسجيل تخطي الجرعة"));
+  };
 
   return (
     <>
@@ -193,7 +198,10 @@ export function MedicationScreen() {
                   <Button
                     size="medium"
                     variant="tertiary"
-                    onClick={() => dispatch({ type: "upsert", collection: "medPlans", item: { ...p, active: false } })}
+                    onClick={() => {
+                      dispatch({ type: "upsert", collection: "medPlans", item: { ...p, active: false } });
+                      toast.warning(t("تم إيقاف خطة الدواء"));
+                    }}
                   >
                     {t("إيقاف")}
                   </Button>
@@ -211,6 +219,7 @@ export function MedicationScreen() {
         onSave={(plan) => {
           dispatch({ type: "upsert", collection: "medPlans", item: plan });
           setAdding(false);
+          toast.success(t("تمت إضافة خطة الدواء"));
         }}
       />
       <SkipDialog

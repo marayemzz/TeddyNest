@@ -18,6 +18,7 @@ import { newId, useStore } from "@/lib/store";
 import type { BillingSettings, FeeFrequency, FeeItem } from "@/lib/types";
 import formStyles from "../admissions/ApplicationForm.module.css";
 import styles from "../settings/Settings.module.css";
+import { useToast } from "@/components/ds/Toast";
 
 const frequencyOptions = (Object.keys(frequencyLabel) as FeeFrequency[]).map((k) => ({
   value: k,
@@ -29,6 +30,7 @@ const frequencyOptions = (Object.keys(frequencyLabel) as FeeFrequency[]).map((k)
 /** Fee items in EGP per program, plus sibling discount, due day and late fee. */
 export function FeeSettings() {
   const { state, dispatch } = useStore();
+  const toast = useToast();
   const { can } = useAccess();
   const [items, setItems] = useState<FeeItem[]>(state.feeItems);
   const [billing, setBilling] = useState<BillingSettings>(state.billing);
@@ -57,8 +59,12 @@ export function FeeSettings() {
               disabled={!dirty}
               onClick={() => {
                 setTried(true);
-                if (invalid) return;
+                if (invalid) {
+                  toast.error(t("تعذّر الحفظ"), { message: t("راجع الحقول المطلوبة وحاول مرة أخرى.") });
+                  return;
+                }
                 dispatch({ type: "setBilling", billing, feeItems: items });
+                toast.success(t("تم حفظ إعدادات الرسوم"));
               }}
             >
               {t("حفظ التغييرات")}

@@ -21,6 +21,7 @@ import type { Staff } from "@/lib/types";
 import l from "@/components/ds/layout.module.css";
 import { ar } from "@/lib/format";
 import formStyles from "../admissions/ApplicationForm.module.css";
+import { useToast } from "@/components/ds/Toast";
 
 export function StaffFormPage({ mode }: { mode: "new" | "edit" }) {
   const id = useSearchParams().get("id") ?? "";
@@ -55,6 +56,7 @@ export function StaffFormPage({ mode }: { mode: "new" | "edit" }) {
 function StaffForm({ initial, isNew }: { initial: Staff; isNew?: boolean }) {
   const router = useRouter();
   const { state, dispatch } = useStore();
+  const toast = useToast();
   const { branchOptions, roomLabel } = useLookups();
   const [s, setS] = useState<Staff>(initial);
   const [tried, setTried] = useState(false);
@@ -71,8 +73,12 @@ function StaffForm({ initial, isNew }: { initial: Staff; isNew?: boolean }) {
 
   const save = () => {
     setTried(true);
-    if (Object.values(errors).some(Boolean)) return;
+    if (Object.values(errors).some(Boolean)) {
+      toast.error(t("تعذّر الحفظ"), { message: t("راجع الحقول المطلوبة وحاول مرة أخرى.") });
+      return;
+    }
     dispatch({ type: "upsert", collection: "staff", item: { ...s, roomIds: inClass ? s.roomIds : [] } });
+    toast.success(t("تم حفظ بيانات الموظف"));
     router.push("/staff");
   };
 

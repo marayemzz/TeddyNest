@@ -19,10 +19,12 @@ import { useStore } from "@/lib/store";
 import type { Area, Permission, RoleKey } from "@/lib/types";
 import formStyles from "../admissions/ApplicationForm.module.css";
 import styles from "./Settings.module.css";
+import { useToast } from "@/components/ds/Toast";
 
 /** Permission matrix: one role at a time, areas × (view, add, edit, approve). */
 export function RolesSettings() {
   const { state, dispatch } = useStore();
+  const toast = useToast();
   const { can } = useAccess();
   const [role, setRole] = useState<RoleKey>("teacher");
   const [draft, setDraft] = useState(state.permissions);
@@ -59,7 +61,10 @@ export function RolesSettings() {
               <Button
                 icon={<TickCircle variant="Linear" color="currentColor" />}
                 disabled={!dirty}
-                onClick={() => dispatch({ type: "setPermissions", permissions: draft })}
+                onClick={() => {
+                  dispatch({ type: "setPermissions", permissions: draft });
+                  toast.success(t("تم حفظ التعديلات"));
+                }}
               >
                 {t("حفظ التغييرات")}
               </Button>
