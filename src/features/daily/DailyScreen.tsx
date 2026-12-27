@@ -20,6 +20,7 @@ import type { Child, DailyLog, LogKind } from "@/lib/types";
 import { nowSlot, timeOptions } from "../common/options";
 import { amountOptions, diaperOptions, kindLabel, logKinds, logText, mealOptions, moodOptions } from "./labels";
 import styles from "./Daily.module.css";
+import { useToast } from "@/components/ds/Toast";
 
 type Draft = { value: string; note: string };
 
@@ -61,6 +62,7 @@ const valueOptions: Record<LogKind, { label: string; options?: typeof amountOpti
  */
 export function DailyScreen() {
   const { state, dispatch } = useStore();
+  const toast = useToast();
   const { visibleRooms, visibleChildren, can, displayName } = useAccess();
   const [room, setRoom] = useState(
     () =>
@@ -118,6 +120,7 @@ export function DailyScreen() {
       };
     });
     dispatch({ type: "addLogs", logs: entries });
+    toast.success(t("تم حفظ {0} تسجيل في اليوميات", ar(entries.length)));
     setDraft({});
     setSaved(entries.length);
   };

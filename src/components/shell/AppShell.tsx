@@ -8,7 +8,8 @@ import { ButtonLink } from "@/components/ds/Button";
 import { EmptyState } from "@/components/ds/EmptyState";
 import { Loader } from "@/components/ds/Loader";
 import { areaOf, roleLabel, useAccess } from "@/lib/access";
-import { useStore } from "@/lib/store";
+import { SAVE_FAILED_EVENT, useStore } from "@/lib/store";
+import { useToast } from "@/components/ds/Toast";
 import { navFor } from "./nav";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
@@ -26,6 +27,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Phones and small tablets: the sidebar is a drawer over the page.
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { hydrated, state } = useStore();
+  const toast = useToast();
+
+  useEffect(() => {
+    const onFail = () => toast.error(t("تعذّر الحفظ"), { message: t("تعذّر الحفظ. يُرجى المحاولة لاحقًا.") });
+    window.addEventListener(SAVE_FAILED_EVENT, onFail);
+    return () => window.removeEventListener(SAVE_FAILED_EVENT, onFail);
+  }, [toast]);
   const { can, session } = useAccess();
   const pathname = usePathname();
   const router = useRouter();

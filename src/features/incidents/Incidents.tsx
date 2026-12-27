@@ -30,6 +30,7 @@ import type { Incident } from "@/lib/types";
 import { nowSlot, timeOptions } from "../common/options";
 import formStyles from "../admissions/ApplicationForm.module.css";
 import { incidentState, incidentStateChip, incidentTypes, severity, severityOptions, typeLabel } from "./labels";
+import { useToast } from "@/components/ds/Toast";
 
 /** Incident and injury log, with parent notification and acknowledgement. */
 export function IncidentsList() {
@@ -141,6 +142,7 @@ export function IncidentForm() {
   const router = useRouter();
   const params = useSearchParams();
   const { state, dispatch } = useStore();
+  const toast = useToast();
   const { visibleChildren, displayName } = useAccess();
   const { roomName } = useLookups();
   const kids = visibleChildren().filter((c) => c.status === "active");
@@ -173,7 +175,11 @@ export function IncidentForm() {
 
   const save = () => {
     setTried(true);
-    if (Object.values(errors).some(Boolean)) return;
+    if (Object.values(errors).some(Boolean)) {
+      toast.error(t("تعذّر الحفظ"), { message: t("راجع الحقول المطلوبة وحاول مرة أخرى.") });
+      return;
+    }
+    toast.success(t("تم حفظ البلاغ"));
     dispatch({
       type: "upsert",
       collection: "incidents",
@@ -277,6 +283,7 @@ export function IncidentForm() {
 export function IncidentView() {
   const id = useSearchParams().get("id") ?? "";
   const { state, dispatch } = useStore();
+  const toast = useToast();
   const { visibleChildren, can, session, displayName } = useAccess();
   const { roomName } = useLookups();
   const inc = state.incidents.find((x) => x.id === id);
@@ -314,20 +321,32 @@ export function IncidentView() {
             {!isParent && can("incidents", "edit") && !inc.parentNotifiedAt && !inc.closed && (
               <Button
                 variant="secondary"
-                onClick={() => dispatch({ type: "notifyIncident", id: inc.id, at: nowIso() })}
+                onClick={() => {
+                  dispatch({ type: "notifyIncident", id: inc.id, at: nowIso() });
+                  toast.info(t("تم إبلاغ ولي الأمر"));
+                }}
               >
                 {t("إبلاغ ولي الأمر")}
               </Button>
             )}
             {!isParent && can("incidents", "edit") && !inc.closed && (
-              <Button variant="secondary" onClick={() => dispatch({ type: "closeIncident", id: inc.id })}>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  dispatch({ type: "closeIncident", id: inc.id });
+                  toast.success(t("تم إغلاق البلاغ"));
+                }}
+              >
                 {t("إغلاق البلاغ")}
               </Button>
             )}
             {isParent && can("incidents", "approve") && inc.parentNotifiedAt && !inc.parentAckAt && (
               <Button
                 icon={<TickCircle variant="Linear" color="currentColor" />}
-                onClick={() => dispatch({ type: "ackIncident", id: inc.id, at: nowIso(), by: displayName })}
+                onClick={() => {
+                  dispatch({ type: "ackIncident", id: inc.id, at: nowIso(), by: displayName });
+                  toast.success(t("تم توقيع البلاغ"));
+                }}
               >
                 {t("اطلعت على البلاغ")}
               </Button>

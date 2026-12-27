@@ -22,6 +22,7 @@ import { egp } from "@/lib/billing";
 import { bloodOptions, genderOptions, relationOptions } from "../common/options";
 import formStyles from "../admissions/ApplicationForm.module.css";
 import { routes } from "@/lib/routes";
+import { useToast } from "@/components/ds/Toast";
 
 /** Edit a child file. Same sections and fields as the New Application form. */
 export function ChildForm() {
@@ -43,6 +44,7 @@ export function ChildForm() {
 function ChildFormInner({ child }: { child: Child }) {
   const router = useRouter();
   const { dispatch, state } = useStore();
+  const toast = useToast();
   const optionalFees = state.feeItems.filter((f) => f.optional);
   const { roomOptions: classOptions, branchOptions } = useLookups();
   const [c, setC] = useState<Child>(() => structuredClone(child));
@@ -58,9 +60,11 @@ function ChildFormInner({ child }: { child: Child }) {
   const save = () => {
     if (!c.info.name.trim()) {
       setError(t("هذا الحقل مطلوب"));
+      toast.error(t("تعذّر الحفظ"), { message: t("راجع الحقول المطلوبة وحاول مرة أخرى.") });
       return;
     }
     dispatch({ type: "updateChild", child: c });
+    toast.success(t("تم حفظ ملف الطفل"));
     router.push(routes.child(c.id));
   };
 

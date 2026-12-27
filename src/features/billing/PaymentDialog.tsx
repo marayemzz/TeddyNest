@@ -10,10 +10,12 @@ import { useAccess } from "@/lib/access";
 import { egp, invoiceBalance, nextReceiptNo, paymentMethods } from "@/lib/billing";
 import { newId, nowIso, useStore } from "@/lib/store";
 import type { Invoice, PaymentMethod } from "@/lib/types";
+import { useToast } from "@/components/ds/Toast";
 
 /** Record a payment against an invoice. A reference is required for anything but cash. */
 export function PaymentDialog({ invoice, onClose }: { invoice: Invoice | null; onClose: () => void }) {
   const { state, dispatch } = useStore();
+  const toast = useToast();
   const { displayName } = useAccess();
   const balance = invoice ? invoiceBalance(invoice) : 0;
   const [amount, setAmount] = useState(String(balance || ""));
@@ -32,6 +34,7 @@ export function PaymentDialog({ invoice, onClose }: { invoice: Invoice | null; o
     setTried(true);
     if (!invoice || errors.amount || errors.reference) return;
     const at = nowIso();
+    toast.success(t("تم تسجيل الدفع وإصدار الإيصال"));
     dispatch({
       type: "addPayment",
       invoiceId: invoice.id,

@@ -26,6 +26,7 @@ import {
 } from "./editors";
 import formStyles from "../admissions/ApplicationForm.module.css";
 import l from "@/components/ds/layout.module.css";
+import { useToast } from "@/components/ds/Toast";
 
 function SettingsFrame({
   title,
@@ -74,6 +75,7 @@ function useDraft<K extends keyof State>(key: K) {
 
 export function InstitutionSettings() {
   const { dispatch } = useStore();
+  const toast = useToast();
   const router = useRouter();
   const d = useDraft("institution");
   const [confirm, setConfirm] = useState<"demo" | "blank" | null>(null);
@@ -83,8 +85,10 @@ export function InstitutionSettings() {
       dirty={d.dirty}
       onSave={() => {
         d.setTried(true);
-        if (Object.values(institutionErrors(d.draft)).some(Boolean)) return;
+        if (Object.values(institutionErrors(d.draft)).some(Boolean))
+          return toast.error(t("تعذّر الحفظ"), { message: t("راجع الحقول المطلوبة وحاول مرة أخرى.") });
         dispatch({ type: "setInstitution", institution: d.draft });
+        toast.success(t("تم حفظ التعديلات"));
       }}
     >
       <InstitutionEditor value={d.draft} onChange={d.setDraft} showErrors={d.tried} />
@@ -137,6 +141,7 @@ export function InstitutionSettings() {
 
 export function BranchSettings() {
   const { state, dispatch } = useStore();
+  const toast = useToast();
   const d = useDraft("branches");
   return (
     <SettingsFrame
@@ -144,8 +149,10 @@ export function BranchSettings() {
       dirty={d.dirty}
       onSave={() => {
         d.setTried(true);
-        if (branchErrors(d.draft)) return;
+        if (branchErrors(d.draft))
+          return toast.error(t("تعذّر الحفظ"), { message: t("راجع الحقول المطلوبة وحاول مرة أخرى.") });
         dispatch({ type: "saveSettings", data: { branches: d.draft } });
+        toast.success(t("تم حفظ التعديلات"));
       }}
     >
       <BranchesEditor
@@ -160,6 +167,7 @@ export function BranchSettings() {
 
 export function RoomSettings() {
   const { state, dispatch } = useStore();
+  const toast = useToast();
   const programs = useDraft("programs");
   const rooms = useDraft("rooms");
   const tried = programs.tried || rooms.tried;
@@ -172,8 +180,10 @@ export function RoomSettings() {
         programs.setTried(true);
         rooms.setTried(true);
         if (programErrors(programs.draft) || roomErrors(rooms.draft)) return;
-        if (rooms.draft.some((r) => enrolled(r.id) > r.capacity)) return;
+        if (rooms.draft.some((r) => enrolled(r.id) > r.capacity))
+          return toast.error(t("تعذّر الحفظ"), { message: t("سعة أحد الفصول أقل من عدد الأطفال المسجلين فيه.") });
         dispatch({ type: "saveSettings", data: { programs: programs.draft, rooms: rooms.draft } });
+        toast.success(t("تم حفظ التعديلات"));
       }}
     >
       <ProgramsEditor
@@ -199,6 +209,7 @@ export function RoomSettings() {
 
 export function CalendarSettings() {
   const { dispatch } = useStore();
+  const toast = useToast();
   const d = useDraft("calendar");
   return (
     <SettingsFrame
@@ -206,8 +217,10 @@ export function CalendarSettings() {
       dirty={d.dirty}
       onSave={() => {
         d.setTried(true);
-        if (calendarErrors(d.draft)) return;
+        if (calendarErrors(d.draft))
+          return toast.error(t("تعذّر الحفظ"), { message: t("راجع الحقول المطلوبة وحاول مرة أخرى.") });
         dispatch({ type: "setCalendar", calendar: d.draft });
+        toast.success(t("تم حفظ التعديلات"));
       }}
     >
       <CalendarEditor value={d.draft} onChange={d.setDraft} showErrors={d.tried} />

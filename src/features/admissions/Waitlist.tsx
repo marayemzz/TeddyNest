@@ -20,6 +20,7 @@ import { routes } from "@/lib/routes";
 import { childFromApplication, nowIso, useStore, type State } from "@/lib/store";
 import type { Application, ClassRoom } from "@/lib/types";
 import styles from "../daily/Daily.module.css";
+import { useToast } from "@/components/ds/Toast";
 
 const hourOptions = [
   {
@@ -106,6 +107,7 @@ export function seatsFor(state: State, room: ClassRoom, now: string) {
 export function Waitlist() {
   const router = useRouter();
   const { state, dispatch } = useStore();
+  const toast = useToast();
   const { can, displayName } = useAccess();
   const { roomName, room } = useLookups();
   const [offering, setOffering] = useState<Application | null>(null);
@@ -148,6 +150,7 @@ export function Waitlist() {
       note: t("تم إرسال عرض مقعد في فصل {0} صالح حتى {1}", roomName(offerRoom), fmtDateTime(expiresAt)),
     });
     setOffering(null);
+    toast.info(t("تم إرسال عرض المقعد للأسرة"));
   };
 
   const accept = (a: Application) => {
@@ -161,6 +164,7 @@ export function Waitlist() {
     };
     dispatch({ type: "setOfferStatus", id: a.id, status: "accepted", note: t("قبلت الأسرة عرض المقعد") });
     dispatch({ type: "acceptApplication", id: a.id, child });
+    toast.success(t("تم قبول الطلب وإنشاء ملف الطفل"));
     router.push(routes.child(child.id));
   };
 
@@ -281,14 +285,15 @@ export function Waitlist() {
                         aria-label={t("رفضت الأسرة")}
                         title={t("رفضت الأسرة العرض")}
                         icon={<CloseCircle variant="Linear" color="currentColor" />}
-                        onClick={() =>
+                        onClick={() => {
                           dispatch({
                             type: "setOfferStatus",
                             id: a.id,
                             status: "declined",
                             note: t("رفضت الأسرة عرض المقعد"),
-                          })
-                        }
+                          });
+                          toast.warning(t("تم تسجيل رفض الأسرة للعرض"));
+                        }}
                       />
                     </>
                   )}

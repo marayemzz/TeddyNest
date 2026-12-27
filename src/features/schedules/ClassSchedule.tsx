@@ -22,6 +22,7 @@ import type { ActivityKind, ScheduleSlot } from "@/lib/types";
 import { timeOptions } from "../common/options";
 import { workDays } from "@/lib/seed";
 import styles from "./ClassSchedule.module.css";
+import { useToast } from "@/components/ds/Toast";
 
 export const activityKinds: Record<ActivityKind, { label: () => string; tone: StatusTone }> = {
   arrival: { label: () => t("استقبال"), tone: "default" },
@@ -45,6 +46,7 @@ const kindOptions = () =>
  */
 export function ClassSchedule({ mode }: { mode: "daily" | "weekly" }) {
   const { state, dispatch } = useStore();
+  const toast = useToast();
   const { visibleRooms, can, displayName, session } = useAccess();
   const [roomId, setRoomId] = useState(() => visibleRooms[0]?.id ?? "");
   // Friday is the day off: open on the next school day.
@@ -189,6 +191,7 @@ export function ClassSchedule({ mode }: { mode: "daily" | "weekly" }) {
           onSave={(item) => {
             dispatch({ type: "upsert", collection: "scheduleSlots", item });
             setEditing(null);
+            toast.success(t("تم حفظ النشاط"), { message: t("لا تنسَ إبلاغ أولياء الأمور بالتحديث.") });
           }}
         />
       )}
@@ -200,7 +203,10 @@ export function ClassSchedule({ mode }: { mode: "daily" | "weekly" }) {
         confirmLabel={t("حذف")}
         tone="danger"
         onConfirm={() => {
-          if (removing) dispatch({ type: "remove", collection: "scheduleSlots", id: removing.id });
+          if (removing) {
+            dispatch({ type: "remove", collection: "scheduleSlots", id: removing.id });
+            toast.warning(t("تم حذف النشاط"));
+          }
           setRemoving(null);
         }}
         onClose={() => setRemoving(null)}
@@ -225,6 +231,7 @@ export function ClassSchedule({ mode }: { mode: "daily" | "weekly" }) {
               },
             });
             setNotifying(false);
+            toast.info(t("تم إبلاغ أولياء أمور الفصل بالتحديث"));
           }}
         />
       )}

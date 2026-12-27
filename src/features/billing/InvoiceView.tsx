@@ -30,11 +30,13 @@ import { routes } from "@/lib/routes";
 import { todayIso, useStore } from "@/lib/store";
 import type { InvoiceLine, Payment } from "@/lib/types";
 import { PaymentDialog } from "./PaymentDialog";
+import { useToast } from "@/components/ds/Toast";
 
 /** One invoice: lines, payments with receipts, late fee and cancel. */
 export function InvoiceView() {
   const id = useSearchParams().get("id") ?? "";
   const { state, dispatch } = useStore();
+  const toast = useToast();
   const { visibleChildren, can } = useAccess();
   const { roomName } = useLookups();
   const [paying, setPaying] = useState(false);
@@ -181,6 +183,8 @@ export function InvoiceView() {
         cancelLabel={t("رجوع")}
         onClose={() => setConfirm(null)}
         onConfirm={() => {
+          if (confirm === "cancel") toast.warning(t("تم إلغاء الفاتورة"));
+          else toast.success(t("تمت إضافة غرامة التأخير"));
           if (confirm === "cancel") dispatch({ type: "cancelInvoice", id: inv.id, note: t("ألغيت يدويًا") });
           else
             dispatch({

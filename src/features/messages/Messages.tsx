@@ -24,12 +24,14 @@ import { newId, nextNumber, nowIso, todayIso, useStore } from "@/lib/store";
 import { suggestFor } from "@/lib/suggest";
 import type { Announcement, AnnouncementAudience, Child, Message } from "@/lib/types";
 import styles from "./Messages.module.css";
+import { useToast } from "@/components/ds/Toast";
 
 const when = (at: string) => (at.slice(0, 10) === todayIso() ? fmtTime(at.slice(11, 16)) : fmtDate(at));
 
 /** Family conversations: one thread per child between the nursery and the guardians. */
 export function Conversations() {
   const { state, dispatch } = useStore();
+  const toast = useToast();
   const { session, visibleChildren, can, displayName } = useAccess();
   const { roomName, teacherOf } = useLookups();
   const reader: Message["from"] = session.role === "parent" ? "parent" : "staff";
@@ -124,6 +126,7 @@ export function Conversations() {
     // Staff created it from the parent's own message, so it is approved straight away.
     if (type !== "early_pickup") dispatch({ type: "setRequestStatus", id, status: "approved" });
     setDone((d) => [...d, doneKey("request")]);
+    toast.success(t("تم إنشاء الطلب {0}", number));
   };
 
   const markLate = () => {
@@ -136,6 +139,7 @@ export function Conversations() {
       record: { ...cur, status: "late", note: t("تأخير متوقع (رسالة ولي الأمر): {0}", lastMsg.text) },
     });
     setDone((d) => [...d, doneKey("late")]);
+    toast.info(t("تم تسجيل الطفل متأخرًا اليوم"));
   };
   const totalUnread = threads.reduce((n, t) => n + t.unread, 0);
 
@@ -362,6 +366,7 @@ export function Conversations() {
             setPicked(childId);
             setQuery("");
             setComposing(false);
+            toast.success(t("تم إرسال الرسالة"));
           }}
         />
       )}
@@ -454,6 +459,7 @@ function NewMessageDialog({
 /** Announcements to all families, one branch or one room. Parents see the ones that reach their children. */
 export function Announcements() {
   const { state, dispatch } = useStore();
+  const toast = useToast();
   const { session, visibleChildren, visibleRooms, can, displayName } = useAccess();
   const isParent = session.role === "parent";
   const scoped = session.role === "teacher" || session.role === "assistant";
@@ -562,6 +568,7 @@ export function Announcements() {
             announcement: { id: newId("ann"), title, body, audience, at: nowIso(), by: displayName, readBy: [] },
           });
           setOpen(false);
+          toast.success(t("تم نشر الإعلان"));
         }}
       />
 
@@ -572,7 +579,10 @@ export function Announcements() {
         confirmLabel={t("حذف")}
         tone="danger"
         onConfirm={() => {
-          if (removing) dispatch({ type: "removeAnnouncement", id: removing.id });
+          if (removing) {
+            dispatch({ type: "removeAnnouncement", id: removing.id });
+            toast.warning(t("تم حذف الإعلان"));
+          }
           setRemoving(null);
         }}
         onClose={() => setRemoving(null)}

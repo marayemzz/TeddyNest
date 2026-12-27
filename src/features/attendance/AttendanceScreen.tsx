@@ -18,6 +18,7 @@ import type { AttendanceRecord, AttendanceStatus, Child } from "@/lib/types";
 import { downloadCsv } from "../common/csv";
 import styles from "./Attendance.module.css";
 import { PermissionDialog } from "./PermissionDialog";
+import { useToast } from "@/components/ds/Toast";
 
 const statusOptions = (Object.keys(attendanceStatus) as AttendanceStatus[]).map((k) => ({
   value: k,
@@ -31,6 +32,7 @@ const nowHHMM = () => new Date().toTimeString().slice(0, 5);
 /** Figma: Attendance – Daily Class Attendance (7030:101304). Bulk marking by class. */
 export function AttendanceScreen() {
   const { state, dispatch, hydrated } = useStore();
+  const toast = useToast();
   const { visibleRooms: classes, visibleChildren, can } = useAccess();
   const classOptions = classes.map((c) => ({ value: c.id, label: t("فصل {0}", c.name) }));
   const [date, setDate] = useState(todayIso());
@@ -79,6 +81,7 @@ export function AttendanceScreen() {
 
   const save = () => {
     dispatch({ type: "replaceAttendanceDay", date, day: draft });
+    toast.success(t("تم حفظ الحضور"));
     setDirty(false);
   };
 
@@ -209,6 +212,7 @@ export function AttendanceScreen() {
             },
           }));
           setDirty(true);
+          toast.info(t("تم حفظ إذن الغياب"), { message: t("اضغط حفظ الحضور لتسجيل اليوم.") });
         }}
       />
     </>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Alexandria, Montserrat, Nunito } from "next/font/google";
 import { AppShell } from "@/components/shell/AppShell";
 import { LocaleProvider } from "@/components/shell/LocaleProvider";
+import { ToastProvider } from "@/components/ds/Toast";
 import { StoreProvider } from "@/lib/store";
 import "./globals.css";
 
@@ -48,7 +49,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <StoreProvider>
           <LocaleProvider>
-            <AppShell>{children}</AppShell>
+            <ToastProvider>
+              <AppShell>{children}</AppShell>
+            </ToastProvider>
           </LocaleProvider>
         </StoreProvider>
       </body>
