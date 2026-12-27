@@ -1,5 +1,12 @@
 /** English UI strings. Keys are the Arabic source strings used with t(). */
 export const en: Record<string, string> = {
+  "تم تصدير الملف": "File exported",
+  "تم حذف التسجيل": "Entry deleted",
+  "تم حذف البيانات": "Data deleted",
+  "ابدأ إعداد الحضانة من جديد.": "Start setting up the nursery again.",
+  "تمت استعادة البيانات التجريبية": "Demo data restored",
+  "تم إعداد الحضانة بنجاح": "Nursery set up successfully",
+  "أهلًا بك في TeddyNest.": "Welcome to TeddyNest.",
   "تعذّر الحفظ": "Couldn't save",
   "تعذّر الحفظ. يُرجى المحاولة لاحقًا.": "Couldn't save. Please try again later.",
   "راجع الحقول المطلوبة وحاول مرة أخرى.": "Check the required fields and try again.",

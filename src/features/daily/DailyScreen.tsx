@@ -288,7 +288,10 @@ export function DailyScreen() {
                         iconOnly
                         aria-label={t("حذف")}
                         icon={<Trash variant="Linear" color="currentColor" />}
-                        onClick={() => dispatch({ type: "removeLog", id: x.id })}
+                        onClick={() => {
+                          dispatch({ type: "removeLog", id: x.id });
+                          toast.warning(t("تم حذف التسجيل"));
+                        }}
                       />
                     ),
                   },

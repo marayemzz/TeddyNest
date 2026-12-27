@@ -246,6 +246,7 @@ function PlanDialog({
   onClose: () => void;
   onSave: (p: MedicationPlan) => void;
 }) {
+  const toast = useToast();
   const today = todayIso();
   const [p, setP] = useState<MedicationPlan>(() => ({
     id: newId("med"),
@@ -280,7 +281,8 @@ function PlanDialog({
       onClose={onClose}
       onConfirm={() => {
         setTried(true);
-        if (Object.values(errors).some(Boolean)) return;
+        if (Object.values(errors).some(Boolean))
+          return toast.error(t("تعذّر الحفظ"), { message: t("راجع الحقول المطلوبة وحاول مرة أخرى.") });
         onSave({ ...p, times: [...new Set(p.times)].sort() });
       }}
     >

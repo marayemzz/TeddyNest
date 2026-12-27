@@ -377,6 +377,7 @@ function CheckOutDialog({
   onClose: () => void;
   onSave: (time: string, pickedUpBy: string, override?: AttendanceRecord["override"]) => void;
 }) {
+  const toast = useToast();
   const [time, setTime] = useState(nowSlot);
   const [who, setWho] = useState("");
   const [other, setOther] = useState({ name: "", relation: "", nationalId: "" });
@@ -402,7 +403,7 @@ function CheckOutDialog({
 
   const confirm = () => {
     setTried(true);
-    if (!valid) return;
+    if (!valid) return toast.error(t("تعذّر الحفظ"), { message: t("راجع الحقول المطلوبة وحاول مرة أخرى.") });
     if (isOther) {
       onSave(time, t("{0} – {1}", other.relation || t("شخص آخر"), other.name), {
         by: approver,

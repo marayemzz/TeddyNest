@@ -31,6 +31,7 @@ import {
 } from "../settings/editors";
 import formStyles from "../admissions/ApplicationForm.module.css";
 import styles from "../settings/Settings.module.css";
+import { useToast } from "@/components/ds/Toast";
 
 const steps = [
   {
@@ -82,6 +83,7 @@ const steps = [
  * programs, rooms, calendar, staff). The same editors are used later under Settings.
  */
 export function SetupWizard() {
+  const toast = useToast();
   const { state, dispatch } = useStore();
   const router = useRouter();
   const [step, setStep] = useState(0);
@@ -138,6 +140,7 @@ export function SetupWizard() {
     if (firstBad >= 0) {
       setStep(firstBad);
       setTried(true);
+      toast.error(t("تعذّر الحفظ"), { message: t("راجع الحقول المطلوبة وحاول مرة أخرى.") });
       return;
     }
     // Rooms removed in the wizard drop off the staff too.
@@ -146,6 +149,7 @@ export function SetupWizard() {
       type: "completeSetup",
       data: { ...data, staff: data.staff.map((s) => ({ ...s, roomIds: s.roomIds.filter((r) => roomIds.has(r)) })) },
     });
+    toast.success(t("تم إعداد الحضانة بنجاح"), { message: t("أهلًا بك في TeddyNest.") });
     router.push("/");
   };
 
