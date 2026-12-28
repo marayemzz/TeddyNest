@@ -154,7 +154,7 @@ export function InvoiceView() {
             { key: "amount", header: t("المبلغ"), render: (p) => egp(p.amount) },
             { key: "method", header: t("الطريقة"), render: (p) => methodLabel(p.method) },
             { key: "ref", header: t("المرجع"), render: (p) => p.reference || "—" },
-            { key: "by", header: t("استلمه"), render: (p) => p.by },
+            { key: "by", header: t("المستلم"), render: (p) => p.by },
             {
               key: "print",
               header: t("الإيصال"),
@@ -236,7 +236,14 @@ export function ReceiptView() {
           </Button>
         }
       />
-      <Section title={t("إيصال استلام نقدية رقم {0}", pay.receiptNo)} subheading={state.institution.name}>
+      <Section
+        title={
+          pay.method === "cash"
+            ? t("إيصال استلام نقدية رقم {0}", pay.receiptNo)
+            : t("إيصال سداد رقم {0}", pay.receiptNo)
+        }
+        subheading={state.institution.name}
+      >
         <InfoGrid>
           <InfoItem label={t("استلمنا من")}>{guardian?.name ?? "—"}</InfoItem>
           <InfoItem label={t("مبلغ وقدره")}>{egp(pay.amount)}</InfoItem>

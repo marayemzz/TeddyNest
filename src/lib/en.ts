@@ -311,6 +311,7 @@ export const en: Record<string, string> = {
   إلى: "To",
   "إلى تاريخ": "To date",
   "إيصال استلام نقدية رقم {0}": "Cash receipt no. {0}",
+  "إيصال سداد رقم {0}": "Payment receipt no. {0}",
   إيقاف: "Stop",
   "ابحث باسم الطفل": "Search by child name",
   "ابحث باسم الطفل أو رقم البلاغ": "Search by child name or report number",
