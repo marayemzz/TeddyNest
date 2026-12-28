@@ -93,9 +93,9 @@
   color: var(--basic-pop);
 }
 
-/* elevated / success (2003:8457): Status/success fill, Body 50 text */
+/* elevated / success (2003:8457): darker Status/success fill so the grey-50 text passes AA */
 .success {
-  background: var(--status-success);
+  background: var(--status-success-strong);
   color: var(--grey-50);
   box-shadow: var(--effect-btn-elevation);
 }

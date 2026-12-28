@@ -44,6 +44,8 @@
 
   /* Status */
   --status-success: #27ae60;
+  /* Same green, darker: button fills with grey-50 text (4.5:1, WCAG AA) */
+  --status-success-strong: #1e8449;
   --status-warning: #f2994a;
   --status-danger: #6d071a;
   --status-draft: #828282;
