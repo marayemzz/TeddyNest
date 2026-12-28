@@ -17,6 +17,7 @@ import type { RoleKey, Session } from "@/lib/types";
 /**
  * Figma: Topbar (138:13098). RTL: menu button + TeddyNest logo at the start,
  * notifications and the user menu at the end. The menu button collapses the sidebar.
+ * The bear leads the name in reading order, so English and Arabic use mirrored lockups.
  */
 export function Topbar({ expanded, onToggleMenu }: { expanded: boolean; onToggleMenu: () => void }) {
   const { state, dispatch } = useStore();
@@ -63,9 +64,9 @@ export function Topbar({ expanded, onToggleMenu }: { expanded: boolean; onToggle
         <Link href="/" aria-label={t("TeddyNest – الرئيسية")}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={asset("/brand/teddynest-logo.svg")}
+            src={asset(locale === "en" ? "/brand/teddynest-logo-en.svg" : "/brand/teddynest-logo.svg")}
             alt="TeddyNest"
-            width={184}
+            width={locale === "en" ? 186 : 184}
             height={64}
             className={styles.logo}
           />
